@@ -61,7 +61,7 @@ public partial class App : Application
         };
 
         var cfg = AppConfig.Load();
-        if (!File.Exists(AppConfig.FilePath)) cfg.Save();
+        cfg.Save();   // salva anche le pagine aggiunte dalle migrazioni
         if (cfg.StartWithWindows) SetStartWithWindows(true);   // aggiorna percorso e nome della voce di avvio
         Agent = new Agent(cfg);
         Agent.Link.StateChanged += () => Dispatcher.BeginInvoke(UpdateTray);

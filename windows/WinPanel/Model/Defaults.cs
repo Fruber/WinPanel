@@ -63,6 +63,41 @@ public static class Defaults
         },
     };
 
+    static ButtonDef Web(int pos, string label, string glyph, string cmd, string color = "") => new()
+    {
+        Pos = pos, Label = label, Color = color,
+        Icon = new IconRef { Kind = IconKind.Glyph, Glyph = glyph },
+        Action = new ActionDef { Type = ActionType.Browser, Keys = cmd },
+    };
+
+    /// <summary>Comandi del browser; si apre da sola quando un browser e' in primo piano.</summary>
+    public static PageDef BrowserPage() => new()
+    {
+        Id = "browser", Name = "Browser", Cols = 6, Rows = 3,
+        AutoApps = new List<string> { "chrome", "msedge", "firefox", "brave", "opera", "vivaldi" },
+        Buttons = new List<ButtonDef>
+        {
+            Web(0, "Indietro", "E72B", "Back", "#2563EB"),
+            Web(1, "Avanti", "E72A", "Forward", "#2563EB"),
+            Web(2, "Aggiorna", "E72C", "Reload"),
+            Web(3, "Home", "E80F", "Home"),
+            Web(4, "Indirizzo", "E774", "Address"),
+            Web(5, "Trova", "E721", "Find"),
+            Web(6, "Scheda", "E76B", "PrevTab"),
+            Web(7, "Nuova", "E710", "NewTab", "#059669"),
+            Web(8, "Chiudi", "E8BB", "CloseTab", "#DC2626"),
+            Web(9, "Riapri", "E7A7", "ReopenTab"),
+            Web(10, "Scheda", "E76C", "NextTab"),
+            Web(11, "Privata", "EA18", "Private", "#7C3AED"),
+            Web(12, "Zoom -", "E71F", "ZoomOut"),
+            Web(13, "100%", "E71E", "ZoomReset"),
+            Web(14, "Zoom +", "E8A3", "ZoomIn"),
+            Web(15, "Preferito", "E734", "Bookmark"),
+            Web(16, "Cronologia", "E81C", "History"),
+            Web(17, "Download", "E896", "Downloads"),
+        },
+    };
+
     public static AppConfig Create()
     {
         var user = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
@@ -110,6 +145,9 @@ public static class Defaults
                 new ButtonDef { Pos = 11, Label = "Altre pagine", Icon = new IconRef { Kind = IconKind.Glyph, Glyph = "E76C" }, Local = "page_next" },
             },
         });
+
+        c.Pages.Add(BrowserPage());
+        c.BrowserPageAdded = true;
 
         c.Pages.Add(new PageDef
         {

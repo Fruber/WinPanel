@@ -18,6 +18,7 @@ Il progetto ha due parti:
 - Pagine di pulsanti configurabili (griglia da 1×1 a 8×6, pulsanti su più celle), icone a colori o monocromatiche,
   colore per pulsante, indicatore di stato (programma aperto, muto...) e badge.
 - Pressione breve e **pressione lunga** con azioni diverse.
+- Pagina **Browser** pronta (si apre da sola quando Chrome, Edge, Firefox, Brave, Opera o Vivaldi sono in primo piano).
 - Pagine integrate: **Multimedia** (titolo, artista, avanzamento, play/pausa, precedente, successivo, volume
   sincronizzato, muto, microfono), **Stato PC** (CPU, RAM, GPU, disco, grafico, rete, accensione), **Notifiche**
   (toast a comparsa + elenco, tocca per eliminare), **Orologio**.
@@ -37,7 +38,8 @@ Il progetto ha due parti:
 - Azioni: combinazioni di tasti (con registrazione), modifica (copia, taglia, incolla, annulla, ripeti, seleziona,
   salva, trova...), avvio programmi (o porta in primo piano se già aperti), URL e URI (`ms-settings:`, `shell:`...),
   cartelle, comandi PowerShell, multimediali, volume, microfono, sistema (blocca, sospendi, spegni, desktop, cattura,
-  desktop virtuali, monitor spento...), finestre e schede, testo da digitare, **macro**.
+  desktop virtuali, monitor spento...), finestre e schede, **browser** (indietro, avanti, aggiorna, schede,
+  zoom, preferiti, cronologia, download, finestra privata; i tasti si adattano a Chrome/Edge o Firefox), testo da digitare, **macro**.
 - Icone: oltre 150 glifi di Segoe Fluent Icons con ricerca (o tutto il font), icone reali di programmi e collegamenti,
   immagini.
 - Pagine automatiche: ogni pagina può comparire quando un certo programma è in primo piano (es. `photoshop`, `code`).

@@ -24,6 +24,7 @@ public enum ActionType
     System,        // Lock, Sleep, Shutdown, Restart, Logoff, ShowDesktop, Screenshot, TaskManager, ...
     Clipboard,     // Copy, Cut, Paste, Undo, Redo, SelectAll, Save, Find, ...
     Window,        // Close, Minimize, Maximize, Switch, Snap...
+    Browser,       // Back, Forward, Reload, NewTab, Zoom... (tasti adattati al browser in primo piano)
     Macro,         // sequenza di passi scritta in Text (una riga per passo, vedi ActionRunner.RunMacro)
 }
 
@@ -157,6 +158,8 @@ public sealed class AppConfig
     public bool ClaudeAutoPage { get; set; } = true;
     /// <summary>La pagina Claude Code e' gia' stata aggiunta (una volta) alle configurazioni esistenti.</summary>
     public bool ClaudePageAdded { get; set; }
+    /// <summary>La pagina Browser e' gia' stata aggiunta (una volta) alle configurazioni esistenti.</summary>
+    public bool BrowserPageAdded { get; set; }
     public List<PageDef> Pages { get; set; } = new();
 
     static readonly JsonSerializerOptions Opts = new()
@@ -197,6 +200,15 @@ public sealed class AppConfig
                 {
                     foreach (var p in c.Pages.Where(p => p.Type == "media" && p.Name == "In riproduzione")) p.Name = "Multimedia";
                     foreach (var p in c.Pages.Where(p => p.Type == "claude" && p.Name == "Claude Code")) p.Name = "Claude";
+                    if (!c.BrowserPageAdded)
+                    {
+                        c.BrowserPageAdded = true;
+                        if (!c.Pages.Any(p => p.Id == "browser"))
+                        {
+                            int i = c.Pages.FindIndex(p => p.Id == "apps");
+                            c.Pages.Insert(i < 0 ? Math.Min(1, c.Pages.Count) : i + 1, Defaults.BrowserPage());
+                        }
+                    }
                     if (!c.ClaudePageAdded)
                     {
                         c.ClaudePageAdded = true;

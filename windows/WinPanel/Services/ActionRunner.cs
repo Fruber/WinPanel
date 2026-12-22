@@ -50,7 +50,43 @@ public sealed class ActionRunner
         (ActionType.Window, "PrevTab", "Scheda precedente"), (ActionType.Window, "Refresh", "Aggiorna"),
         (ActionType.Window, "FullScreen", "Schermo intero (F11)"), (ActionType.Window, "ZoomIn", "Zoom +"),
         (ActionType.Window, "ZoomOut", "Zoom -"),
+        (ActionType.Browser, "Back", "Indietro"), (ActionType.Browser, "Forward", "Avanti"),
+        (ActionType.Browser, "Reload", "Aggiorna"), (ActionType.Browser, "HardReload", "Aggiorna senza cache"),
+        (ActionType.Browser, "Stop", "Interrompi caricamento"), (ActionType.Browser, "Home", "Pagina iniziale"),
+        (ActionType.Browser, "Address", "Barra degli indirizzi"), (ActionType.Browser, "Find", "Trova nella pagina"),
+        (ActionType.Browser, "NewTab", "Nuova scheda"), (ActionType.Browser, "CloseTab", "Chiudi scheda"),
+        (ActionType.Browser, "ReopenTab", "Riapri scheda chiusa"), (ActionType.Browser, "NextTab", "Scheda successiva"),
+        (ActionType.Browser, "PrevTab", "Scheda precedente"), (ActionType.Browser, "FirstTab", "Prima scheda"),
+        (ActionType.Browser, "LastTab", "Ultima scheda"), (ActionType.Browser, "DuplicateTab", "Duplica scheda"),
+        (ActionType.Browser, "NewWindow", "Nuova finestra"), (ActionType.Browser, "Private", "Finestra privata / InPrivate"),
+        (ActionType.Browser, "ZoomIn", "Zoom +"), (ActionType.Browser, "ZoomOut", "Zoom -"),
+        (ActionType.Browser, "ZoomReset", "Zoom 100%"), (ActionType.Browser, "Bookmark", "Aggiungi ai preferiti"),
+        (ActionType.Browser, "Bookmarks", "Gestione preferiti"), (ActionType.Browser, "History", "Cronologia"),
+        (ActionType.Browser, "Downloads", "Download"), (ActionType.Browser, "DevTools", "Strumenti per sviluppatori"),
+        (ActionType.Browser, "FullScreen", "Schermo intero"), (ActionType.Browser, "ScrollTop", "Inizio pagina"),
+        (ActionType.Browser, "ScrollBottom", "Fine pagina"), (ActionType.Browser, "PageDown", "Pagina giù"),
+        (ActionType.Browser, "PageUp", "Pagina su"),
     };
+
+    /// <summary>Tasti del comando per il browser in primo piano (Chrome, Edge, Brave, Opera, Vivaldi, Firefox).</summary>
+    public static string BrowserKeys(string cmd)
+    {
+        bool firefox = WindowTools.ForegroundProcess().Equals("firefox", StringComparison.OrdinalIgnoreCase);
+        return cmd switch
+        {
+            "Back" => "Alt+Left", "Forward" => "Alt+Right", "Reload" => "F5", "HardReload" => "Ctrl+F5", "Stop" => "Esc",
+            "Home" => "Alt+Home", "Address" => "Ctrl+L", "Find" => "Ctrl+F",
+            "NewTab" => "Ctrl+T", "CloseTab" => "Ctrl+W", "ReopenTab" => "Ctrl+Shift+T", "NextTab" => "Ctrl+Tab",
+            "PrevTab" => "Ctrl+Shift+Tab", "FirstTab" => "Ctrl+1", "LastTab" => "Ctrl+9",
+            "DuplicateTab" => "Ctrl+L Alt+Enter",
+            "NewWindow" => "Ctrl+N", "Private" => firefox ? "Ctrl+Shift+P" : "Ctrl+Shift+N",
+            "ZoomIn" => "Ctrl+plus", "ZoomOut" => "Ctrl+minus", "ZoomReset" => "Ctrl+0",
+            "Bookmark" => "Ctrl+D", "Bookmarks" => "Ctrl+Shift+O", "History" => "Ctrl+H",
+            "Downloads" => firefox ? "Ctrl+Shift+Y" : "Ctrl+J", "DevTools" => "F12", "FullScreen" => "F11",
+            "ScrollTop" => "Home", "ScrollBottom" => "End", "PageDown" => "PageDown", "PageUp" => "PageUp",
+            _ => throw new ArgumentException(cmd),
+        };
+    }
 
     public Task RunAsync(ActionDef a) => Task.Run(async () =>
     {
@@ -122,6 +158,7 @@ public sealed class ActionRunner
                         break;
                 }
                 break;
+            case ActionType.Browser: InputSim.SendCombo(BrowserKeys(a.Keys)); break;
             case ActionType.Macro: await RunMacro(a.Text); break;
         }
     }
@@ -134,7 +171,7 @@ public sealed class ActionRunner
     ///   media PlayPause    comando multimediale (anche volume Up/Down/Mute, system Lock...)
     /// Le righe vuote e quelle che iniziano con # sono ignorate.</summary>
     public static readonly string MacroHelp =
-        "Una riga per passo:\n  keys Ctrl+C\n  text Testo da digitare\n  wait 500\n  run notepad.exe\n  media PlayPause | volume Up | system Lock | window Close";
+        "Una riga per passo:\n  keys Ctrl+C\n  text Testo da digitare\n  wait 500\n  run notepad.exe\n  media PlayPause | volume Up | system Lock | window Close | browser NewTab";
 
     async Task RunMacro(string script)
     {
@@ -155,6 +192,7 @@ public sealed class ActionRunner
                 case "volume": await Run(new ActionDef { Type = ActionType.Volume, Keys = arg }); break;
                 case "system": await Run(new ActionDef { Type = ActionType.System, Keys = arg }); break;
                 case "window": await Run(new ActionDef { Type = ActionType.Window, Keys = arg }); break;
+                case "browser": await Run(new ActionDef { Type = ActionType.Browser, Keys = arg }); break;
                 default: throw new ArgumentException($"passo sconosciuto: {cmd}");
             }
             await Task.Delay(40);
