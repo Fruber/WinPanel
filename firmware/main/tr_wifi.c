@@ -152,7 +152,7 @@ static void udp_task(void *arg)
         int n = recvfrom(s, buf, sizeof(buf) - 1, 0, (struct sockaddr *)&from, &fl);
         if (n <= 0) continue;
         buf[n] = 0;
-        if (strncmp(buf, "WINDISPLAY?", 11) != 0) continue;
+        if (strncmp(buf, "WINPANEL?", 9) != 0) continue;
         cJSON *o = cJSON_CreateObject();
         cJSON_AddStringToObject(o, "t", "here");
         cJSON_AddStringToObject(o, "name", g_set.name);

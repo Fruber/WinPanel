@@ -1,0 +1,84 @@
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
+
+namespace WinPanel.Services;
+
+/// <summary>Finestre e processi: programma in primo piano, ricerca dei processi, attivazione di finestre.</summary>
+public static class WindowTools
+{
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+    [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hWnd);
+    [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr hWnd, int cmd);
+    [DllImport("user32.dll")] static extern bool IsIconic(IntPtr hWnd);
+    [DllImport("user32.dll")] static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr w, IntPtr l);
+    [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
+    [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+    [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    static extern bool QueryFullProcessImageName(IntPtr h, uint flags, StringBuilder name, ref uint size);
+
+    const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
+
+    /// <summary>Nome del processo in primo piano, senza ".exe" (es. "chrome").</summary>
+    public static string ForegroundProcess()
+    {
+        var h = GetForegroundWindow();
+        if (h == IntPtr.Zero) return "";
+        GetWindowThreadProcessId(h, out var pid);
+        return ProcessName(pid);
+    }
+
+    public static string ProcessName(uint pid)
+    {
+        var ph = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid);
+        if (ph == IntPtr.Zero) return "";
+        try
+        {
+            var sb = new StringBuilder(1024);
+            uint size = (uint)sb.Capacity;
+            return QueryFullProcessImageName(ph, 0, sb, ref size) ? Path.GetFileNameWithoutExtension(sb.ToString()) : "";
+        }
+        finally { CloseHandle(ph); }
+    }
+
+    /// <summary>Nome di processo atteso per un eseguibile (calc.exe e simili hanno processi diversi: si usa il nome del file).</summary>
+    public static string ProcessNameFor(string path) => Path.GetFileNameWithoutExtension(Environment.ExpandEnvironmentVariables(path));
+
+    public static bool IsRunning(string name, Process[] snapshot) =>
+        snapshot.Any(p => string.Equals(p.ProcessName, name, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Porta in primo piano la finestra principale di un processo; false se non ne ha.</summary>
+    public static bool Focus(string name)
+    {
+        foreach (var p in Process.GetProcessesByName(name))
+        {
+            var h = p.MainWindowHandle;
+            if (h == IntPtr.Zero) continue;
+            if (IsIconic(h)) ShowWindow(h, 9 /* SW_RESTORE */);
+            // Windows blocca SetForegroundWindow dai processi in secondo piano: un Alt simulato lo sblocca
+            keybd_event(0x12, 0, 0, UIntPtr.Zero);
+            keybd_event(0x12, 0, 2, UIntPtr.Zero);
+            SetForegroundWindow(h);
+            return true;
+        }
+        return false;
+    }
+
+    public static void ForegroundCommand(string cmd)
+    {
+        var h = GetForegroundWindow();
+        if (h == IntPtr.Zero) return;
+        switch (cmd)
+        {
+            case "Close": PostMessage(h, 0x0010 /* WM_CLOSE */, IntPtr.Zero, IntPtr.Zero); break;
+            case "Minimize": ShowWindow(h, 6); break;
+            case "Maximize": ShowWindow(h, 3); break;
+            case "Restore": ShowWindow(h, 9); break;
+        }
+    }
+}

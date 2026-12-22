@@ -34,7 +34,7 @@ static void load_settings(void)
     esp_read_mac(mac, ESP_MAC_WIFI_STA);
     snprintf(s_dev_id, sizeof(s_dev_id), "%02x%02x%02x%02x%02x%02x", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
     char defname[24];
-    snprintf(defname, sizeof(defname), "WinDisplay-%02X%02X", mac[4], mac[5]);
+    snprintf(defname, sizeof(defname), "WinPanel-%02X%02X", mac[4], mac[5]);
 
     g_set.brightness = 80;
     g_set.dim_after = 120;
@@ -55,6 +55,12 @@ static void load_settings(void)
     } else {
         strlcpy(g_set.theme, "midnight", sizeof(g_set.theme));
         strlcpy(g_set.name, defname, sizeof(g_set.name));
+    }
+    /* il progetto si chiamava WinDisplay: il nome predefinito salvato si aggiorna */
+    if (strncmp(g_set.name, "WinDisplay-", 11) == 0) {
+        char tail[14];
+        strlcpy(tail, g_set.name + 11, sizeof(tail));
+        snprintf(g_set.name, sizeof(g_set.name), "WinPanel-%s", tail);
     }
     if (g_set.brightness < 5) g_set.brightness = 5;
     if (g_set.brightness > 100) g_set.brightness = 100;
@@ -312,7 +318,7 @@ bool ota_write(size_t off, const uint8_t *data, size_t len, const char **err)
     if (off == 0 && len >= sizeof(esp_image_header_t) + sizeof(esp_image_segment_header_t) + sizeof(esp_app_desc_t)) {
         const esp_app_desc_t *d = (const esp_app_desc_t *)(data + sizeof(esp_image_header_t) + sizeof(esp_image_segment_header_t));
         if (strncmp(d->project_name, esp_app_get_description()->project_name, sizeof(d->project_name)) != 0) {
-            *err = "not_windisplay";
+            *err = "not_winpanel";
             esp_ota_abort(s_ota);
             s_ota = 0;
             return false;

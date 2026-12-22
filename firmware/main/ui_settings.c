@@ -229,7 +229,7 @@ void settings_open(void)
     lv_obj_t *ic = section(body, "COLLEGAMENTI");
     s_info = ui_label(ic, "", &wd_font_14, T->text);
     lv_obj_set_style_text_line_space(s_info, 4, 0);
-    lv_obj_t *hint = ui_label(ic, "WiFi, Bluetooth e nome si configurano dall'app WinDisplay sul PC.", &wd_font_14, T->muted);
+    lv_obj_t *hint = ui_label(ic, "WiFi, Bluetooth e nome si configurano dall'app WinPanel sul PC.", &wd_font_14, T->muted);
     lv_obj_set_width(hint, lv_pct(100));
     lv_label_set_long_mode(hint, LV_LABEL_LONG_MODE_WRAP);
     lv_obj_set_flex_flow(ic, LV_FLEX_FLOW_COLUMN);

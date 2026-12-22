@@ -1,5 +1,5 @@
 #pragma once
-/* Dichiarazioni condivise del firmware WinDisplay */
+/* Dichiarazioni condivise del firmware WinPanel */
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>

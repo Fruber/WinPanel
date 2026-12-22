@@ -1,4 +1,4 @@
-/* WinDisplay: tastierino programmabile per Windows su WT32-SC01-PLUS */
+/* WinPanel: tastierino programmabile per Windows su WT32-SC01-PLUS */
 #include "app.h"
 #include "board.h"
 #include "esp_log.h"

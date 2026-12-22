@@ -1,4 +1,4 @@
-# Protocollo WinDisplay (v1)
+# Protocollo WinPanel (v1)
 
 Lo stesso protocollo vale per i tre canali:
 
@@ -14,8 +14,8 @@ Testo UTF-8, **un oggetto JSON per riga**, terminato da `\n`. Le righe che non i
 (sulla USB possono comparire i messaggi del bootloader). Lunghezza massima di una riga: 48 KB.
 Il campo `t` indica il tipo di messaggio.
 
-Scoperta WiFi: il PC invia in broadcast UDP `WINDISPLAY?` sulla porta 47900, il pannello risponde con
-`{"t":"here","name":"WinDisplay-AB12","ip":"192.168.1.50","port":47901,"id":"aabbccddeeff","fw":"1.0.0"}`.
+Scoperta WiFi: il PC invia in broadcast UDP `WINPANEL?` sulla porta 47900, il pannello risponde con
+`{"t":"here","name":"WinPanel-AB12","ip":"192.168.1.50","port":47901,"id":"aabbccddeeff","fw":"1.0.0"}`.
 
 ## Il pannello non esegue niente sul PC
 

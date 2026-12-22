@@ -1,4 +1,4 @@
-# WinDisplay
+# WinPanel
 
 Tastierino touch programmabile per Windows sulla scheda **WT32-SC01-PLUS** (ESP32-S3, display 480×320, touch capacitivo).
 Pagine di pulsanti con lanci rapidi e scorciatoie, stato dei programmi, controlli multimediali, statistiche del PC,
@@ -43,13 +43,13 @@ Il progetto ha due parti:
 - Pagine automatiche: ogni pagina può comparire quando un certo programma è in primo piano (es. `photoshop`, `code`).
 - Notifiche di Windows inoltrate al pannello (se consentito) e **API locale** per script:
   `http://localhost:47902/notify?title=...&body=...`, `/page?id=...`, `/state?id=...&on=true&sub=...&badge=...`.
-  `/sync` forza il reinvio di icone e pagine. Anche da riga di comando: `WinDisplay.exe --notify "Titolo" "Testo"`.
+  `/sync` forza il reinvio di icone e pagine. Anche da riga di comando: `WinPanel.exe --notify "Titolo" "Testo"`.
 - Area di notifica, avvio con Windows, importa/esporta configurazione.
 
 ## Sicurezza
 
 Il pannello invia al PC solo l'**id** del pulsante toccato: le azioni vere stanno nella configurazione sul PC
-(`%APPDATA%\WinDisplay\config.json`). Chi si collega al pannello può al massimo «premere» pulsanti già configurati.
+(`%APPDATA%\WinPanel\config.json`). Chi si collega al pannello può al massimo «premere» pulsanti già configurati.
 Il canale WiFi (TCP 47901) e il Bluetooth non sono cifrati né autenticati: usare una rete fidata.
 
 ## Firmware
@@ -69,7 +69,7 @@ idf.py -p COM5 flash
 ```
 
 La prima compilazione richiede più di 10 minuti. La USB-C della scheda (USB-Serial-JTAG) serve sia per programmare sia
-per il collegamento con l'app: **chiudere WinDisplay sul PC prima di `idf.py flash`**, che altrimenti non trova la porta
+per il collegamento con l'app: **chiudere WinPanel sul PC prima di `idf.py flash`**, che altrimenti non trova la porta
 libera. I log del firmware vanno sulla UART0 e, con l'app collegata, nella finestra *Log* dell'app.
 
 Partizioni (16 MB): due slot app da 3 MB (OTA), `wdcfg` 128 KB per il layout, `wdicons` 2 MB per le icone
@@ -84,25 +84,25 @@ cd windows; dotnet build -c Release
 ```
 
 ```powershell
-dotnet publish windows/WinDisplay/WinDisplay.csproj -c Release -r win-x64 --self-contained false -o dist
+dotnet publish windows/WinPanel/WinPanel.csproj -c Release -r win-x64 --self-contained false -o dist
 ```
 
 ## Claude Code
 
 In *Pannello e connessione → Claude Code* il pulsante **Installa integrazione** aggiunge a `~/.claude/settings.json`
-(dopo averne salvato una copia in `settings.json.windisplay-backup`):
+(dopo averne salvato una copia in `settings.json.winpanel-backup`):
 - hook di tipo `http` verso `http://127.0.0.1:47902/claude` per SessionStart, UserPromptSubmit, PreToolUse,
-  PostToolUse, Notification, Stop e SessionEnd: WinDisplay risponde con corpo vuoto, quindi gli hook non cambiano il
-  comportamento di Claude Code, e se WinDisplay è chiuso l'errore non blocca nulla;
+  PostToolUse, Notification, Stop e SessionEnd: WinPanel risponde con corpo vuoto, quindi gli hook non cambiano il
+  comportamento di Claude Code, e se WinPanel è chiuso l'errore non blocca nulla;
 - una status line (solo se non ne hai già una) che mostra in Claude Code, nel terminale, modello e contesto.
 
-I token si leggono dai file delle sessioni in `~/.claude/projects`. *Rimuovi* toglie solo le voci di WinDisplay.
+I token si leggono dai file delle sessioni in `~/.claude/projects`. *Rimuovi* toglie solo le voci di WinPanel.
 I pulsanti della pagina inviano tasti alla finestra in primo piano: tieni attivo il terminale con Claude Code.
 
 ## Primo avvio
 
 1. Programma il firmware e collega il pannello al PC con il cavo USB-C.
-2. Avvia `WinDisplay.exe`: trova il pannello da solo (porte COM Espressif, VID 303A) e gli invia pagine e icone.
+2. Avvia `WinPanel.exe`: trova il pannello da solo (porte COM Espressif, VID 303A) e gli invia pagine e icone.
 3. Per usarlo senza cavo: **Pannello e connessione → WiFi del pannello**, inserisci rete e password e premi
    *Invia al pannello*. Da quel momento l'app lo trova anche in rete (scoperta UDP). Il Bluetooth è attivo
    per impostazione predefinita: in modalità *Automatica* l'ordine è USB, WiFi, Bluetooth.

@@ -95,7 +95,7 @@ void page_claude_update(const wd_claude_t *c)
     lv_label_set_text(c_state, txt);
     lv_obj_set_style_text_color(c_state, C(col), 0);
     lv_label_set_text(c_project, c->valid && c->project[0] ? c->project : "Nessuna sessione");
-    lv_label_set_text(c_detail, c->valid ? c->detail : "Installa l'integrazione dall'app WinDisplay");
+    lv_label_set_text(c_detail, c->valid ? c->detail : "Installa l'integrazione dall'app WinPanel");
     const char *act = c->valid && c->activity[0] ? c->activity : "Nessuna attività";
     lv_label_set_text(c_act, act);
     lv_label_set_text(c_act_icon, !strcmp(st, "working") ? LV_SYMBOL_PLAY : !strcmp(st, "waiting") ? LV_SYMBOL_BELL
