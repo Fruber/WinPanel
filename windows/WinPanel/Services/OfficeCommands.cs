@@ -11,10 +11,21 @@ namespace WinPanel.Services;
 /// (AccessibleObjectFromWindow), con ripiego sulla tabella degli oggetti in esecuzione.</summary>
 public static class OfficeCommands
 {
-    public enum App { Word, Excel }
+    public enum App { Word, Excel, PowerPoint }
 
     /// <summary>Comando: "mso:Id" (ExecuteMso), "keys:..." (tasti uguali in tutte le lingue) o "om:Nome" (modello a oggetti).</summary>
-    public static string Command(App app, string cmd) => app == App.Word ? cmd switch
+    public static string Command(App app, string cmd) => app == App.PowerPoint ? cmd switch
+    {
+        "SlideNew" or "DuplicateSelectedSlides" or "SlideHide" or "SlideShowFromBeginning" or "SlideShowFromCurrent"
+            or "Bold" or "Italic" or "Underline" or "AlignLeft" or "AlignCenter" or "AlignRight" or "FileSave"
+            or "PictureInsertFromFile" or "TextBoxInsert" or "FontSizeIncrease" or "FontSizeDecrease" or "ClearFormatting"
+            or "FormatPainter" or "ViewSlideSorterView" or "ViewNotesPageView" or "SlideReset" or "ReviewNewComment" => "mso:" + cmd,
+        // durante la presentazione: modello a oggetti (SlideShowWindows)
+        "ShowNext" or "ShowPrev" or "ShowFirst" or "ShowLast" or "ShowBlack" or "ShowWhite" or "ShowEnd" or "ShowPen" => "om:" + cmd,
+        "Undo" => "keys:Ctrl+Z",
+        "Redo" => "keys:Ctrl+Y",
+        _ => throw new ArgumentException(cmd),
+    } : app == App.Word ? cmd switch
     {
         "Bold" or "Italic" or "Underline" or "Strikethrough" or "Subscript" or "Superscript" or "ClearFormatting"
             or "FormatPainter" or "AlignLeft" or "AlignCenter" or "AlignRight" or "AlignJustify" or "Bullets" or "Numbering"
@@ -84,6 +95,9 @@ public static class OfficeCommands
                 case "SheetColumnsInsert": a.Selection.EntireColumn.Insert(); break;
                 case "SheetRowsDelete": a.Selection.EntireRow.Delete(); break;
                 case "SheetColumnsDelete": a.Selection.EntireColumn.Delete(); break;
+                default:
+                    if (c[3..].StartsWith("Show")) SlideShow(a, c[3..]);
+                    break;
             }
         }
         catch (COMException ex) when ((uint)ex.HResult is 0x80010001 or 0x8001010A)
@@ -98,6 +112,28 @@ public static class OfficeCommands
         finally
         {
             if (a != null) Marshal.ReleaseComObject(a);
+        }
+    }
+
+    /// <summary>Controllo della presentazione in corso (stati: 1 in esecuzione, 3 schermo nero, 4 schermo bianco).</summary>
+    static void SlideShow(dynamic a, string cmd)
+    {
+        if ((int)a.SlideShowWindows.Count == 0)
+        {
+            Log.Write("PowerPoint: nessuna presentazione in corso");
+            return;
+        }
+        dynamic view = a.SlideShowWindows[1].View;
+        switch (cmd)
+        {
+            case "ShowNext": view.Next(); break;
+            case "ShowPrev": view.Previous(); break;
+            case "ShowFirst": view.First(); break;
+            case "ShowLast": view.Last(); break;
+            case "ShowBlack": view.State = (int)view.State == 3 ? 1 : 3; break;
+            case "ShowWhite": view.State = (int)view.State == 4 ? 1 : 4; break;
+            case "ShowEnd": view.Exit(); break;
+            case "ShowPen": view.PointerType = (int)view.PointerType == 2 ? 1 : 2; break;   // penna / freccia
         }
     }
 
@@ -117,6 +153,11 @@ public static class OfficeCommands
 
     static object? GetApplication(App app)
     {
+        // PowerPoint ha una sola istanza ed e' sempre registrata: si usa quella (anche durante la presentazione,
+        // quando in primo piano c'e' la finestra a schermo intero)
+        if (app == App.PowerPoint)
+            return CLSIDFromProgID("PowerPoint.Application", out var pclsid) == 0 &&
+                   GetActiveObject(ref pclsid, IntPtr.Zero, out var pobj) == 0 ? pobj : null;
         var docClass = app == App.Word ? "_WwG" : "EXCEL7";
         var fg = GetForegroundWindow();
         IntPtr doc = IntPtr.Zero;

@@ -35,6 +35,9 @@ public enum ActionType
     Explorer,      // comandi di Esplora file
     Terminal,      // comandi di Terminale Windows (e console di PowerShell / cmd)
     Vlc,           // comandi di VLC
+    Teams,         // comandi di Microsoft Teams (porta in primo piano la finestra della riunione)
+    Meet,          // comandi di Google Meet nel browser (porta in primo piano la scheda della riunione)
+    PowerPoint,    // comandi di PowerPoint (comandi interni di Office e controllo della presentazione)
     Macro,         // sequenza di passi scritta in Text (una riga per passo, vedi ActionRunner.RunMacro)
 }
 
@@ -182,6 +185,7 @@ public sealed class AppConfig
     public bool EclipsePageAdded { get; set; }
     public bool OutlookPageAdded { get; set; }
     public bool ToolPagesAdded { get; set; }
+    public bool MeetingPagesAdded { get; set; }
     public List<PageDef> Pages { get; set; } = new();
 
     static readonly JsonSerializerOptions Opts = new()
@@ -222,6 +226,16 @@ public sealed class AppConfig
                 {
                     foreach (var p in c.Pages.Where(p => p.Type == "media" && p.Name == "In riproduzione")) p.Name = "Multimedia";
                     foreach (var p in c.Pages.Where(p => p.Type == "claude" && p.Name == "Claude Code")) p.Name = "Claude";
+                    if (!c.MeetingPagesAdded)
+                    {
+                        c.MeetingPagesAdded = true;
+                        int i = c.Pages.FindIndex(p => p.Id == "outlook");
+                        if (i < 0) i = c.Pages.FindIndex(p => p.Id == "apps");
+                        i = i < 0 ? Math.Min(1, c.Pages.Count) : i + 1;
+                        if (!c.Pages.Any(p => p.Id == "powerpoint")) c.Pages.Insert(i++, Defaults.PowerPointPage());
+                        if (!c.Pages.Any(p => p.Id == "teams")) c.Pages.Insert(i++, Defaults.TeamsPage());
+                        if (!c.Pages.Any(p => p.Id == "meet")) c.Pages.Insert(i, Defaults.MeetPage());
+                    }
                     if (!c.ToolPagesAdded)
                     {
                         c.ToolPagesAdded = true;

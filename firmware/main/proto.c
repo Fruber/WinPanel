@@ -7,6 +7,7 @@
 #include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_system.h"
+#include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "mbedtls/base64.h"
@@ -189,8 +190,10 @@ void proto_handle(tr_id_t tr, char *line)
         const char *id = jstr(msg, "id", "");
         size_t n = b64_decode(jstr(msg, "d", NULL), &err);
         size_t off = (size_t)jnum(msg, "off", 0), size = (size_t)jnum(msg, "size", 0);
+        int64_t t0 = esp_timer_get_time();
         bool ok = !err && store_icon_chunk(id, (int)jnum(msg, "w", 0), (int)jnum(msg, "h", 0), jstr(msg, "fmt", "a8"),
                                            off, size, s_b64buf, n, &err);
+        int64_t t1 = esp_timer_get_time();
         if (ok && off + n >= size) {
             s_icons_done++;
             if (UI_LOCK()) {
@@ -198,6 +201,9 @@ void proto_handle(tr_id_t tr, char *line)
                 UI_UNLOCK();
             }
         }
+        int64_t t2 = esp_timer_get_time();
+        if (t2 - t0 > 1000000)
+            ESP_LOGW(TAG, "icona %s lenta: scrittura %d ms, interfaccia %d ms", id, (int)((t1 - t0) / 1000), (int)((t2 - t1) / 1000));
         ack(tr, "icon", ok, err, id);
     } else if (!strcmp(t, "icons_end")) {
         bool ok = store_icons_end();

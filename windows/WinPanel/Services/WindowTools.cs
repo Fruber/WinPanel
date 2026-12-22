@@ -93,6 +93,37 @@ public static class WindowTools
         return false;
     }
 
+    [DllImport("user32.dll")] static extern bool EnumWindows(EnumWindowsProc cb, IntPtr l);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+    delegate bool EnumWindowsProc(IntPtr h, IntPtr l);
+
+    /// <summary>Porta in primo piano la finestra visibile che soddisfa "match" (processo, titolo), preferendo quelle
+    /// per cui "prefer" e' vero. Restituisce false se non ce n'e'.</summary>
+    public static bool FocusWindow(Func<string, string, bool> match, Func<string, bool>? prefer = null)
+    {
+        IntPtr best = IntPtr.Zero;
+        bool bestPreferred = false;
+        EnumWindows((h, _) =>
+        {
+            if (!IsWindowVisible(h)) return true;
+            var sb = new StringBuilder(512);
+            GetWindowText(h, sb, sb.Capacity);
+            var title = sb.ToString();
+            if (title.Length == 0) return true;
+            GetWindowThreadProcessId(h, out var pid);
+            if (!match(ProcessName(pid), title)) return true;
+            bool pref = prefer?.Invoke(title) ?? false;
+            if (best == IntPtr.Zero || (pref && !bestPreferred)) { best = h; bestPreferred = pref; }
+            return true;
+        }, IntPtr.Zero);
+        if (best == IntPtr.Zero) return false;
+        if (IsIconic(best)) ShowWindow(best, 9);
+        keybd_event(0x12, 0, 0, UIntPtr.Zero);   // Alt simulato: sblocca SetForegroundWindow
+        keybd_event(0x12, 0, 2, UIntPtr.Zero);
+        SetForegroundWindow(best);
+        return true;
+    }
+
     public static void ForegroundCommand(string cmd)
     {
         var h = GetForegroundWindow();

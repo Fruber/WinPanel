@@ -160,6 +160,7 @@ static icon_entry_t *s_entries;   /* in PSRAM */
 static lv_image_dsc_t *s_dscs;
 static int s_icon_count;
 static char s_icons_hash[52];
+static char s_pending_hash[52];   /* hash del set in arrivo: diventa quello attuale solo a invio completo */
 static bool s_writing;
 static size_t s_wp, s_erased;
 
@@ -245,7 +246,8 @@ bool store_icons_begin(const char *hash, int count)
     s_erased = 0;
     s_wp = ICON_DATA_AT;
     s_icon_count = 0;
-    strlcpy(s_icons_hash, hash ? hash : "", sizeof(s_icons_hash));
+    s_icons_hash[0] = 0;   /* finche' l'invio non e' completo il pannello dichiara di non avere icone */
+    strlcpy(s_pending_hash, hash ? hash : "", sizeof(s_pending_hash));
     /* l'intestazione si cancella subito: se l'invio si interrompe le icone risultano assenti */
     return ensure_erased(ICON_DATA_AT);
 }
@@ -285,7 +287,7 @@ bool store_icons_end(void)
 {
     if (!s_writing) return false;
     icon_hdr_t h = {.magic = ICON_MAGIC, .count = s_icon_count};
-    strlcpy(h.hash, s_icons_hash, sizeof(h.hash));
+    strlcpy(h.hash, s_pending_hash, sizeof(h.hash));
     bool ok = esp_partition_write(s_icon_part, sizeof(h), s_entries, s_icon_count * sizeof(icon_entry_t)) == ESP_OK &&
               esp_partition_write(s_icon_part, 0, &h, sizeof(h)) == ESP_OK;
     s_writing = false;

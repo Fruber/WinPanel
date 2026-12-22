@@ -380,7 +380,7 @@ public sealed class PanelLink
                 {
                     ["t"] = "icon", ["id"] = ic.Key, ["w"] = ic.W, ["h"] = ic.H, ["fmt"] = ic.Fmt,
                     ["off"] = off, ["size"] = ic.Data.Length, ["d"] = Convert.ToBase64String(ic.Data, off, n),
-                }, "icon", 10000);
+                }, "icon", 20000);
             }
             done++;
         }

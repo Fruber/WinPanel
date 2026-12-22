@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using WinPanel.Model;
@@ -232,7 +233,84 @@ public sealed class ActionRunner
         (ActionType.Vlc, "Aspect", "Proporzioni (cambia)"), (ActionType.Vlc, "Snapshot", "Istantanea"),
         (ActionType.Vlc, "Loop", "Ripeti"), (ActionType.Vlc, "Random", "Casuale"), (ActionType.Vlc, "Open", "Apri file"),
         (ActionType.Vlc, "Playlist", "Playlist"),
+        (ActionType.Teams, "Mute", "Microfono (attiva/disattiva)"), (ActionType.Teams, "Camera", "Videocamera (attiva/disattiva)"),
+        (ActionType.Teams, "Hand", "Alza/abbassa la mano"), (ActionType.Teams, "Share", "Condividi schermo"),
+        (ActionType.Teams, "Leave", "Esci dalla riunione"), (ActionType.Teams, "AcceptVideo", "Accetta con video"),
+        (ActionType.Teams, "AcceptAudio", "Accetta con audio"), (ActionType.Teams, "Decline", "Rifiuta chiamata"),
+        (ActionType.Teams, "Activity", "Attività"), (ActionType.Teams, "Chat", "Chat"), (ActionType.Teams, "TeamsView", "Teams"),
+        (ActionType.Teams, "Calendar", "Calendario"), (ActionType.Teams, "Calls", "Chiamate"), (ActionType.Teams, "Files", "File"),
+        (ActionType.Teams, "Shortcuts", "Elenco scorciatoie"),
+        (ActionType.Meet, "Mute", "Microfono (attiva/disattiva)"), (ActionType.Meet, "Camera", "Videocamera (attiva/disattiva)"),
+        (ActionType.Meet, "Hand", "Alza/abbassa la mano"), (ActionType.Meet, "Chat", "Chat"),
+        (ActionType.Meet, "Captions", "Sottotitoli"), (ActionType.Meet, "Leave", "Esci (chiude la scheda)"),
+        (ActionType.PowerPoint, "SlideShowFromBeginning", "Presentazione dall'inizio"),
+        (ActionType.PowerPoint, "SlideShowFromCurrent", "Presentazione dalla diapositiva corrente"),
+        (ActionType.PowerPoint, "ShowNext", "Presentazione: avanti"), (ActionType.PowerPoint, "ShowPrev", "Presentazione: indietro"),
+        (ActionType.PowerPoint, "ShowFirst", "Presentazione: prima diapositiva"), (ActionType.PowerPoint, "ShowLast", "Presentazione: ultima diapositiva"),
+        (ActionType.PowerPoint, "ShowBlack", "Presentazione: schermo nero"), (ActionType.PowerPoint, "ShowWhite", "Presentazione: schermo bianco"),
+        (ActionType.PowerPoint, "ShowPen", "Presentazione: penna/freccia"), (ActionType.PowerPoint, "ShowEnd", "Termina la presentazione"),
+        (ActionType.PowerPoint, "SlideNew", "Nuova diapositiva"), (ActionType.PowerPoint, "DuplicateSelectedSlides", "Duplica diapositiva"),
+        (ActionType.PowerPoint, "SlideHide", "Nascondi diapositiva"), (ActionType.PowerPoint, "SlideReset", "Reimposta diapositiva"),
+        (ActionType.PowerPoint, "TextBoxInsert", "Casella di testo"), (ActionType.PowerPoint, "PictureInsertFromFile", "Inserisci immagine"),
+        (ActionType.PowerPoint, "Bold", "Grassetto"), (ActionType.PowerPoint, "Italic", "Corsivo"), (ActionType.PowerPoint, "Underline", "Sottolineato"),
+        (ActionType.PowerPoint, "FontSizeIncrease", "Carattere più grande"), (ActionType.PowerPoint, "FontSizeDecrease", "Carattere più piccolo"),
+        (ActionType.PowerPoint, "AlignLeft", "Allinea a sinistra"), (ActionType.PowerPoint, "AlignCenter", "Centra"),
+        (ActionType.PowerPoint, "AlignRight", "Allinea a destra"), (ActionType.PowerPoint, "ClearFormatting", "Cancella formattazione"),
+        (ActionType.PowerPoint, "FormatPainter", "Copia formato"), (ActionType.PowerPoint, "ViewSlideSorterView", "Sequenza diapositive"),
+        (ActionType.PowerPoint, "ViewNotesPageView", "Pagina note"), (ActionType.PowerPoint, "ReviewNewComment", "Nuovo commento"),
+        (ActionType.PowerPoint, "FileSave", "Salva"), (ActionType.PowerPoint, "Undo", "Annulla"), (ActionType.PowerPoint, "Redo", "Ripeti"),
     };
+
+    static readonly string[] TeamsProcesses = { "ms-teams", "Teams" };
+    static readonly string[] MeetingWords = { "riunione", "meeting", "chiamata", "call" };
+
+    /// <summary>Teams: scorciatoie ufficiali; prima si porta in primo piano Teams (preferendo la finestra della riunione).</summary>
+    static async Task RunTeams(string cmd)
+    {
+        var keys = cmd switch
+        {
+            "Mute" => "Ctrl+Shift+M", "Camera" => "Ctrl+Shift+O", "Hand" => "Ctrl+Shift+K", "Share" => "Ctrl+Shift+E",
+            "Leave" => "Ctrl+Shift+H", "AcceptVideo" => "Ctrl+Shift+A", "AcceptAudio" => "Ctrl+Shift+S", "Decline" => "Ctrl+Shift+D",
+            "Activity" => "Ctrl+1", "Chat" => "Ctrl+2", "TeamsView" => "Ctrl+3", "Calendar" => "Ctrl+4", "Calls" => "Ctrl+5",
+            "Files" => "Ctrl+6", "Shortcuts" => "Ctrl+period",
+            _ => throw new ArgumentException(cmd),
+        };
+        var fg = WindowTools.ForegroundProcess();
+        if (!TeamsProcesses.Any(p => p.Equals(fg, StringComparison.OrdinalIgnoreCase)))
+        {
+            if (!WindowTools.FocusWindow((proc, _) => TeamsProcesses.Any(p => p.Equals(proc, StringComparison.OrdinalIgnoreCase)),
+                    t => MeetingWords.Any(w => t.Contains(w, StringComparison.OrdinalIgnoreCase))))
+            {
+                Log.Write("Teams non è aperto");
+                return;
+            }
+            await Task.Delay(250);
+        }
+        InputSim.SendCombo(keys);
+    }
+
+    /// <summary>Google Meet nel browser: scorciatoie ufficiali; prima si porta in primo piano la scheda di Meet (dal titolo).</summary>
+    static async Task RunMeet(string cmd)
+    {
+        var keys = cmd switch
+        {
+            "Mute" => "Ctrl+D", "Camera" => "Ctrl+E", "Hand" => "Ctrl+Alt+H", "Chat" => "Ctrl+Alt+C", "Captions" => "C",
+            "Leave" => "Ctrl+W",
+            _ => throw new ArgumentException(cmd),
+        };
+        static bool IsMeet(string title) => title.StartsWith("Meet", StringComparison.OrdinalIgnoreCase) ||
+                                            title.Contains("Google Meet", StringComparison.OrdinalIgnoreCase);
+        if (!IsMeet(WindowTools.ForegroundTitle()))
+        {
+            if (!WindowTools.FocusWindow((_, title) => IsMeet(title)))
+            {
+                Log.Write("Nessuna finestra di Google Meet (la scheda della riunione deve essere quella visibile)");
+                return;
+            }
+            await Task.Delay(250);
+        }
+        InputSim.SendCombo(keys);
+    }
 
     /// <summary>Esplora file: "keys:" scorciatoie, "addr:" comando nella barra degli indirizzi (si esegue nella cartella
     /// aperta), "hidden" = alterna i file nascosti (impostazione di Esplora file).</summary>
@@ -541,6 +619,9 @@ public sealed class ActionRunner
                 else InputSim.TypeText(tc[5..]);
                 break;
             case ActionType.Vlc: InputSim.SendCombo(VlcKeys(a.Keys)); break;
+            case ActionType.Teams: await RunTeams(a.Keys); break;
+            case ActionType.Meet: await RunMeet(a.Keys); break;
+            case ActionType.PowerPoint: OfficeCommands.Run(OfficeCommands.App.PowerPoint, a.Keys); break;
             case ActionType.Macro: await RunMacro(a.Text); break;
         }
     }
@@ -553,7 +634,7 @@ public sealed class ActionRunner
     ///   media PlayPause    comando multimediale (anche volume Up/Down/Mute, system Lock...)
     /// Le righe vuote e quelle che iniziano con # sono ignorate.</summary>
     public static readonly string MacroHelp =
-        "Una riga per passo:\n  keys Ctrl+C\n  text Testo da digitare\n  wait 500\n  run notepad.exe\n  media PlayPause | volume Up | system Lock | window Close | browser NewTab | vscode Terminal | vs Build | npp Duplicate | word Bold | excel AutoSum | eclipse Build | outlook Reply | explorer NewFolder | terminal Clear | vlc PlayPause";
+        "Una riga per passo:\n  keys Ctrl+C\n  text Testo da digitare\n  wait 500\n  run notepad.exe\n  media PlayPause | volume Up | system Lock | window Close | browser NewTab | vscode Terminal | vs Build | npp Duplicate | word Bold | excel AutoSum | eclipse Build | outlook Reply | explorer NewFolder | terminal Clear | vlc PlayPause | teams Mute | meet Mute | powerpoint ShowNext";
 
     async Task RunMacro(string script)
     {
@@ -585,6 +666,9 @@ public sealed class ActionRunner
                 case "explorer": await Run(new ActionDef { Type = ActionType.Explorer, Keys = arg }); break;
                 case "terminal": await Run(new ActionDef { Type = ActionType.Terminal, Keys = arg }); break;
                 case "vlc": await Run(new ActionDef { Type = ActionType.Vlc, Keys = arg }); break;
+                case "teams": await Run(new ActionDef { Type = ActionType.Teams, Keys = arg }); break;
+                case "meet": await Run(new ActionDef { Type = ActionType.Meet, Keys = arg }); break;
+                case "powerpoint": await Run(new ActionDef { Type = ActionType.PowerPoint, Keys = arg }); break;
                 default: throw new ArgumentException($"passo sconosciuto: {cmd}");
             }
             await Task.Delay(40);

@@ -461,6 +461,78 @@ public static class Defaults
         };
     }
 
+    /// <summary>Pulsante che agisce solo con la pressione lunga (es. uscire da una riunione).</summary>
+    static ButtonDef LongOnly(ActionType t, int pos, string label, string glyph, string cmd, string color) => new()
+    {
+        Pos = pos, Label = label, Color = color,
+        Icon = new IconRef { Kind = IconKind.Glyph, Glyph = glyph },
+        Action = new ActionDef { Type = ActionType.None },
+        LongAction = new ActionDef { Type = t, Keys = cmd },
+    };
+
+    /// <summary>PowerPoint: presentazione e modifica; si apre da sola con PowerPoint in primo piano.</summary>
+    public static PageDef PowerPointPage()
+    {
+        const ActionType P = ActionType.PowerPoint;
+        return new PageDef
+        {
+            Id = "powerpoint", Name = "PowerPoint", Cols = 6, Rows = 3,
+            AutoApps = new List<string> { "POWERPNT" },
+            Buttons = new List<ButtonDef>
+            {
+                Cmd2(P, 0, "Dall'inizio", "E768", "SlideShowFromBeginning", "#EA580C"), Cmd2(P, 1, "Da qui", "E7F4", "SlideShowFromCurrent"),
+                Cmd2(P, 2, "Indietro", "E72B", "ShowPrev", "#2563EB"), Cmd2(P, 3, "Avanti", "E72A", "ShowNext", "#2563EB"),
+                Cmd2(P, 4, "Nero", "E9A6", "ShowBlack", "#111827"), Cmd2(P, 5, "Termina", "E71A", "ShowEnd", "#DC2626"),
+                Cmd2(P, 6, "Prima", "E892", "ShowFirst"), Cmd2(P, 7, "Ultima", "E893", "ShowLast"),
+                Cmd2(P, 8, "Penna", "EDC6", "ShowPen"), Cmd2(P, 9, "Nuova", "E710", "SlideNew", "#059669"),
+                Cmd2(P, 10, "Duplica", "E8C8", "DuplicateSelectedSlides"), Cmd2(P, 11, "Nascondi", "E7B3", "SlideHide"),
+                Cmd2(P, 12, "Grassetto", "E8DD", "Bold"), Cmd2(P, 13, "Corsivo", "E8DB", "Italic"),
+                Cmd2(P, 14, "Testo", "E8D2", "TextBoxInsert"), Cmd2(P, 15, "Immagine", "E91B", "PictureInsertFromFile"),
+                Cmd2(P, 16, "Sequenza", "E80A", "ViewSlideSorterView"), Cmd2(P, 17, "Salva", "E74E", "FileSave"),
+            },
+        };
+    }
+
+    /// <summary>Microsoft Teams (nuovo e classico); si apre da sola con Teams in primo piano.</summary>
+    public static PageDef TeamsPage()
+    {
+        const ActionType T = ActionType.Teams;
+        return new PageDef
+        {
+            Id = "teams", Name = "Teams", Cols = 4, Rows = 3,
+            AutoApps = new List<string> { "ms-teams", "Teams" },
+            Buttons = new List<ButtonDef>
+            {
+                Cmd2(T, 0, "Microfono", "E720", "Mute", "#2563EB"), Cmd2(T, 1, "Videocamera", "E714", "Camera", "#2563EB"),
+                Cmd2(T, 2, "Alza la mano", "E8E1", "Hand", "#D97706"), Cmd2(T, 3, "Condividi", "E72D", "Share"),
+                Cmd2(T, 4, "Accetta video", "E714", "AcceptVideo", "#059669"), Cmd2(T, 5, "Accetta audio", "E717", "AcceptAudio", "#059669"),
+                Cmd2(T, 6, "Rifiuta", "E778", "Decline"), LongOnly(T, 7, "Esci (tieni)", "E778", "Leave", "#DC2626"),
+                Cmd2(T, 8, "Chat", "E8BD", "Chat"), Cmd2(T, 9, "Calendario", "E787", "Calendar"),
+                Cmd2(T, 10, "Attività", "EA8F", "Activity"),
+                Cmd(11, "Mic del PC", "EC54", ActionType.Mic, "Mute", "", "micmute"),
+            },
+        };
+    }
+
+    /// <summary>Google Meet nel browser; si apre da sola con la scheda di Meet in primo piano (titolo "Meet - ...").</summary>
+    public static PageDef MeetPage()
+    {
+        const ActionType M = ActionType.Meet;
+        return new PageDef
+        {
+            Id = "meet", Name = "Google Meet", Cols = 4, Rows = 2,
+            AutoApps = new List<string> { "title:Meet - ", "title:Google Meet" },
+            Buttons = new List<ButtonDef>
+            {
+                Cmd2(M, 0, "Microfono", "E720", "Mute", "#059669"), Cmd2(M, 1, "Videocamera", "E714", "Camera", "#059669"),
+                Cmd2(M, 2, "Alza la mano", "E8E1", "Hand", "#D97706"), LongOnly(M, 3, "Esci (tieni)", "E778", "Leave", "#DC2626"),
+                Cmd2(M, 4, "Chat", "E8BD", "Chat"), Cmd2(M, 5, "Sottotitoli", "E7F0", "Captions"),
+                Cmd(6, "Mic del PC", "EC54", ActionType.Mic, "Mute", "", "micmute"),
+                Cmd(7, "Audio muto", "E74F", ActionType.Volume, "Mute", "", "mute"),
+            },
+        };
+    }
+
     public static AppConfig Create()
     {
         var user = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
@@ -526,6 +598,10 @@ public static class Defaults
         c.OfficePagesAdded = true;
         c.Pages.Add(OutlookPage());
         c.OutlookPageAdded = true;
+        c.Pages.Add(PowerPointPage());
+        c.Pages.Add(TeamsPage());
+        c.Pages.Add(MeetPage());
+        c.MeetingPagesAdded = true;
 
         c.Pages.Add(new PageDef
         {

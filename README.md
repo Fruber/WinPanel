@@ -41,6 +41,12 @@ Il progetto ha due parti:
   Titolo 1/2, Normale, revisioni, commento, salva) ed **Excel** (somma, ordina, filtro, unisci, a capo, contabilità,
   percentuale, decimali, blocca riquadri, tabella, inserisci/elimina righe e colonne, incolla valori, salva); si aprono
   da sole quando Word o Excel sono in primo piano.
+- Pagina **PowerPoint** (presentazione dall'inizio o da qui, avanti, indietro, prima, ultima, schermo nero, penna,
+  termina, nuova/duplica/nascondi diapositiva, grassetto, corsivo, testo, immagine, sequenza, salva): durante la
+  presentazione i comandi passano dal modello a oggetti di PowerPoint, quindi funzionano anche a schermo intero.
+- Pagine **Teams** e **Google Meet** (microfono, videocamera, alza la mano, condividi/chat, sottotitoli, accetta o
+  rifiuta chiamate, microfono del PC con indicatore). Prima dei tasti l'app porta in primo piano la finestra della
+  riunione (Teams) o la scheda di Meet (dal titolo). **Esci** funziona solo con la pressione lunga.
 - Pagina **Outlook** pronta (nuova, rispondi, rispondi a tutti, inoltra, invia, elimina, letto/da leggere,
   contrassegna, archivia, sposta, cerca, posta, calendario, contatti, attività, appuntamento, invia/ricevi); si apre
   da sola con il nuovo Outlook o Outlook classico in primo piano.
