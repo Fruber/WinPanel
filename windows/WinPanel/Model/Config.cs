@@ -26,6 +26,7 @@ public enum ActionType
     Window,        // Close, Minimize, Maximize, Switch, Snap...
     Browser,       // Back, Forward, Reload, NewTab, Zoom... (tasti adattati al browser in primo piano)
     VsCode,        // comandi di Visual Studio Code (scorciatoie o riga di comando Ctrl+Shift+P)
+    VisualStudio,  // comandi di Visual Studio (scorciatoie o Finestra di comando Ctrl+Alt+A)
     Macro,         // sequenza di passi scritta in Text (una riga per passo, vedi ActionRunner.RunMacro)
 }
 
@@ -162,6 +163,7 @@ public sealed class AppConfig
     /// <summary>La pagina Browser e' gia' stata aggiunta (una volta) alle configurazioni esistenti.</summary>
     public bool BrowserPageAdded { get; set; }
     public bool VsCodePageAdded { get; set; }
+    public bool VisualStudioPageAdded { get; set; }
     public List<PageDef> Pages { get; set; } = new();
 
     static readonly JsonSerializerOptions Opts = new()
@@ -202,6 +204,16 @@ public sealed class AppConfig
                 {
                     foreach (var p in c.Pages.Where(p => p.Type == "media" && p.Name == "In riproduzione")) p.Name = "Multimedia";
                     foreach (var p in c.Pages.Where(p => p.Type == "claude" && p.Name == "Claude Code")) p.Name = "Claude";
+                    if (!c.VisualStudioPageAdded)
+                    {
+                        c.VisualStudioPageAdded = true;
+                        if (!c.Pages.Any(p => p.Id == "vs"))
+                        {
+                            int i = c.Pages.FindIndex(p => p.Id == "vscode");
+                            if (i < 0) i = c.Pages.FindIndex(p => p.Id == "apps");
+                            c.Pages.Insert(i < 0 ? Math.Min(1, c.Pages.Count) : i + 1, Defaults.VisualStudioPage());
+                        }
+                    }
                     if (!c.VsCodePageAdded)
                     {
                         c.VsCodePageAdded = true;

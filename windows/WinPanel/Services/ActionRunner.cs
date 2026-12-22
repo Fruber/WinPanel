@@ -86,7 +86,63 @@ public sealed class ActionRunner
         (ActionType.VsCode, "RestartDebug", "Riavvia debug"), (ActionType.VsCode, "StepOver", "Esegui istruzione/routine"),
         (ActionType.VsCode, "StepInto", "Esegui istruzione"), (ActionType.VsCode, "StepOut", "Esci da istruzione/routine"),
         (ActionType.VsCode, "Breakpoint", "Attiva/disattiva punto di interruzione"),
+        (ActionType.VisualStudio, "Build", "Compila soluzione"), (ActionType.VisualStudio, "Rebuild", "Ricompila soluzione"),
+        (ActionType.VisualStudio, "Clean", "Pulisci soluzione"), (ActionType.VisualStudio, "CancelBuild", "Annulla compilazione"),
+        (ActionType.VisualStudio, "Debug", "Avvia debug"), (ActionType.VisualStudio, "Run", "Avvia senza debug"),
+        (ActionType.VisualStudio, "StopDebug", "Arresta debug"), (ActionType.VisualStudio, "RestartDebug", "Riavvia debug"),
+        (ActionType.VisualStudio, "StepOver", "Esegui istruzione/routine"), (ActionType.VisualStudio, "StepInto", "Esegui istruzione"),
+        (ActionType.VisualStudio, "StepOut", "Esci da istruzione/routine"), (ActionType.VisualStudio, "Breakpoint", "Attiva/disattiva punto di interruzione"),
+        (ActionType.VisualStudio, "RunToCursor", "Esegui fino al cursore"), (ActionType.VisualStudio, "HotReload", "Ricaricamento rapido"),
+        (ActionType.VisualStudio, "Attach", "Connetti a processo"),
+        (ActionType.VisualStudio, "Comment", "Commenta selezione"), (ActionType.VisualStudio, "Uncomment", "Rimuovi commento"),
+        (ActionType.VisualStudio, "Format", "Formatta documento"), (ActionType.VisualStudio, "FormatSelection", "Formatta selezione"),
+        (ActionType.VisualStudio, "Rename", "Rinomina"), (ActionType.VisualStudio, "Definition", "Vai alla definizione"),
+        (ActionType.VisualStudio, "Peek", "Visualizza definizione"), (ActionType.VisualStudio, "References", "Trova tutti i riferimenti"),
+        (ActionType.VisualStudio, "GoToAll", "Vai a tutto"), (ActionType.VisualStudio, "QuickActions", "Azioni rapide"),
+        (ActionType.VisualStudio, "Back", "Torna indietro"), (ActionType.VisualStudio, "Forward", "Vai avanti"),
+        (ActionType.VisualStudio, "Save", "Salva"), (ActionType.VisualStudio, "SaveAll", "Salva tutto"),
+        (ActionType.VisualStudio, "CloseDoc", "Chiudi documento"), (ActionType.VisualStudio, "SolutionExplorer", "Esplora soluzioni"),
+        (ActionType.VisualStudio, "ErrorList", "Elenco errori"), (ActionType.VisualStudio, "Output", "Output"),
+        (ActionType.VisualStudio, "Terminal", "Terminale"), (ActionType.VisualStudio, "Git", "Modifiche Git"),
+        (ActionType.VisualStudio, "FindInFiles", "Cerca nei file"), (ActionType.VisualStudio, "Search", "Ricerca funzionalità"),
+        (ActionType.VisualStudio, "TestExplorer", "Esplora test"), (ActionType.VisualStudio, "RunAllTests", "Esegui tutti i test"),
     };
+
+    /// <summary>Comandi di Visual Studio (profilo Generale): "keys:..." per le scorciatoie con sole lettere e tasti
+    /// funzione, "cmd:..." per quelle che dipendono dal layout della tastiera o non hanno scorciatoia
+    /// (si esegue il comando dalla Finestra di comando).</summary>
+    static string VisualStudioCommand(string cmd) => cmd switch
+    {
+        "Build" => "keys:Ctrl+Shift+B", "Rebuild" => "cmd:Build.RebuildSolution", "Clean" => "cmd:Build.CleanSolution",
+        "CancelBuild" => "cmd:Build.Cancel", "Debug" => "keys:F5", "Run" => "keys:Ctrl+F5", "StopDebug" => "keys:Shift+F5",
+        "RestartDebug" => "keys:Ctrl+Shift+F5", "StepOver" => "keys:F10", "StepInto" => "keys:F11", "StepOut" => "keys:Shift+F11",
+        "Breakpoint" => "keys:F9", "RunToCursor" => "keys:Ctrl+F10", "HotReload" => "keys:Alt+F10",
+        "Attach" => "cmd:Debug.AttachtoProcess",
+        "Comment" => "keys:Ctrl+K Ctrl+C", "Uncomment" => "keys:Ctrl+K Ctrl+U", "Format" => "keys:Ctrl+K Ctrl+D",
+        "FormatSelection" => "keys:Ctrl+K Ctrl+F", "Rename" => "keys:Ctrl+R Ctrl+R", "Definition" => "keys:F12",
+        "Peek" => "keys:Alt+F12", "References" => "keys:Shift+F12", "GoToAll" => "keys:Ctrl+T",
+        "QuickActions" => "cmd:View.QuickActions", "Back" => "cmd:View.NavigateBackward", "Forward" => "cmd:View.NavigateForward",
+        "Save" => "keys:Ctrl+S", "SaveAll" => "keys:Ctrl+Shift+S", "CloseDoc" => "keys:Ctrl+F4",
+        "SolutionExplorer" => "cmd:View.SolutionExplorer", "ErrorList" => "cmd:View.ErrorList", "Output" => "cmd:View.Output",
+        "Terminal" => "cmd:View.Terminal", "Git" => "cmd:View.GitWindow", "FindInFiles" => "keys:Ctrl+Shift+F",
+        "Search" => "keys:Ctrl+Q", "TestExplorer" => "cmd:TestExplorer.ShowTestExplorer", "RunAllTests" => "cmd:TestExplorer.RunAllTests",
+        _ => throw new ArgumentException(cmd),
+    };
+
+    static async Task RunVisualStudio(string cmd)
+    {
+        var c = VisualStudioCommand(cmd);
+        if (c.StartsWith("keys:"))
+        {
+            InputSim.SendCombo(c[5..]);
+            return;
+        }
+        InputSim.SendCombo("Ctrl+Alt+A");   // Finestra di comando
+        await Task.Delay(300);
+        InputSim.TypeText(c[4..]);
+        await Task.Delay(150);
+        InputSim.SendCombo("Enter");
+    }
 
     /// <summary>Comandi di VS Code: "keys:..." per le scorciatoie che non dipendono dalla tastiera,
     /// "palette:..." per quelle che cambiano con il layout (si usa la riga di comando: i nomi inglesi valgono
@@ -216,6 +272,7 @@ public sealed class ActionRunner
                 break;
             case ActionType.Browser: InputSim.SendCombo(BrowserKeys(a.Keys)); break;
             case ActionType.VsCode: await RunVsCode(a.Keys); break;
+            case ActionType.VisualStudio: await RunVisualStudio(a.Keys); break;
             case ActionType.Macro: await RunMacro(a.Text); break;
         }
     }
@@ -228,7 +285,7 @@ public sealed class ActionRunner
     ///   media PlayPause    comando multimediale (anche volume Up/Down/Mute, system Lock...)
     /// Le righe vuote e quelle che iniziano con # sono ignorate.</summary>
     public static readonly string MacroHelp =
-        "Una riga per passo:\n  keys Ctrl+C\n  text Testo da digitare\n  wait 500\n  run notepad.exe\n  media PlayPause | volume Up | system Lock | window Close | browser NewTab | vscode Terminal";
+        "Una riga per passo:\n  keys Ctrl+C\n  text Testo da digitare\n  wait 500\n  run notepad.exe\n  media PlayPause | volume Up | system Lock | window Close | browser NewTab | vscode Terminal | vs Build";
 
     async Task RunMacro(string script)
     {
@@ -251,6 +308,7 @@ public sealed class ActionRunner
                 case "window": await Run(new ActionDef { Type = ActionType.Window, Keys = arg }); break;
                 case "browser": await Run(new ActionDef { Type = ActionType.Browser, Keys = arg }); break;
                 case "vscode": await Run(new ActionDef { Type = ActionType.VsCode, Keys = arg }); break;
+                case "vs": await Run(new ActionDef { Type = ActionType.VisualStudio, Keys = arg }); break;
                 default: throw new ArgumentException($"passo sconosciuto: {cmd}");
             }
             await Task.Delay(40);

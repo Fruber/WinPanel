@@ -133,6 +133,41 @@ public static class Defaults
         },
     };
 
+    static ButtonDef Vs(int pos, string label, string glyph, string cmd, string color = "") => new()
+    {
+        Pos = pos, Label = label, Color = color,
+        Icon = new IconRef { Kind = IconKind.Glyph, Glyph = glyph },
+        Action = new ActionDef { Type = ActionType.VisualStudio, Keys = cmd },
+    };
+
+    /// <summary>Comandi di Visual Studio; si apre da sola quando Visual Studio e' in primo piano (processo "devenv").</summary>
+    public static PageDef VisualStudioPage() => new()
+    {
+        Id = "vs", Name = "Visual Studio", Cols = 6, Rows = 3,
+        AutoApps = new List<string> { "devenv" },
+        Buttons = new List<ButtonDef>
+        {
+            Vs(0, "Compila", "E90F", "Build", "#7C3AED"),
+            Vs(1, "Ricompila", "E895", "Rebuild"),
+            Vs(2, "Avvia", "E768", "Debug", "#059669"),
+            Vs(3, "No debug", "E768", "Run"),
+            Vs(4, "Riavvia", "E777", "RestartDebug"),
+            Vs(5, "Stop", "E71A", "StopDebug", "#DC2626"),
+            Vs(6, "Passo", "E72A", "StepOver"),
+            Vs(7, "Entra", "E74B", "StepInto"),
+            Vs(8, "Esci", "E74A", "StepOut"),
+            Vs(9, "Breakpoint", "E7C8", "Breakpoint"),
+            Vs(10, "Al cursore", "E8B0", "RunToCursor"),
+            Vs(11, "Hot reload", "E945", "HotReload", "#D97706"),
+            Vs(12, "Commenta", "E90A", "Comment"),
+            Vs(13, "Decomm.", "E894", "Uncomment"),
+            Vs(14, "Formatta", "E8E4", "Format"),
+            Vs(15, "Rinomina", "E8AC", "Rename"),
+            Vs(16, "Definizione", "E8A7", "Definition"),
+            Vs(17, "Riferimenti", "E71B", "References"),
+        },
+    };
+
     public static AppConfig Create()
     {
         var user = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
@@ -185,6 +220,8 @@ public static class Defaults
         c.BrowserPageAdded = true;
         c.Pages.Add(VsCodePage());
         c.VsCodePageAdded = true;
+        c.Pages.Add(VisualStudioPage());
+        c.VisualStudioPageAdded = true;
 
         c.Pages.Add(new PageDef
         {
