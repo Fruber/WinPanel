@@ -79,6 +79,7 @@ extern wd_settings_t g_set;
 
 void store_init(void);
 void store_save_settings(void);
+void store_factory_reset(void);   /* da chiamare con il lock di LVGL, poi riavviare */
 const char *store_device_id(void);   /* MAC in esadecimale */
 
 /* layout JSON (stringa) salvato nella partizione wdcfg */

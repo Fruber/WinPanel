@@ -306,6 +306,41 @@ public static class Defaults
         },
     };
 
+    static ButtonDef Olk(int pos, string label, string glyph, string cmd, string color = "") => new()
+    {
+        Pos = pos, Label = label, Color = color,
+        Icon = new IconRef { Kind = IconKind.Glyph, Glyph = glyph },
+        Action = new ActionDef { Type = ActionType.Outlook, Keys = cmd },
+    };
+
+    /// <summary>Comandi di Outlook; si apre da sola con il nuovo Outlook (olk) o Outlook classico in primo piano.</summary>
+    public static PageDef OutlookPage() => new()
+    {
+        Id = "outlook", Name = "Outlook", Cols = 6, Rows = 3,
+        AutoApps = new List<string> { "OUTLOOK", "olk" },
+        Buttons = new List<ButtonDef>
+        {
+            Olk(0, "Nuova", "E715", "NewMail", "#2563EB"),
+            Olk(1, "Rispondi", "E8CA", "Reply"),
+            Olk(2, "A tutti", "E8C2", "ReplyAll"),
+            Olk(3, "Inoltra", "E89C", "Forward"),
+            Olk(4, "Invia", "E724", "Send", "#059669"),
+            Olk(5, "Elimina", "E74D", "Delete", "#DC2626"),
+            Olk(6, "Letto", "E8C3", "MarkRead"),
+            Olk(7, "Da leggere", "E715", "MarkUnread"),
+            Olk(8, "Contrass.", "E7C1", "Flag", "#D97706"),
+            Olk(9, "Archivia", "E7B8", "Archive"),
+            Olk(10, "Sposta", "E8DE", "Move"),
+            Olk(11, "Cerca", "E721", "Search"),
+            Olk(12, "Posta", "E715", "Mail"),
+            Olk(13, "Calendario", "E787", "Calendar"),
+            Olk(14, "Contatti", "E77B", "Contacts"),
+            Olk(15, "Attività", "E762", "Tasks"),
+            Olk(16, "Appuntam.", "E163", "NewAppointment"),
+            Olk(17, "Invia/ricevi", "E895", "SendReceive"),
+        },
+    };
+
     public static AppConfig Create()
     {
         var user = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
@@ -367,6 +402,8 @@ public static class Defaults
         c.Pages.Add(WordPage());
         c.Pages.Add(ExcelPage());
         c.OfficePagesAdded = true;
+        c.Pages.Add(OutlookPage());
+        c.OutlookPageAdded = true;
 
         c.Pages.Add(new PageDef
         {

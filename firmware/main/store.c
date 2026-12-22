@@ -293,6 +293,21 @@ bool store_icons_end(void)
     return ok;
 }
 
+/* ---------------- ripristino di fabbrica ---------------- */
+
+/* cancella impostazioni (NVS, anche il WiFi), layout e indice delle icone; il firmware resta */
+void store_factory_reset(void)
+{
+    if (s_cfg_part) esp_partition_erase_range(s_cfg_part, 0, 4096);
+    if (s_icon_part) {
+        s_writing = true;   /* nessuno deve piu' usare le icone mappate */
+        icons_unmap();
+        esp_partition_erase_range(s_icon_part, 0, ICON_DATA_AT);
+    }
+    nvs_flash_deinit();
+    nvs_flash_erase();
+}
+
 /* ---------------- OTA ---------------- */
 
 static esp_ota_handle_t s_ota;

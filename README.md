@@ -34,6 +34,9 @@ Il progetto ha due parti:
   Titolo 1/2, Normale, revisioni, commento, salva) ed **Excel** (somma, ordina, filtro, unisci, a capo, contabilità,
   percentuale, decimali, blocca riquadri, tabella, inserisci/elimina righe e colonne, incolla valori, salva); si aprono
   da sole quando Word o Excel sono in primo piano.
+- Pagina **Outlook** pronta (nuova, rispondi, rispondi a tutti, inoltra, invia, elimina, letto/da leggere,
+  contrassegna, archivia, sposta, cerca, posta, calendario, contatti, attività, appuntamento, invia/ricevi); si apre
+  da sola con il nuovo Outlook o Outlook classico in primo piano.
 - Pagine integrate: **Multimedia** (titolo, artista, avanzamento, play/pausa, precedente, successivo, volume
   sincronizzato, muto, microfono), **Stato PC** (CPU, RAM, GPU, disco, grafico, rete, accensione), **Notifiche**
   (toast a comparsa + elenco, tocca per eliminare), **Orologio**.
@@ -61,7 +64,8 @@ Il progetto ha due parti:
   **Notepad++** (40 comandi con le scorciatoie predefinite),
   **Eclipse** e IDE derivati (44 comandi; le viste senza scorciatoia si aprono con l'Accesso rapido Ctrl+3),
   **Word** ed **Excel** (oltre 40 comandi ciascuno: usano i comandi interni di Office, quindi funzionano con Office in
-  qualunque lingua, dove le scorciatoie cambiano), testo da digitare, **macro**.
+  qualunque lingua, dove le scorciatoie cambiano),
+  **Outlook** (27 comandi con le scorciatoie standard, valide nel nuovo Outlook e in quello classico), testo da digitare, **macro**.
 - Icone: oltre 150 glifi di Segoe Fluent Icons con ricerca (o tutto il font), icone reali di programmi e collegamenti,
   immagini.
 - Pagine automatiche: ogni pagina può comparire quando un certo programma è in primo piano (es. `photoshop`, `code`).
@@ -96,8 +100,32 @@ La prima compilazione richiede più di 10 minuti. La USB-C della scheda (USB-Ser
 per il collegamento con l'app: **chiudere WinPanel sul PC prima di `idf.py flash`**, che altrimenti non trova la porta
 libera. I log del firmware vanno sulla UART0 e, con l'app collegata, nella finestra *Log* dell'app.
 
+### Aggiornamento e ripristino dall'app
+
+In *Pannello e connessione → Firmware* l'app trova da sola il firmware compilato più recente
+(`firmware/build/winpanel.bin`, oppure una cartella `firmware` accanto a `WinPanel.exe`) e ne mostra la versione:
+- **Aggiorna (OTA)**: invia il firmware al pannello via USB, WiFi o Bluetooth (via USB circa 50 s) e avvisa se il
+  file è della stessa versione o più vecchio. Se la nuova versione non parte, il pannello torna a quella precedente.
+- **Ripristino di fabbrica**: cancella impostazioni (anche il WiFi), pagine e icone; il firmware resta.
+- **Cancella e ricarica** (via USB): cancella tutta la flash e scrive bootloader, partizioni e firmware con esptool
+  (quello di ESP-IDF o `esptool.exe` nel PATH). Serve per pannelli con un altro firmware o altre partizioni, ad
+  esempio SvegliaEsp. L'app libera la porta COM durante l'operazione e poi rimanda pagine e icone.
+
+La versione è `PROJECT_VER` in `firmware/CMakeLists.txt`: va incrementata a ogni rilascio.
+
+### Diagnosi dei crash
+
+Il firmware salva un core dump nella partizione `coredump`. Dopo un riavvio inatteso (nel log dell'app compare
+«ultimo riavvio: panic») si legge con l'app chiusa:
+
+```powershell
+idf.py -p COM10 coredump-info
+```
+
 Partizioni (16 MB): due slot app da 3 MB (OTA), `wdcfg` 128 KB per il layout, `wdicons` 2 MB per le icone
-(fino a 240 icone, disegnate direttamente dalla flash mappata in memoria).
+(fino a 240 icone, disegnate direttamente dalla flash mappata in memoria), `coredump` 256 KB. Le pagine si costruiscono
+la prima volta che si mostrano. Memoria (misurata con 16 pagine e 112 icone): circa 74 KB di RAM interna liberi
+(minimo 40 KB), 1,6 MB di PSRAM liberi; lo stack del task LVGL è di 12 KB.
 
 ## App Windows
 

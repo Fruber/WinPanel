@@ -19,7 +19,9 @@ typedef struct {
     char id[24];
     char name[32];
     char type[16];
-    lv_obj_t *obj;
+    lv_obj_t *obj;     /* contenitore: il contenuto si costruisce la prima volta che la pagina si mostra */
+    cJSON *def;        /* definizione nel layout (s_layout) */
+    bool built;
 } page_t;
 
 static cJSON *s_layout;
@@ -508,9 +510,34 @@ static void build_topbar(void)
 
 /* ---------------- pagine ---------------- */
 
+/* costruzione al bisogno: con molte pagine costruirle tutte insieme richiedeva decine di secondi e molta memoria */
+static void build_page(page_t *pg)
+{
+    if (pg->built) return;
+    pg->built = true;
+    const char *type = pg->type;
+    if (!strcmp(type, "media")) {
+        page_media_create(pg->obj);
+        if (g_media.valid) page_media_update(&g_media);
+        if (g_volume.valid) page_media_volume(&g_volume);
+    } else if (!strcmp(type, "stats")) {
+        page_stats_create(pg->obj);
+        if (g_stats.valid) page_stats_update(&g_stats);
+    } else if (!strcmp(type, "notifications")) {
+        page_notif_create(pg->obj);
+    } else if (!strcmp(type, "clock")) {
+        page_clock_create(pg->obj);
+    } else if (!strcmp(type, "claude")) {
+        page_claude_create(pg->obj, pg->def);
+    } else {
+        page_grid_create(pg->obj, pg->def);
+    }
+}
+
 static void show_index(int i)
 {
     if (i < 0 || i >= s_npages) return;
+    build_page(&s_pages[i]);
     s_cur = i;
     for (int k = 0; k < s_npages; k++) {
         if (k == i) lv_obj_remove_flag(s_pages[k].obj, LV_OBJ_FLAG_HIDDEN);
@@ -628,14 +655,11 @@ void ui_rebuild(void)
         cJSON *jid = cJSON_GetObjectItem(p, "id"), *jname = cJSON_GetObjectItem(p, "name"),
               *jtype = cJSON_GetObjectItem(p, "type");
         const char *type = cJSON_IsString(jtype) ? jtype->valuestring : "grid";
-        lv_obj_t *obj;
-        if (!strcmp(type, "media")) obj = page_media_create(s_content);
-        else if (!strcmp(type, "stats")) obj = page_stats_create(s_content);
-        else if (!strcmp(type, "notifications")) obj = page_notif_create(s_content);
-        else if (!strcmp(type, "clock")) obj = page_clock_create(s_content);
-        else if (!strcmp(type, "claude")) obj = page_claude_create(s_content, p);
-        else obj = page_grid_create(s_content, p);
+        lv_obj_t *obj = ui_box(s_content);
+        lv_obj_set_size(obj, 480, CONTENT_H);
         page_t *pg = &s_pages[s_npages++];
+        pg->def = p;
+        pg->built = false;
         strlcpy(pg->id, cJSON_IsString(jid) ? jid->valuestring : "", sizeof(pg->id));
         strlcpy(pg->name, cJSON_IsString(jname) ? jname->valuestring : "", sizeof(pg->name));
         strlcpy(pg->type, type, sizeof(pg->type));
@@ -652,9 +676,6 @@ void ui_rebuild(void)
     for (int i = 0; i < s_npages; i++)
         if (!strcmp(s_pages[i].id, s_want_page)) idx = i;
     if (s_npages) show_index(idx);
-    if (g_media.valid) page_media_update(&g_media);
-    if (g_volume.valid) page_media_volume(&g_volume);
-    if (g_stats.valid) page_stats_update(&g_stats);
 }
 
 void ui_set_layout(cJSON *layout)

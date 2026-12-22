@@ -25,7 +25,7 @@ public sealed class ActionEditor : StackPanel
         (ActionType.None, "Nessuna"), (ActionType.Hotkey, "Combinazione di tasti"), (ActionType.Clipboard, "Modifica (copia, incolla...)"),
         (ActionType.Launch, "Avvia programma"), (ActionType.Url, "Apri indirizzo web / URI"), (ActionType.Folder, "Apri cartella o file"),
         (ActionType.Media, "Multimediale"), (ActionType.Volume, "Volume"), (ActionType.Mic, "Microfono"),
-        (ActionType.System, "Sistema"), (ActionType.Window, "Finestre e schede"), (ActionType.Browser, "Browser"), (ActionType.VsCode, "Visual Studio Code"), (ActionType.VisualStudio, "Visual Studio"), (ActionType.NotepadPP, "Notepad++"), (ActionType.Word, "Word"), (ActionType.Excel, "Excel"), (ActionType.Eclipse, "Eclipse / STM32CubeIDE"), (ActionType.Text, "Digita testo"),
+        (ActionType.System, "Sistema"), (ActionType.Window, "Finestre e schede"), (ActionType.Browser, "Browser"), (ActionType.VsCode, "Visual Studio Code"), (ActionType.VisualStudio, "Visual Studio"), (ActionType.NotepadPP, "Notepad++"), (ActionType.Word, "Word"), (ActionType.Excel, "Excel"), (ActionType.Eclipse, "Eclipse / STM32CubeIDE"), (ActionType.Outlook, "Outlook"), (ActionType.Text, "Digita testo"),
         (ActionType.Command, "Comando PowerShell"), (ActionType.Macro, "Macro (sequenza)"),
     };
 
@@ -179,6 +179,7 @@ public sealed class ActionEditor : StackPanel
             case ActionType.Word:
             case ActionType.Excel:
             case ActionType.Eclipse:
+            case ActionType.Outlook:
                 var sub = new ComboBox();
                 foreach (var s in ActionRunner.SubCommands.Where(s => s.Type == _a.Type))
                     sub.Items.Add(new ComboBoxItem { Content = s.Label, Tag = s.Key });

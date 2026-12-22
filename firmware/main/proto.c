@@ -77,6 +77,9 @@ static void send_hello(tr_id_t tr)
                                   "deepsleep", "brownout", "sdio", "usb", "jtag", "efuse", "pwr_glitch", "cpu_lockup"};
     int rr = esp_reset_reason();
     cJSON_AddStringToObject(o, "reset", rr < (int)(sizeof(RESET) / sizeof(RESET[0])) ? RESET[rr] : "other");
+    cJSON_AddNumberToObject(o, "free_internal", heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
+    cJSON_AddNumberToObject(o, "min_internal", heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL));
+    cJSON_AddNumberToObject(o, "free_psram", heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
     link_send_json_to(tr, o);
 }
 
@@ -137,6 +140,8 @@ static void handle_cfg(tr_id_t tr, cJSON *msg)
     if (s) cJSON_free(s);
     /* le impostazioni nel layout valgono come comando "set" */
     if (apply_settings(data)) store_save_settings();
+    /* conferma subito: la ricostruzione dell'interfaccia puo' richiedere un po' */
+    ack(tr, "cfg", ok, ok ? NULL : "save", NULL);
     if (UI_LOCK()) {
         ui_set_layout(data);   /* ne prende possesso */
         ui_apply_settings();
@@ -144,7 +149,6 @@ static void handle_cfg(tr_id_t tr, cJSON *msg)
     } else {
         cJSON_Delete(data);
     }
-    ack(tr, "cfg", ok, ok ? NULL : "save", NULL);
 }
 
 static int s_icons_total, s_icons_done;
@@ -197,12 +201,12 @@ void proto_handle(tr_id_t tr, char *line)
         ack(tr, "icon", ok, err, id);
     } else if (!strcmp(t, "icons_end")) {
         bool ok = store_icons_end();
+        ack(tr, "icons_end", ok, ok ? NULL : "end", NULL);
         if (UI_LOCK()) {
             ui_progress(NULL, -1);
             ui_rebuild();
             UI_UNLOCK();
         }
-        ack(tr, "icons_end", ok, ok ? NULL : "end", NULL);
     } else if (!strcmp(t, "state")) {
         cJSON *items = cJSON_GetObjectItem(msg, "items");
         if (cJSON_IsObject(items) && UI_LOCK()) {
@@ -320,6 +324,15 @@ void proto_handle(tr_id_t tr, char *line)
             vTaskDelay(pdMS_TO_TICKS(500));
             esp_restart();
         }
+    } else if (!strcmp(t, "factory_reset")) {
+        ack(tr, "factory_reset", true, NULL, NULL);
+        vTaskDelay(pdMS_TO_TICKS(300));   /* il tempo di inviare la conferma */
+        if (UI_LOCK()) {
+            ui_progress("Ripristino di fabbrica...", 50);
+            store_factory_reset();
+            esp_restart();   /* con il lock ancora preso: LVGL non deve disegnare le icone smappate */
+        }
+        esp_restart();
     } else if (!strcmp(t, "reboot")) {
         vTaskDelay(pdMS_TO_TICKS(200));
         esp_restart();

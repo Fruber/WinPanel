@@ -31,6 +31,7 @@ public enum ActionType
     Word,          // comandi di Word (comandi interni di Office, indipendenti dalla lingua)
     Excel,         // comandi di Excel (idem)
     Eclipse,       // comandi di Eclipse e IDE derivati (scorciatoie o Accesso rapido Ctrl+3)
+    Outlook,       // comandi di Outlook (nuovo e classico, scorciatoie standard)
     Macro,         // sequenza di passi scritta in Text (una riga per passo, vedi ActionRunner.RunMacro)
 }
 
@@ -171,6 +172,7 @@ public sealed class AppConfig
     public bool NotepadPPPageAdded { get; set; }
     public bool OfficePagesAdded { get; set; }
     public bool EclipsePageAdded { get; set; }
+    public bool OutlookPageAdded { get; set; }
     public List<PageDef> Pages { get; set; } = new();
 
     static readonly JsonSerializerOptions Opts = new()
@@ -211,6 +213,16 @@ public sealed class AppConfig
                 {
                     foreach (var p in c.Pages.Where(p => p.Type == "media" && p.Name == "In riproduzione")) p.Name = "Multimedia";
                     foreach (var p in c.Pages.Where(p => p.Type == "claude" && p.Name == "Claude Code")) p.Name = "Claude";
+                    if (!c.OutlookPageAdded)
+                    {
+                        c.OutlookPageAdded = true;
+                        if (!c.Pages.Any(p => p.Id == "outlook"))
+                        {
+                            int i = c.Pages.FindIndex(p => p.Id == "excel");
+                            if (i < 0) i = c.Pages.FindIndex(p => p.Id == "apps");
+                            c.Pages.Insert(i < 0 ? Math.Min(1, c.Pages.Count) : i + 1, Defaults.OutlookPage());
+                        }
+                    }
                     if (!c.EclipsePageAdded)
                     {
                         c.EclipsePageAdded = true;

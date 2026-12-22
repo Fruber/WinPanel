@@ -182,6 +182,33 @@ public sealed class ActionRunner
         (ActionType.Eclipse, "Breakpoint", "Attiva/disattiva breakpoint"), (ActionType.Eclipse, "RunToLine", "Esegui fino alla riga"),
         (ActionType.Eclipse, "Problems", "Vista Problemi"), (ActionType.Eclipse, "Console", "Vista Console"),
         (ActionType.Eclipse, "ProjectExplorer", "Esplora progetti"),
+        (ActionType.Outlook, "NewMail", "Nuovo messaggio"), (ActionType.Outlook, "Reply", "Rispondi"),
+        (ActionType.Outlook, "ReplyAll", "Rispondi a tutti"), (ActionType.Outlook, "Forward", "Inoltra"),
+        (ActionType.Outlook, "Send", "Invia (nel messaggio)"), (ActionType.Outlook, "Delete", "Elimina"),
+        (ActionType.Outlook, "Archive", "Archivia"), (ActionType.Outlook, "Move", "Sposta in cartella"),
+        (ActionType.Outlook, "MarkRead", "Segna come letto"), (ActionType.Outlook, "MarkUnread", "Segna come da leggere"),
+        (ActionType.Outlook, "Flag", "Contrassegna"), (ActionType.Outlook, "Ignore", "Ignora conversazione"),
+        (ActionType.Outlook, "Search", "Cerca"), (ActionType.Outlook, "NextItem", "Elemento successivo"),
+        (ActionType.Outlook, "PrevItem", "Elemento precedente"), (ActionType.Outlook, "SendReceive", "Invia/ricevi"),
+        (ActionType.Outlook, "Mail", "Posta"), (ActionType.Outlook, "Calendar", "Calendario"),
+        (ActionType.Outlook, "Contacts", "Contatti"), (ActionType.Outlook, "Tasks", "Attività"),
+        (ActionType.Outlook, "NewAppointment", "Nuovo appuntamento"), (ActionType.Outlook, "NewMeeting", "Nuova riunione"),
+        (ActionType.Outlook, "NewContact", "Nuovo contatto"), (ActionType.Outlook, "NewTask", "Nuova attività"),
+        (ActionType.Outlook, "AddressBook", "Rubrica"), (ActionType.Outlook, "Print", "Stampa"),
+        (ActionType.Outlook, "Close", "Chiudi messaggio"),
+    };
+
+    /// <summary>Scorciatoie standard di Outlook (uguali nel nuovo Outlook e in Outlook classico, anche in italiano).</summary>
+    static string OutlookKeys(string cmd) => cmd switch
+    {
+        "NewMail" => "Ctrl+N", "Reply" => "Ctrl+R", "ReplyAll" => "Ctrl+Shift+R", "Forward" => "Ctrl+F",
+        "Send" => "Ctrl+Enter", "Delete" => "Delete", "Archive" => "Backspace", "Move" => "Ctrl+Shift+V",
+        "MarkRead" => "Ctrl+Q", "MarkUnread" => "Ctrl+U", "Flag" => "Insert", "Ignore" => "Ctrl+Delete",
+        "Search" => "Ctrl+E", "NextItem" => "Ctrl+period", "PrevItem" => "Ctrl+comma", "SendReceive" => "F9",
+        "Mail" => "Ctrl+1", "Calendar" => "Ctrl+2", "Contacts" => "Ctrl+3", "Tasks" => "Ctrl+4",
+        "NewAppointment" => "Ctrl+Shift+A", "NewMeeting" => "Ctrl+Shift+Q", "NewContact" => "Ctrl+Shift+C",
+        "NewTask" => "Ctrl+Shift+K", "AddressBook" => "Ctrl+Shift+B", "Print" => "Ctrl+P", "Close" => "Esc",
+        _ => throw new ArgumentException(cmd),
     };
 
     /// <summary>Scorciatoie predefinite di Eclipse (uguali in tutte le lingue); "quick:" = Accesso rapido (Ctrl+3) con il
@@ -404,6 +431,7 @@ public sealed class ActionRunner
             case ActionType.Word: OfficeCommands.Run(OfficeCommands.App.Word, a.Keys); break;
             case ActionType.Excel: OfficeCommands.Run(OfficeCommands.App.Excel, a.Keys); break;
             case ActionType.Eclipse: await RunEclipse(a.Keys); break;
+            case ActionType.Outlook: InputSim.SendCombo(OutlookKeys(a.Keys)); break;
             case ActionType.Macro: await RunMacro(a.Text); break;
         }
     }
@@ -416,7 +444,7 @@ public sealed class ActionRunner
     ///   media PlayPause    comando multimediale (anche volume Up/Down/Mute, system Lock...)
     /// Le righe vuote e quelle che iniziano con # sono ignorate.</summary>
     public static readonly string MacroHelp =
-        "Una riga per passo:\n  keys Ctrl+C\n  text Testo da digitare\n  wait 500\n  run notepad.exe\n  media PlayPause | volume Up | system Lock | window Close | browser NewTab | vscode Terminal | vs Build | npp Duplicate | word Bold | excel AutoSum | eclipse Build";
+        "Una riga per passo:\n  keys Ctrl+C\n  text Testo da digitare\n  wait 500\n  run notepad.exe\n  media PlayPause | volume Up | system Lock | window Close | browser NewTab | vscode Terminal | vs Build | npp Duplicate | word Bold | excel AutoSum | eclipse Build | outlook Reply";
 
     async Task RunMacro(string script)
     {
@@ -444,6 +472,7 @@ public sealed class ActionRunner
                 case "word": await Run(new ActionDef { Type = ActionType.Word, Keys = arg }); break;
                 case "excel": await Run(new ActionDef { Type = ActionType.Excel, Keys = arg }); break;
                 case "eclipse": await Run(new ActionDef { Type = ActionType.Eclipse, Keys = arg }); break;
+                case "outlook": await Run(new ActionDef { Type = ActionType.Outlook, Keys = arg }); break;
                 default: throw new ArgumentException($"passo sconosciuto: {cmd}");
             }
             await Task.Delay(40);

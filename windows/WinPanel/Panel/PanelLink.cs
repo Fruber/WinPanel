@@ -66,6 +66,24 @@ public sealed class PanelLink
     /// <summary>Chiude il canale attuale: il ciclo ne cerca subito un altro (dopo un cambio di impostazioni).</summary>
     public void Reconnect() => _t?.Dispose();
 
+    volatile bool _paused;
+
+    /// <summary>Sospende il collegamento e libera la porta COM (per esptool); Resume() lo riprende.</summary>
+    public async Task SuspendAsync()
+    {
+        _paused = true;
+        _t?.Dispose();
+        for (int i = 0; i < 50 && State != LinkState.Disconnected; i++) await Task.Delay(100);
+        await Task.Delay(500);
+    }
+
+    public void Resume() => _paused = false;
+    public bool Paused => _paused;
+
+    /// <summary>Cancella impostazioni (anche WiFi), pagine e icone del pannello e lo riavvia.</summary>
+    public async Task FactoryResetAsync() =>
+        await RequestAsync(new JsonObject { ["t"] = "factory_reset" }, "factory_reset", 15000);
+
     void SetState(LinkState s)
     {
         if (State == s) return;
@@ -79,6 +97,12 @@ public sealed class PanelLink
         {
             try
             {
+                if (_paused)
+                {
+                    SetState(LinkState.Disconnected);
+                    await Task.Delay(500, ct);
+                    continue;
+                }
                 SetState(LinkState.Searching);
                 var t = await FindPanel(ct);
                 if (t == null)
@@ -296,7 +320,7 @@ public sealed class PanelLink
             if (force || hash != Info.CfgHash)
             {
                 Progress?.Invoke(100, "Invio configurazione...");
-                await RequestAsync(new JsonObject { ["t"] = "cfg", ["hash"] = hash, ["data"] = layout }, "cfg", 15000);
+                await RequestAsync(new JsonObject { ["t"] = "cfg", ["hash"] = hash, ["data"] = layout }, "cfg", 30000);
                 Info.CfgHash = hash;
                 Log.Write($"Configurazione inviata ({json.Length} byte)");
             }
@@ -360,7 +384,7 @@ public sealed class PanelLink
             }
             done++;
         }
-        await RequestAsync(new JsonObject { ["t"] = "icons_end" }, "icons_end", 10000);
+        await RequestAsync(new JsonObject { ["t"] = "icons_end" }, "icons_end", 30000);
     }
 
     /// <summary>Layout per il pannello: solo cio' che serve a disegnare (le azioni restano sul PC).</summary>

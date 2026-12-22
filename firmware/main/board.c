@@ -73,7 +73,10 @@ esp_err_t board_init(void)
     esp_lcd_panel_disp_on_off(panel, true);
 
     /* --- LVGL port --- */
-    const lvgl_port_cfg_t lvgl_cfg = ESP_LVGL_PORT_INIT_CONFIG();
+    lvgl_port_cfg_t lvgl_cfg = ESP_LVGL_PORT_INIT_CONFIG();
+    /* il valore predefinito (7 KB) non basta: la pagina Claude, che ridisegna spesso testi lunghi, lo esauriva
+     * (core dump: task LVGL con 7344 byte usati) e il pannello si riavviava */
+    lvgl_cfg.task_stack = 12 * 1024;
     ESP_RETURN_ON_ERROR(lvgl_port_init(&lvgl_cfg), TAG, "lvgl port");
 
     const lvgl_port_display_cfg_t disp_cfg = {

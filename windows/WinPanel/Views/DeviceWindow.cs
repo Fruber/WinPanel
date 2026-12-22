@@ -98,7 +98,27 @@ public sealed class DeviceWindow : Window
         root.Children.Add(Card("Pannello",
             Cap("NOME (BLUETOOTH E RETE)"), _name, _bleOn,
             new TextBlock { Text = "Il pannello si riavvia per applicare nome e Bluetooth.", Foreground = (Brush)Application.Current.Resources["Muted"], FontSize = 11 },
-            Row(Btn("Applica al pannello", ApplyPanel), Btn("Aggiorna firmware...", UpdateFirmware))));
+            Row(Btn("Applica al pannello", ApplyPanel))));
+
+        // --- firmware
+        _fwInfo.TextWrapping = TextWrapping.Wrap;
+        _flashLog.Visibility = Visibility.Collapsed;
+        root.Children.Add(Card("Firmware",
+            _fwInfo,
+            Row(Btn("Scegli file...", ChooseFirmware), Btn("Aggiorna (OTA)", UpdateFirmware, true), Btn("Ripristino di fabbrica", FactoryReset)),
+            Cap("RICARICA DA ZERO VIA USB (ANCHE PANNELLI CON ALTRO FIRMWARE O ALTRE PARTIZIONI)"),
+            RowFill(_flashPort, Btn("Cancella e ricarica", EraseAndFlash)),
+            new TextBlock
+            {
+                Text = "Cancella tutta la flash e scrive bootloader, partizioni e firmware con esptool. Pagine e icone vengono reinviate " +
+                       "da sole; WiFi e nome del pannello vanno reimpostati.",
+                TextWrapping = TextWrapping.Wrap, Foreground = (Brush)Application.Current.Resources["Muted"], FontSize = 11,
+                Margin = new Thickness(0, 4, 0, 0),
+            },
+            _flashLog));
+        _fw = FirmwareImage.FindLatest();
+        RefreshPorts();
+        RefreshFirmware();
 
         // --- Claude Code
         _claudeStatus.Foreground = (Brush)Application.Current.Resources["Muted"];
@@ -137,7 +157,7 @@ public sealed class DeviceWindow : Window
         Refresh();
     }
 
-    void OnLinkChanged() => Dispatcher.BeginInvoke(Refresh);
+    void OnLinkChanged() => Dispatcher.BeginInvoke(() => { Refresh(); RefreshFirmware(); });
 
     void Refresh()
     {
@@ -269,21 +289,100 @@ public sealed class DeviceWindow : Window
         _msg.Text = "Impostazioni inviate (il pannello si riavvia se sono cambiati nome o Bluetooth).";
     }
 
+    readonly TextBlock _fwInfo = new() { LineHeight = 20 };
+    readonly ComboBox _flashPort = new();
+    readonly TextBox _flashLog = new()
+    {
+        IsReadOnly = true, Height = 160, Margin = new Thickness(0, 8, 0, 0), FontFamily = new FontFamily("Cascadia Mono, Consolas"),
+        FontSize = 11, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+    };
+    FirmwareImage? _fw;
+
+    void RefreshPorts()
+    {
+        _flashPort.Items.Clear();
+        var esp = SerialTransport.CandidatePorts();
+        foreach (var p in esp) _flashPort.Items.Add(new ComboBoxItem { Content = $"{p} (scheda Espressif)", Tag = p });
+        foreach (var p in System.IO.Ports.SerialPort.GetPortNames().Where(p => !esp.Contains(p)).OrderBy(p => p))
+            _flashPort.Items.Add(new ComboBoxItem { Content = p, Tag = p });
+        if (_flashPort.Items.Count > 0) _flashPort.SelectedIndex = 0;
+    }
+
+    void RefreshFirmware()
+    {
+        var panel = Link.IsConnected ? Link.Info?.Fw ?? "?" : "non collegato";
+        _fwInfo.Text = _fw == null
+            ? $"Firmware del pannello: {panel}\nNessun file trovato: compila il firmware (firmware/build/winpanel.bin) o scegli un file."
+            : $"Firmware del pannello: {panel}\nFile: {_fw.Project} {_fw.Version}, compilato il {_fw.Built:dd/MM/yyyy HH:mm}\n{_fw.Path}" +
+              (_fw.FlashArgsDir == null ? "\n(per la ricarica da zero serve la cartella della build, con flash_args)" : "");
+    }
+
+    Task ChooseFirmware()
+    {
+        var d = new OpenFileDialog { Filter = "Firmware WinPanel|winpanel.bin;*.bin", Title = "Scegli il firmware (firmware/build/winpanel.bin)" };
+        if (d.ShowDialog() == true)
+        {
+            try { _fw = FirmwareImage.Load(d.FileName); }
+            catch (Exception ex) { _msg.Text = $"File non valido: {ex.Message}"; }
+        }
+        RefreshFirmware();
+        return Task.CompletedTask;
+    }
+
+    async Task FactoryReset()
+    {
+        if (!Link.IsConnected) { _msg.Text = "Pannello non collegato."; return; }
+        if (MessageBox.Show(this, "Cancellare dal pannello impostazioni (anche il WiFi), pagine e icone?\n" +
+                "Il firmware resta; pagine e icone vengono reinviate quando si ricollega (via USB o Bluetooth).",
+                "WinPanel", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        await Link.FactoryResetAsync();
+        _msg.Text = "Pannello azzerato: si riavvia e riceve di nuovo pagine e icone.";
+    }
+
+    async Task EraseAndFlash()
+    {
+        if (_fw == null || _fw.FlashArgsDir == null) { _msg.Text = "Serve il firmware compilato (cartella firmware/build con flash_args)."; return; }
+        if (_flashPort.SelectedItem is not ComboBoxItem it) { _msg.Text = "Nessuna porta COM."; return; }
+        var port = (string)it.Tag;
+        if (MessageBox.Show(this, $"Cancellare TUTTA la flash della scheda su {port} e caricare {_fw.Project} {_fw.Version}?\n\n" +
+                "Tutto ciò che contiene (firmware, impostazioni, dati) andrà perso. Usalo solo con una scheda WT32-SC01-PLUS.",
+                "WinPanel", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        _flashLog.Visibility = Visibility.Visible;
+        _flashLog.Clear();
+        void Out(string line) => Dispatcher.BeginInvoke(() => { _flashLog.AppendText(line + Environment.NewLine); _flashLog.ScrollToEnd(); });
+        await Link.SuspendAsync();   // libera la porta COM
+        try
+        {
+            bool ok = await Flasher.EraseAndFlashAsync(port, _fw, Out);
+            _msg.Text = ok ? "Firmware caricato: il pannello si riavvia e riceve pagine e icone."
+                           : "Caricamento non riuscito (vedi messaggi). Se la scheda non risponde, tienila in modalità download (BOOT premuto all'accensione).";
+        }
+        finally { Link.Resume(); }
+    }
+
     async Task UpdateFirmware()
     {
         if (!Link.IsConnected) { _msg.Text = "Pannello non collegato."; return; }
-        var d = new OpenFileDialog { Filter = "Firmware WinPanel|winpanel.bin;*.bin", Title = "Scegli il firmware (build/winpanel.bin)" };
-        if (d.ShowDialog() != true) return;
-        var bin = await File.ReadAllBytesAsync(d.FileName);
-        if (MessageBox.Show(this, $"Aggiornare il pannello con {Path.GetFileName(d.FileName)} ({bin.Length / 1024} KB) via {Link.Channel}?",
-                "WinPanel", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (_fw == null) { await ChooseFirmware(); if (_fw == null) return; }
+        if (!_fw.Project.Equals("winpanel", StringComparison.OrdinalIgnoreCase))
+        {
+            _msg.Text = $"Il file è del progetto «{_fw.Project}», non WinPanel: usa la ricarica da zero.";
+            return;
+        }
+        var cur = Link.Info?.Fw ?? "";
+        var cmp = FirmwareImage.Compare(_fw.Version, cur);
+        var question = cmp > 0 ? $"Aggiornare il pannello da {cur} a {_fw.Version} via {Link.Channel}?"
+            : cmp == 0 ? $"Il pannello ha già la versione {cur}. Ricaricarla comunque via {Link.Channel}?"
+            : $"Il file ({_fw.Version}) è PIÙ VECCHIO del firmware del pannello ({cur}). Installarlo comunque?";
+        if (MessageBox.Show(this, question, "WinPanel", MessageBoxButton.YesNo,
+                cmp > 0 ? MessageBoxImage.Question : MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         _bar.Visibility = Visibility.Visible;
         _msg.Text = "Aggiornamento in corso: non scollegare il pannello.";
         var prog = new Progress<int>(p => { _bar.Value = p; _msg.Text = $"Aggiornamento: {p}%"; });
         try
         {
-            await Link.UpdateFirmwareAsync(bin, prog);
-            _msg.Text = "Firmware aggiornato: il pannello si riavvia.";
+            await Link.UpdateFirmwareAsync(_fw.Data, prog);
+            _msg.Text = "Firmware inviato: il pannello si riavvia con la nuova versione.";
         }
         finally { _bar.Visibility = Visibility.Collapsed; }
     }
