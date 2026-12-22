@@ -65,7 +65,11 @@ public sealed class IconPicker : Window
         ("E90A", "Commento", "comment"), ("E8AC", "Rinomina", "rename"), ("E8A7", "Apri in", "open new go"),
         ("E895", "Sincronizza", "rebuild sync refresh"), ("E945", "Fulmine", "lightning hot reload fast"),
         ("E8B0", "Cursore", "cursor pointer"),
-        ("E78C", "Salva tutto", "save all"), ("EA37", "Righe", "lines list goto"), ("E9F3", "Ricarica", "reload"), ("E80D", "Spina", "plug"), ("EB50", "Casco", "headset"),
+        ("E78C", "Salva tutto", "save all"),
+        ("E7E6", "Evidenziatore", "highlight marker"), ("E75C", "Gomma", "eraser clear"), ("E790", "Tavolozza", "palette color format"),
+        ("E8E3", "Centra", "align center"), ("E8E2", "Allinea a destra", "align right"), ("EA40", "Elenco numerato", "numbering list"),
+        ("E1D0", "Calcolatrice", "sum calculator"), ("E825", "Banca", "bank money accounting"), ("EB05", "Torta", "pie chart percent"),
+        ("E80A", "Tabella", "table grid"), ("E7FB", "Rettangolo", "merge box"), ("EA37", "Righe", "lines list goto"), ("E9F3", "Ricarica", "reload"), ("E80D", "Spina", "plug"), ("EB50", "Casco", "headset"),
     };
 
     readonly WrapPanel _grid = new();

@@ -208,6 +208,69 @@ public static class Defaults
         };
     }
 
+    static ButtonDef Office(ActionType t, int pos, string label, string glyph, string cmd, string color = "") => new()
+    {
+        Pos = pos, Label = label, Color = color,
+        Icon = new IconRef { Kind = IconKind.Glyph, Glyph = glyph },
+        Action = new ActionDef { Type = t, Keys = cmd },
+    };
+
+    /// <summary>Comandi di Word; si apre da sola quando Word e' in primo piano.</summary>
+    public static PageDef WordPage() => new()
+    {
+        Id = "word", Name = "Word", Cols = 6, Rows = 3,
+        AutoApps = new List<string> { "WINWORD" },
+        Buttons = new List<ButtonDef>
+        {
+            Office(ActionType.Word, 0, "Grassetto", "E8DD", "Bold"),
+            Office(ActionType.Word, 1, "Corsivo", "E8DB", "Italic"),
+            Office(ActionType.Word, 2, "Sottolin.", "E8DC", "Underline"),
+            Office(ActionType.Word, 3, "Evidenzia", "E7E6", "Highlight", "#D97706"),
+            Office(ActionType.Word, 4, "Pulisci", "E75C", "ClearFormatting"),
+            Office(ActionType.Word, 5, "Copia formato", "E790", "FormatPainter"),
+            Office(ActionType.Word, 6, "Sinistra", "E8E4", "AlignLeft"),
+            Office(ActionType.Word, 7, "Centro", "E8E3", "AlignCenter"),
+            Office(ActionType.Word, 8, "Destra", "E8E2", "AlignRight"),
+            Office(ActionType.Word, 9, "Giustifica", "E1A2", "AlignJustify"),
+            Office(ActionType.Word, 10, "Elenco", "E8FD", "Bullets"),
+            Office(ActionType.Word, 11, "Numerato", "EA40", "Numbering"),
+            Office(ActionType.Word, 12, "Titolo 1", "E8D2", "Heading1", "#2563EB"),
+            Office(ActionType.Word, 13, "Titolo 2", "E8D3", "Heading2", "#2563EB"),
+            Office(ActionType.Word, 14, "Normale", "E8E9", "Normal"),
+            Office(ActionType.Word, 15, "Revisioni", "E70F", "ReviewTrackChanges"),
+            Office(ActionType.Word, 16, "Commento", "E90A", "ReviewNewComment"),
+            Office(ActionType.Word, 17, "Salva", "E74E", "FileSave", "#059669"),
+        },
+    };
+
+    /// <summary>Comandi di Excel; si apre da sola quando Excel e' in primo piano.</summary>
+    public static PageDef ExcelPage() => new()
+    {
+        Id = "excel", Name = "Excel", Cols = 6, Rows = 3,
+        AutoApps = new List<string> { "EXCEL" },
+        Buttons = new List<ButtonDef>
+        {
+            Office(ActionType.Excel, 0, "Somma", "E1D0", "AutoSum", "#059669"),
+            Office(ActionType.Excel, 1, "Ordina A-Z", "E74A", "SortAsc"),
+            Office(ActionType.Excel, 2, "Ordina Z-A", "E74B", "SortDesc"),
+            Office(ActionType.Excel, 3, "Filtro", "E71C", "Filter"),
+            Office(ActionType.Excel, 4, "Unisci", "E7FB", "MergeCenter"),
+            Office(ActionType.Excel, 5, "A capo", "E7BC", "WrapText"),
+            Office(ActionType.Excel, 6, "Contabilità", "E825", "AccountingFormat"),
+            Office(ActionType.Excel, 7, "Percentuale", "EB05", "PercentStyle"),
+            Office(ActionType.Excel, 8, "Decimali +", "E710", "DecimalsIncrease"),
+            Office(ActionType.Excel, 9, "Decimali -", "E738", "DecimalsDecrease"),
+            Office(ActionType.Excel, 10, "Blocca", "E718", "FreezePanes"),
+            Office(ActionType.Excel, 11, "Tabella", "E80A", "TableInsertExcel", "#2563EB"),
+            Office(ActionType.Excel, 12, "+ Riga", "E710", "SheetRowsInsert"),
+            Office(ActionType.Excel, 13, "+ Colonna", "E710", "SheetColumnsInsert"),
+            Office(ActionType.Excel, 14, "- Riga", "E738", "SheetRowsDelete"),
+            Office(ActionType.Excel, 15, "- Colonna", "E738", "SheetColumnsDelete"),
+            Office(ActionType.Excel, 16, "Incolla valori", "E77F", "PasteValues"),
+            Office(ActionType.Excel, 17, "Salva", "E74E", "FileSave", "#059669"),
+        },
+    };
+
     public static AppConfig Create()
     {
         var user = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
@@ -264,6 +327,9 @@ public static class Defaults
         c.VisualStudioPageAdded = true;
         c.Pages.Add(NotepadPPPage());
         c.NotepadPPPageAdded = true;
+        c.Pages.Add(WordPage());
+        c.Pages.Add(ExcelPage());
+        c.OfficePagesAdded = true;
 
         c.Pages.Add(new PageDef
         {

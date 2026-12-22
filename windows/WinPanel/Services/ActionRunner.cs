@@ -125,6 +125,43 @@ public sealed class ActionRunner
         (ActionType.NotepadPP, "ZoomReset", "Zoom 100%"), (ActionType.NotepadPP, "MacroRecord", "Registra/ferma macro"),
         (ActionType.NotepadPP, "MacroPlay", "Esegui macro"), (ActionType.NotepadPP, "Run", "Esegui..."),
         (ActionType.NotepadPP, "FullScreen", "Schermo intero"), (ActionType.NotepadPP, "Distraction", "Senza distrazioni (post-it)"),
+        (ActionType.Word, "Bold", "Grassetto"), (ActionType.Word, "Italic", "Corsivo"), (ActionType.Word, "Underline", "Sottolineato"),
+        (ActionType.Word, "Strikethrough", "Barrato"), (ActionType.Word, "Subscript", "Pedice"), (ActionType.Word, "Superscript", "Apice"),
+        (ActionType.Word, "FontBigger", "Ingrandisci carattere"), (ActionType.Word, "FontSmaller", "Riduci carattere"),
+        (ActionType.Word, "Highlight", "Evidenzia"), (ActionType.Word, "ChangeCase", "Maiuscole/minuscole"),
+        (ActionType.Word, "ClearFormatting", "Cancella formattazione"), (ActionType.Word, "FormatPainter", "Copia formato"),
+        (ActionType.Word, "AlignLeft", "Allinea a sinistra"), (ActionType.Word, "AlignCenter", "Centra"),
+        (ActionType.Word, "AlignRight", "Allinea a destra"), (ActionType.Word, "AlignJustify", "Giustifica"),
+        (ActionType.Word, "Bullets", "Elenco puntato"), (ActionType.Word, "Numbering", "Elenco numerato"),
+        (ActionType.Word, "IndentMore", "Aumenta rientro"), (ActionType.Word, "IndentLess", "Riduci rientro"),
+        (ActionType.Word, "Heading1", "Titolo 1"), (ActionType.Word, "Heading2", "Titolo 2"), (ActionType.Word, "Heading3", "Titolo 3"),
+        (ActionType.Word, "Normal", "Stile Normale"), (ActionType.Word, "ParagraphMarks", "Mostra tutto (¶)"),
+        (ActionType.Word, "PageBreakInsertWord", "Interruzione di pagina"), (ActionType.Word, "PictureInsertFromFile", "Inserisci immagine"),
+        (ActionType.Word, "HyperlinkInsert", "Collegamento"), (ActionType.Word, "FindDialog", "Trova"),
+        (ActionType.Word, "ReplaceDialog", "Sostituisci"), (ActionType.Word, "SpellingAndGrammar", "Ortografia e grammatica"),
+        (ActionType.Word, "WordCount", "Conteggio parole"), (ActionType.Word, "ReviewTrackChanges", "Revisioni (attiva/disattiva)"),
+        (ActionType.Word, "ReviewNewComment", "Nuovo commento"), (ActionType.Word, "PasteTextOnly", "Incolla solo testo"),
+        (ActionType.Word, "FileSave", "Salva"), (ActionType.Word, "FileSaveAs", "Salva con nome"),
+        (ActionType.Word, "FilePrintPreview", "Anteprima di stampa"), (ActionType.Word, "FilePrintQuick", "Stampa immediata"),
+        (ActionType.Word, "Undo", "Annulla"), (ActionType.Word, "Redo", "Ripeti"),
+        (ActionType.Excel, "AutoSum", "Somma automatica"), (ActionType.Excel, "SortAsc", "Ordina crescente"),
+        (ActionType.Excel, "SortDesc", "Ordina decrescente"), (ActionType.Excel, "Filter", "Filtro"),
+        (ActionType.Excel, "MergeCenter", "Unisci e centra"), (ActionType.Excel, "WrapText", "Testo a capo"),
+        (ActionType.Excel, "AccountingFormat", "Formato contabilità"), (ActionType.Excel, "PercentStyle", "Percentuale"),
+        (ActionType.Excel, "CommaStyle", "Separatore delle migliaia"), (ActionType.Excel, "DecimalsIncrease", "Aumenta decimali"),
+        (ActionType.Excel, "DecimalsDecrease", "Diminuisci decimali"), (ActionType.Excel, "FreezePanes", "Blocca/sblocca riquadri"),
+        (ActionType.Excel, "TableInsertExcel", "Formatta come tabella"), (ActionType.Excel, "PivotTableInsert", "Tabella pivot"),
+        (ActionType.Excel, "BordersAll", "Tutti i bordi"), (ActionType.Excel, "FormatPainter", "Copia formato"),
+        (ActionType.Excel, "ClearFormats", "Cancella formati"), (ActionType.Excel, "Bold", "Grassetto"),
+        (ActionType.Excel, "Italic", "Corsivo"), (ActionType.Excel, "Underline", "Sottolineato"),
+        (ActionType.Excel, "AlignLeft", "Allinea a sinistra"), (ActionType.Excel, "AlignCenter", "Centra"),
+        (ActionType.Excel, "AlignRight", "Allinea a destra"), (ActionType.Excel, "SheetRowsInsert", "Inserisci riga"),
+        (ActionType.Excel, "SheetColumnsInsert", "Inserisci colonna"), (ActionType.Excel, "SheetRowsDelete", "Elimina riga"),
+        (ActionType.Excel, "SheetColumnsDelete", "Elimina colonna"), (ActionType.Excel, "FillDown", "Riempi in basso"),
+        (ActionType.Excel, "FillRight", "Riempi a destra"), (ActionType.Excel, "AutoFit", "Adatta larghezza colonne"),
+        (ActionType.Excel, "PasteValues", "Incolla valori"), (ActionType.Excel, "FunctionWizard", "Inserisci funzione"),
+        (ActionType.Excel, "CalculateNow", "Ricalcola"), (ActionType.Excel, "NewSheet", "Nuovo foglio"),
+        (ActionType.Excel, "FileSave", "Salva"), (ActionType.Excel, "Undo", "Annulla"), (ActionType.Excel, "Redo", "Ripeti"),
     };
 
     /// <summary>Scorciatoie predefinite di Notepad++ (solo lettere e tasti funzione: indipendenti dal layout).</summary>
@@ -309,6 +346,8 @@ public sealed class ActionRunner
             case ActionType.VsCode: await RunVsCode(a.Keys); break;
             case ActionType.VisualStudio: await RunVisualStudio(a.Keys); break;
             case ActionType.NotepadPP: InputSim.SendCombo(NotepadPPKeys(a.Keys)); break;
+            case ActionType.Word: OfficeCommands.Run(OfficeCommands.App.Word, a.Keys); break;
+            case ActionType.Excel: OfficeCommands.Run(OfficeCommands.App.Excel, a.Keys); break;
             case ActionType.Macro: await RunMacro(a.Text); break;
         }
     }
@@ -321,7 +360,7 @@ public sealed class ActionRunner
     ///   media PlayPause    comando multimediale (anche volume Up/Down/Mute, system Lock...)
     /// Le righe vuote e quelle che iniziano con # sono ignorate.</summary>
     public static readonly string MacroHelp =
-        "Una riga per passo:\n  keys Ctrl+C\n  text Testo da digitare\n  wait 500\n  run notepad.exe\n  media PlayPause | volume Up | system Lock | window Close | browser NewTab | vscode Terminal | vs Build | npp Duplicate";
+        "Una riga per passo:\n  keys Ctrl+C\n  text Testo da digitare\n  wait 500\n  run notepad.exe\n  media PlayPause | volume Up | system Lock | window Close | browser NewTab | vscode Terminal | vs Build | npp Duplicate | word Bold | excel AutoSum";
 
     async Task RunMacro(string script)
     {
@@ -346,6 +385,8 @@ public sealed class ActionRunner
                 case "vscode": await Run(new ActionDef { Type = ActionType.VsCode, Keys = arg }); break;
                 case "vs": await Run(new ActionDef { Type = ActionType.VisualStudio, Keys = arg }); break;
                 case "npp": await Run(new ActionDef { Type = ActionType.NotepadPP, Keys = arg }); break;
+                case "word": await Run(new ActionDef { Type = ActionType.Word, Keys = arg }); break;
+                case "excel": await Run(new ActionDef { Type = ActionType.Excel, Keys = arg }); break;
                 default: throw new ArgumentException($"passo sconosciuto: {cmd}");
             }
             await Task.Delay(40);

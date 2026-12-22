@@ -28,6 +28,8 @@ public enum ActionType
     VsCode,        // comandi di Visual Studio Code (scorciatoie o riga di comando Ctrl+Shift+P)
     VisualStudio,  // comandi di Visual Studio (scorciatoie o Finestra di comando Ctrl+Alt+A)
     NotepadPP,     // comandi di Notepad++ (scorciatoie predefinite)
+    Word,          // comandi di Word (comandi interni di Office, indipendenti dalla lingua)
+    Excel,         // comandi di Excel (idem)
     Macro,         // sequenza di passi scritta in Text (una riga per passo, vedi ActionRunner.RunMacro)
 }
 
@@ -166,6 +168,7 @@ public sealed class AppConfig
     public bool VsCodePageAdded { get; set; }
     public bool VisualStudioPageAdded { get; set; }
     public bool NotepadPPPageAdded { get; set; }
+    public bool OfficePagesAdded { get; set; }
     public List<PageDef> Pages { get; set; } = new();
 
     static readonly JsonSerializerOptions Opts = new()
@@ -206,6 +209,15 @@ public sealed class AppConfig
                 {
                     foreach (var p in c.Pages.Where(p => p.Type == "media" && p.Name == "In riproduzione")) p.Name = "Multimedia";
                     foreach (var p in c.Pages.Where(p => p.Type == "claude" && p.Name == "Claude Code")) p.Name = "Claude";
+                    if (!c.OfficePagesAdded)
+                    {
+                        c.OfficePagesAdded = true;
+                        int i = c.Pages.FindIndex(p => p.Id == "npp");
+                        if (i < 0) i = c.Pages.FindIndex(p => p.Id == "apps");
+                        i = i < 0 ? Math.Min(1, c.Pages.Count) : i + 1;
+                        if (!c.Pages.Any(p => p.Id == "word")) c.Pages.Insert(i++, Defaults.WordPage());
+                        if (!c.Pages.Any(p => p.Id == "excel")) c.Pages.Insert(i, Defaults.ExcelPage());
+                    }
                     if (!c.NotepadPPPageAdded)
                     {
                         c.NotepadPPPageAdded = true;

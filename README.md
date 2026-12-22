@@ -27,6 +27,10 @@ Il progetto ha due parti:
 - Pagina **Notepad++** pronta (nuovo, apri, salva, chiudi, riapri, trova, sostituisci, cerca nei file, vai alla riga,
   segnalibri, duplica/elimina/sposta righe, commenta, macro: tocco = esegui, pressione lunga = registra/ferma);
   si apre da sola quando Notepad++ è in primo piano.
+- Pagine **Word** (grassetto, corsivo, sottolineato, evidenzia, pulisci, copia formato, allineamenti, elenchi,
+  Titolo 1/2, Normale, revisioni, commento, salva) ed **Excel** (somma, ordina, filtro, unisci, a capo, contabilità,
+  percentuale, decimali, blocca riquadri, tabella, inserisci/elimina righe e colonne, incolla valori, salva); si aprono
+  da sole quando Word o Excel sono in primo piano.
 - Pagine integrate: **Multimedia** (titolo, artista, avanzamento, play/pausa, precedente, successivo, volume
   sincronizzato, muto, microfono), **Stato PC** (CPU, RAM, GPU, disco, grafico, rete, accensione), **Notifiche**
   (toast a comparsa + elenco, tocca per eliminare), **Orologio**.
@@ -51,7 +55,9 @@ Il progetto ha due parti:
   **Visual Studio Code** (40 comandi; quelli che dipendono dal layout della tastiera passano dalla riga di comando),
   **Visual Studio** (40 comandi, profilo tastiera Generale; quelli che dipendono dal layout passano dalla Finestra
   di comando),
-  **Notepad++** (40 comandi con le scorciatoie predefinite), testo da digitare, **macro**.
+  **Notepad++** (40 comandi con le scorciatoie predefinite),
+  **Word** ed **Excel** (oltre 40 comandi ciascuno: usano i comandi interni di Office, quindi funzionano con Office in
+  qualunque lingua, dove le scorciatoie cambiano), testo da digitare, **macro**.
 - Icone: oltre 150 glifi di Segoe Fluent Icons con ricerca (o tutto il font), icone reali di programmi e collegamenti,
   immagini.
 - Pagine automatiche: ogni pagina può comparire quando un certo programma è in primo piano (es. `photoshop`, `code`).
