@@ -147,6 +147,7 @@ public sealed class Agent
             await Link.SendAsync(Claude.Snapshot());
             foreach (var n in _recent.ToList()) await SendNotification(n);
             _lastFg = "";
+            await CheckFirmwareAsync();
         }
         catch (Exception ex) { Log.Write($"Invio iniziale: {ex.Message}"); }
     }
@@ -309,6 +310,49 @@ public sealed class Agent
     }
 
     public Task RunActionAsync(ActionDef a) => _runner.RunAsync(a);
+
+    // ------------------------------------------------------------------ aggiornamento automatico del firmware
+
+    readonly HashSet<string> _fwTried = new();   // un tentativo per pannello e versione a sessione
+
+    /// <summary>Messaggio da mostrare all'utente (notifica di Windows): titolo, testo.</summary>
+    public event Action<string, string>? UserNotice;
+
+    async Task CheckFirmwareAsync()
+    {
+        var info = Link.Info;
+        if (!_config.AutoUpdateFirmware || info == null) return;
+        var fw = FirmwareImage.FindLatest();
+        if (fw == null || !fw.Project.Equals("winpanel", StringComparison.OrdinalIgnoreCase)) return;
+        if (FirmwareImage.Compare(fw.Version, info.Fw) <= 0) return;
+        if (!_fwTried.Add($"{info.Id}:{fw.Version}")) return;
+        if (info.Via == "ble")
+        {
+            Log.Write($"Firmware {fw.Version} disponibile (pannello {info.Fw}): collega il pannello via USB o WiFi per aggiornarlo");
+            UserNotice?.Invoke("Aggiornamento del pannello", $"È disponibile il firmware {fw.Version} (il pannello ha {info.Fw}). " +
+                                                            "Collegalo via USB o WiFi per l'aggiornamento automatico.");
+            return;
+        }
+        Log.Write($"Aggiornamento automatico del pannello {info.Name}: {info.Fw} -> {fw.Version} via {Link.Channel}");
+        UserNotice?.Invoke("Aggiornamento del pannello", $"Aggiornamento di {info.Name} da {info.Fw} a {fw.Version} in corso...");
+        int last = -1;
+        try
+        {
+            await Link.UpdateFirmwareAsync(fw.Data, new Progress<int>(p =>
+            {
+                if (p / 25 == last) return;
+                last = p / 25;
+                Log.Write($"Aggiornamento del firmware: {p}%");
+            }));
+            Log.Write("Firmware inviato: il pannello si riavvia");
+            UserNotice?.Invoke("Aggiornamento del pannello", $"{info.Name} aggiornato a {fw.Version}: si sta riavviando.");
+        }
+        catch (Exception ex)
+        {
+            Log.Write($"Aggiornamento automatico non riuscito: {ex.Message}");
+            UserNotice?.Invoke("Aggiornamento del pannello", $"Aggiornamento non riuscito: {ex.Message}");
+        }
+    }
 
     // ------------------------------------------------------------------ Claude Code
 

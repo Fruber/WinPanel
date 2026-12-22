@@ -453,5 +453,7 @@ public sealed class PanelLink
             progress.Report((off + n) * 100 / bin.Length);
         }
         await RequestAsync(new JsonObject { ["t"] = "ota_end" }, "ota_end", 30000);
+        // il pannello si riavvia, ma la porta USB puo' restare aperta: ci si ricollega per rileggere versione e stato
+        _ = Task.Delay(4000).ContinueWith(_ => Reconnect());
     }
 }

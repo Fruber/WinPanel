@@ -141,7 +141,9 @@ public sealed class DeviceWindow : Window
         var startWin = Opt("Avvia WinPanel con Windows", Live.StartWithWindows, v => { Live.StartWithWindows = v; App.SetStartWithWindows(v); });
         var notif = Opt("Inoltra le notifiche di Windows al pannello", Live.ForwardNotifications, v => Live.ForwardNotifications = v);
         var auto = Opt("Cambia pagina in base al programma in primo piano", Live.AutoPageSwitch, v => Live.AutoPageSwitch = v);
-        root.Children.Add(Card("Applicazione", startWin, notif, auto,
+        var autoFw = Opt("Aggiorna da solo il firmware del pannello se è più vecchio di quello dell'app", Live.AutoUpdateFirmware,
+            v => Live.AutoUpdateFirmware = v);
+        root.Children.Add(Card("Applicazione", startWin, notif, auto, autoFw,
             new TextBlock
             {
                 Text = $"Lettura notifiche di Windows: {App.Agent.Notifications.ListenerStatus}.\nAPI locale: http://localhost:{Live.HttpPort}/notify?title=Ciao&body=Testo  (anche POST JSON), /page?id=..., /state?id=...&on=true&sub=...",

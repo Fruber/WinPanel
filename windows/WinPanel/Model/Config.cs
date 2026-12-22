@@ -157,6 +157,8 @@ public sealed class AppConfig
     public bool StartMinimized { get; set; } = true;
     public bool ForwardNotifications { get; set; } = true;
     public bool AutoPageSwitch { get; set; } = true;
+    /// <summary>Al collegamento aggiorna il pannello se il suo firmware e' piu' vecchio di quello compreso nell'app.</summary>
+    public bool AutoUpdateFirmware { get; set; } = true;
     public string DefaultPageId { get; set; } = "";
     public int HttpPort { get; set; } = 47902;
     /// <summary>Quando Claude Code aspetta una risposta: notifica sul pannello.</summary>

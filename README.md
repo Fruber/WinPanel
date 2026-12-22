@@ -104,6 +104,9 @@ libera. I log del firmware vanno sulla UART0 e, con l'app collegata, nella fines
 
 In *Pannello e connessione → Firmware* l'app usa il firmware compreso nel pacchetto (cartella `firmware` accanto a
 `WinPanel.exe`; durante lo sviluppo, se manca, `firmware/build`) e ne mostra la versione:
+- **Aggiornamento automatico**: a ogni collegamento via USB o WiFi, se il pannello ha un firmware più vecchio di
+  quello compreso nell'app, l'app lo aggiorna da sola (circa 30 s via USB) e avvisa con una notifica di Windows. Via
+  Bluetooth si limita ad avvisare. Si disattiva in *Pannello e connessione → Applicazione*.
 - **Aggiorna (OTA)**: invia il firmware al pannello via USB, WiFi o Bluetooth (via USB circa 50 s) e avvisa se il
   file è della stessa versione o più vecchio. Se la nuova versione non parte, il pannello torna a quella precedente.
 - **Ripristino di fabbrica**: cancella impostazioni (anche il WiFi), pagine e icone; il firmware resta.

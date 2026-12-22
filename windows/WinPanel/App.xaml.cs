@@ -65,6 +65,7 @@ public partial class App : Application
         if (cfg.StartWithWindows) SetStartWithWindows(true);   // aggiorna percorso e nome della voce di avvio
         Agent = new Agent(cfg);
         Agent.Link.StateChanged += () => Dispatcher.BeginInvoke(UpdateTray);
+        Agent.UserNotice += (title, text) => Dispatcher.BeginInvoke(() => _tray?.ShowBalloonTip(5000, title, text, Forms.ToolTipIcon.Info));
         SetupTray();
         _ = Agent.StartAsync();
 
