@@ -162,7 +162,62 @@ public sealed class ActionRunner
         (ActionType.Excel, "PasteValues", "Incolla valori"), (ActionType.Excel, "FunctionWizard", "Inserisci funzione"),
         (ActionType.Excel, "CalculateNow", "Ricalcola"), (ActionType.Excel, "NewSheet", "Nuovo foglio"),
         (ActionType.Excel, "FileSave", "Salva"), (ActionType.Excel, "Undo", "Annulla"), (ActionType.Excel, "Redo", "Ripeti"),
+        (ActionType.Eclipse, "Save", "Salva"), (ActionType.Eclipse, "SaveAll", "Salva tutto"), (ActionType.Eclipse, "Close", "Chiudi editor"),
+        (ActionType.Eclipse, "CloseAll", "Chiudi tutti gli editor"), (ActionType.Eclipse, "OpenResource", "Apri risorsa"),
+        (ActionType.Eclipse, "OpenType", "Apri tipo"), (ActionType.Eclipse, "QuickAccess", "Accesso rapido"),
+        (ActionType.Eclipse, "QuickOutline", "Struttura rapida"), (ActionType.Eclipse, "Search", "Cerca"),
+        (ActionType.Eclipse, "Find", "Trova/sostituisci"), (ActionType.Eclipse, "GoToLine", "Vai alla riga"),
+        (ActionType.Eclipse, "Format", "Formatta"), (ActionType.Eclipse, "OrganizeImports", "Organizza import"),
+        (ActionType.Eclipse, "Comment", "Commenta/decommenta"), (ActionType.Eclipse, "ContentAssist", "Completamento"),
+        (ActionType.Eclipse, "QuickFix", "Correzione rapida"), (ActionType.Eclipse, "Rename", "Rinomina"),
+        (ActionType.Eclipse, "Declaration", "Apri dichiarazione"), (ActionType.Eclipse, "CallHierarchy", "Gerarchia delle chiamate"),
+        (ActionType.Eclipse, "TypeHierarchy", "Gerarchia dei tipi"), (ActionType.Eclipse, "References", "Riferimenti nell'area di lavoro"),
+        (ActionType.Eclipse, "Back", "Indietro"), (ActionType.Eclipse, "Forward", "Avanti"), (ActionType.Eclipse, "LastEdit", "Ultima modifica"),
+        (ActionType.Eclipse, "NextEditor", "Editor successivo"), (ActionType.Eclipse, "Maximize", "Ingrandisci/riduci editor"),
+        (ActionType.Eclipse, "DuplicateLine", "Duplica riga"), (ActionType.Eclipse, "DeleteLine", "Elimina riga"),
+        (ActionType.Eclipse, "LineUp", "Sposta riga su"), (ActionType.Eclipse, "LineDown", "Sposta riga giù"),
+        (ActionType.Eclipse, "Build", "Compila tutto"), (ActionType.Eclipse, "Run", "Esegui"), (ActionType.Eclipse, "Debug", "Debug"),
+        (ActionType.Eclipse, "Terminate", "Termina"), (ActionType.Eclipse, "Resume", "Riprendi"), (ActionType.Eclipse, "StepOver", "Passo"),
+        (ActionType.Eclipse, "StepInto", "Entra"), (ActionType.Eclipse, "StepReturn", "Esci"),
+        (ActionType.Eclipse, "Breakpoint", "Attiva/disattiva breakpoint"), (ActionType.Eclipse, "RunToLine", "Esegui fino alla riga"),
+        (ActionType.Eclipse, "Problems", "Vista Problemi"), (ActionType.Eclipse, "Console", "Vista Console"),
+        (ActionType.Eclipse, "ProjectExplorer", "Esplora progetti"),
     };
+
+    /// <summary>Scorciatoie predefinite di Eclipse (uguali in tutte le lingue); "quick:" = Accesso rapido (Ctrl+3) con il
+    /// nome inglese della vista. Commento con Ctrl+Shift+C: Ctrl+/ dipende dal layout della tastiera.</summary>
+    static string EclipseCommand(string cmd) => cmd switch
+    {
+        "Save" => "keys:Ctrl+S", "SaveAll" => "keys:Ctrl+Shift+S", "Close" => "keys:Ctrl+W", "CloseAll" => "keys:Ctrl+Shift+W",
+        "OpenResource" => "keys:Ctrl+Shift+R", "OpenType" => "keys:Ctrl+Shift+T", "QuickAccess" => "keys:Ctrl+3",
+        "QuickOutline" => "keys:Ctrl+O", "Search" => "keys:Ctrl+H", "Find" => "keys:Ctrl+F", "GoToLine" => "keys:Ctrl+L",
+        "Format" => "keys:Ctrl+Shift+F", "OrganizeImports" => "keys:Ctrl+Shift+O", "Comment" => "keys:Ctrl+Shift+C",
+        "ContentAssist" => "keys:Ctrl+Space", "QuickFix" => "keys:Ctrl+1", "Rename" => "keys:Alt+Shift+R",
+        "Declaration" => "keys:F3", "CallHierarchy" => "keys:Ctrl+Alt+H", "TypeHierarchy" => "keys:F4",
+        "References" => "keys:Ctrl+Shift+G", "Back" => "keys:Alt+Left", "Forward" => "keys:Alt+Right", "LastEdit" => "keys:Ctrl+Q",
+        "NextEditor" => "keys:Ctrl+F6", "Maximize" => "keys:Ctrl+M", "DuplicateLine" => "keys:Ctrl+Alt+Down",
+        "DeleteLine" => "keys:Ctrl+D", "LineUp" => "keys:Alt+Up", "LineDown" => "keys:Alt+Down",
+        "Build" => "keys:Ctrl+B", "Run" => "keys:Ctrl+F11", "Debug" => "keys:F11", "Terminate" => "keys:Ctrl+F2",
+        "Resume" => "keys:F8", "StepOver" => "keys:F6", "StepInto" => "keys:F5", "StepReturn" => "keys:F7",
+        "Breakpoint" => "keys:Ctrl+Shift+B", "RunToLine" => "keys:Ctrl+R",
+        "Problems" => "quick:Problems", "Console" => "quick:Console", "ProjectExplorer" => "quick:Project Explorer",
+        _ => throw new ArgumentException(cmd),
+    };
+
+    static async Task RunEclipse(string cmd)
+    {
+        var c = EclipseCommand(cmd);
+        if (c.StartsWith("keys:"))
+        {
+            InputSim.SendCombo(c[5..]);
+            return;
+        }
+        InputSim.SendCombo("Ctrl+3");
+        await Task.Delay(350);
+        InputSim.TypeText(c[6..]);
+        await Task.Delay(500);   // l'elenco di Accesso rapido si filtra con un po' di ritardo
+        InputSim.SendCombo("Enter");
+    }
 
     /// <summary>Scorciatoie predefinite di Notepad++ (solo lettere e tasti funzione: indipendenti dal layout).</summary>
     static string NotepadPPKeys(string cmd) => cmd switch
@@ -348,6 +403,7 @@ public sealed class ActionRunner
             case ActionType.NotepadPP: InputSim.SendCombo(NotepadPPKeys(a.Keys)); break;
             case ActionType.Word: OfficeCommands.Run(OfficeCommands.App.Word, a.Keys); break;
             case ActionType.Excel: OfficeCommands.Run(OfficeCommands.App.Excel, a.Keys); break;
+            case ActionType.Eclipse: await RunEclipse(a.Keys); break;
             case ActionType.Macro: await RunMacro(a.Text); break;
         }
     }
@@ -360,7 +416,7 @@ public sealed class ActionRunner
     ///   media PlayPause    comando multimediale (anche volume Up/Down/Mute, system Lock...)
     /// Le righe vuote e quelle che iniziano con # sono ignorate.</summary>
     public static readonly string MacroHelp =
-        "Una riga per passo:\n  keys Ctrl+C\n  text Testo da digitare\n  wait 500\n  run notepad.exe\n  media PlayPause | volume Up | system Lock | window Close | browser NewTab | vscode Terminal | vs Build | npp Duplicate | word Bold | excel AutoSum";
+        "Una riga per passo:\n  keys Ctrl+C\n  text Testo da digitare\n  wait 500\n  run notepad.exe\n  media PlayPause | volume Up | system Lock | window Close | browser NewTab | vscode Terminal | vs Build | npp Duplicate | word Bold | excel AutoSum | eclipse Build";
 
     async Task RunMacro(string script)
     {
@@ -387,6 +443,7 @@ public sealed class ActionRunner
                 case "npp": await Run(new ActionDef { Type = ActionType.NotepadPP, Keys = arg }); break;
                 case "word": await Run(new ActionDef { Type = ActionType.Word, Keys = arg }); break;
                 case "excel": await Run(new ActionDef { Type = ActionType.Excel, Keys = arg }); break;
+                case "eclipse": await Run(new ActionDef { Type = ActionType.Eclipse, Keys = arg }); break;
                 default: throw new ArgumentException($"passo sconosciuto: {cmd}");
             }
             await Task.Delay(40);

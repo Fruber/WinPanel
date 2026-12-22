@@ -24,6 +24,9 @@ Il progetto ha due parti:
 - Pagina **Visual Studio** pronta (compila, ricompila, avvia con e senza debug, riavvia, stop, passo, entra, esci,
   breakpoint, fino al cursore, hot reload, commenta, formatta, rinomina, definizione, riferimenti); si apre da sola
   quando Visual Studio è in primo piano.
+- Pagina **Eclipse** pronta (salva, apri risorsa, accesso rapido, cerca, formatta, commenta, correzione rapida,
+  rinomina, dichiarazione, breakpoint, compila, debug, esegui, passo, entra, riprendi, termina); si apre da sola con
+  Eclipse, STM32CubeIDE o CodeWarrior in primo piano.
 - Pagina **Notepad++** pronta (nuovo, apri, salva, chiudi, riapri, trova, sostituisci, cerca nei file, vai alla riga,
   segnalibri, duplica/elimina/sposta righe, commenta, macro: tocco = esegui, pressione lunga = registra/ferma);
   si apre da sola quando Notepad++ è in primo piano.
@@ -56,6 +59,7 @@ Il progetto ha due parti:
   **Visual Studio** (40 comandi, profilo tastiera Generale; quelli che dipendono dal layout passano dalla Finestra
   di comando),
   **Notepad++** (40 comandi con le scorciatoie predefinite),
+  **Eclipse** e IDE derivati (44 comandi; le viste senza scorciatoia si aprono con l'Accesso rapido Ctrl+3),
   **Word** ed **Excel** (oltre 40 comandi ciascuno: usano i comandi interni di Office, quindi funzionano con Office in
   qualunque lingua, dove le scorciatoie cambiano), testo da digitare, **macro**.
 - Icone: oltre 150 glifi di Segoe Fluent Icons con ricerca (o tutto il font), icone reali di programmi e collegamenti,

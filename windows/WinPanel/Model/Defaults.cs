@@ -271,6 +271,41 @@ public static class Defaults
         },
     };
 
+    static ButtonDef Ecl(int pos, string label, string glyph, string cmd, string color = "") => new()
+    {
+        Pos = pos, Label = label, Color = color,
+        Icon = new IconRef { Kind = IconKind.Glyph, Glyph = glyph },
+        Action = new ActionDef { Type = ActionType.Eclipse, Keys = cmd },
+    };
+
+    /// <summary>Comandi di Eclipse; si apre da sola con Eclipse, STM32CubeIDE o CodeWarrior in primo piano.</summary>
+    public static PageDef EclipsePage() => new()
+    {
+        Id = "eclipse", Name = "Eclipse", Cols = 6, Rows = 3,
+        AutoApps = new List<string> { "eclipse", "stm32cubeide", "cwide" },
+        Buttons = new List<ButtonDef>
+        {
+            Ecl(0, "Salva", "E74E", "Save", "#2563EB"),
+            Ecl(1, "Salva tutto", "E78C", "SaveAll"),
+            Ecl(2, "Apri risorsa", "E8E5", "OpenResource"),
+            Ecl(3, "Accesso rap.", "E765", "QuickAccess"),
+            Ecl(4, "Cerca", "E721", "Search"),
+            Ecl(5, "Formatta", "E8E4", "Format"),
+            Ecl(6, "Commenta", "E90A", "Comment"),
+            Ecl(7, "Correggi", "E90F", "QuickFix"),
+            Ecl(8, "Rinomina", "E8AC", "Rename"),
+            Ecl(9, "Dichiarazione", "E8A7", "Declaration"),
+            Ecl(10, "Breakpoint", "E7C8", "Breakpoint"),
+            Ecl(11, "Compila", "E9F5", "Build", "#7C3AED"),
+            Ecl(12, "Debug", "EBE8", "Debug", "#059669"),
+            Ecl(13, "Esegui", "E768", "Run"),
+            Ecl(14, "Passo", "E72A", "StepOver"),
+            Ecl(15, "Entra", "E74B", "StepInto"),
+            Ecl(16, "Riprendi", "E893", "Resume"),
+            Ecl(17, "Termina", "E71A", "Terminate", "#DC2626"),
+        },
+    };
+
     public static AppConfig Create()
     {
         var user = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
@@ -325,6 +360,8 @@ public static class Defaults
         c.VsCodePageAdded = true;
         c.Pages.Add(VisualStudioPage());
         c.VisualStudioPageAdded = true;
+        c.Pages.Add(EclipsePage());
+        c.EclipsePageAdded = true;
         c.Pages.Add(NotepadPPPage());
         c.NotepadPPPageAdded = true;
         c.Pages.Add(WordPage());
