@@ -98,6 +98,41 @@ public static class Defaults
         },
     };
 
+    static ButtonDef Code(int pos, string label, string glyph, string cmd, string color = "") => new()
+    {
+        Pos = pos, Label = label, Color = color,
+        Icon = new IconRef { Kind = IconKind.Glyph, Glyph = glyph },
+        Action = new ActionDef { Type = ActionType.VsCode, Keys = cmd },
+    };
+
+    /// <summary>Comandi di Visual Studio Code; si apre da sola quando VS Code e' in primo piano (processo "Code").</summary>
+    public static PageDef VsCodePage() => new()
+    {
+        Id = "vscode", Name = "VS Code", Cols = 6, Rows = 3,
+        AutoApps = new List<string> { "Code", "Code - Insiders", "VSCodium" },
+        Buttons = new List<ButtonDef>
+        {
+            Code(0, "Comandi", "E765", "Palette", "#2563EB"),
+            Code(1, "Apri file", "E8E5", "QuickOpen"),
+            Code(2, "Salva", "E74E", "Save"),
+            Code(3, "Esplora", "E8B7", "Explorer"),
+            Code(4, "Cerca", "E721", "Search"),
+            Code(5, "Git", "F003", "Git"),
+            Code(6, "Terminale", "E756", "Terminal", "#475569"),
+            Code(7, "Laterale", "E90C", "Sidebar"),
+            Code(8, "Formatta", "E8E4", "Format"),
+            Code(9, "Commenta", "E90A", "Comment"),
+            Code(10, "Rinomina", "E8AC", "Rename"),
+            Code(11, "Definizione", "E8A7", "Definition"),
+            Code(12, "Avvia", "E768", "Debug", "#059669"),
+            Code(13, "Passo", "E72A", "StepOver"),
+            Code(14, "Entra", "E74B", "StepInto"),
+            Code(15, "Esci", "E74A", "StepOut"),
+            Code(16, "Breakpoint", "E7C8", "Breakpoint"),
+            Code(17, "Stop", "E71A", "StopDebug", "#DC2626"),
+        },
+    };
+
     public static AppConfig Create()
     {
         var user = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
@@ -148,6 +183,8 @@ public static class Defaults
 
         c.Pages.Add(BrowserPage());
         c.BrowserPageAdded = true;
+        c.Pages.Add(VsCodePage());
+        c.VsCodePageAdded = true;
 
         c.Pages.Add(new PageDef
         {

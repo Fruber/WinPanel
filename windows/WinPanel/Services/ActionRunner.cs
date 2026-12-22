@@ -66,7 +66,63 @@ public sealed class ActionRunner
         (ActionType.Browser, "FullScreen", "Schermo intero"), (ActionType.Browser, "ScrollTop", "Inizio pagina"),
         (ActionType.Browser, "ScrollBottom", "Fine pagina"), (ActionType.Browser, "PageDown", "Pagina giù"),
         (ActionType.Browser, "PageUp", "Pagina su"),
+        (ActionType.VsCode, "Palette", "Riga di comando"), (ActionType.VsCode, "QuickOpen", "Apri file veloce"),
+        (ActionType.VsCode, "Save", "Salva"), (ActionType.VsCode, "SaveAll", "Salva tutto"),
+        (ActionType.VsCode, "CloseEditor", "Chiudi editor"), (ActionType.VsCode, "ReopenEditor", "Riapri editor chiuso"),
+        (ActionType.VsCode, "NextEditor", "Editor successivo"), (ActionType.VsCode, "PrevEditor", "Editor precedente"),
+        (ActionType.VsCode, "SplitEditor", "Dividi editor"), (ActionType.VsCode, "Sidebar", "Mostra/nascondi barra laterale"),
+        (ActionType.VsCode, "Explorer", "Esplora risorse"), (ActionType.VsCode, "Search", "Cerca nei file"),
+        (ActionType.VsCode, "Git", "Controllo del codice sorgente"), (ActionType.VsCode, "DebugView", "Vista Esegui e debug"),
+        (ActionType.VsCode, "Extensions", "Estensioni"), (ActionType.VsCode, "Problems", "Problemi"),
+        (ActionType.VsCode, "Terminal", "Mostra/nascondi terminale"), (ActionType.VsCode, "NewTerminal", "Nuovo terminale"),
+        (ActionType.VsCode, "ZenMode", "Modalità Zen"), (ActionType.VsCode, "GoToSymbol", "Vai al simbolo"),
+        (ActionType.VsCode, "GoToLine", "Vai alla riga"), (ActionType.VsCode, "Definition", "Vai alla definizione"),
+        (ActionType.VsCode, "Peek", "Visualizza definizione"), (ActionType.VsCode, "References", "Trova riferimenti"),
+        (ActionType.VsCode, "Rename", "Rinomina simbolo"), (ActionType.VsCode, "Format", "Formatta documento"),
+        (ActionType.VsCode, "Comment", "Commenta riga"), (ActionType.VsCode, "QuickFix", "Correzione rapida"),
+        (ActionType.VsCode, "Back", "Torna indietro"), (ActionType.VsCode, "Forward", "Vai avanti"),
+        (ActionType.VsCode, "Build", "Esegui attività di compilazione"), (ActionType.VsCode, "Debug", "Avvia debug"),
+        (ActionType.VsCode, "Run", "Esegui senza debug"), (ActionType.VsCode, "StopDebug", "Arresta debug"),
+        (ActionType.VsCode, "RestartDebug", "Riavvia debug"), (ActionType.VsCode, "StepOver", "Esegui istruzione/routine"),
+        (ActionType.VsCode, "StepInto", "Esegui istruzione"), (ActionType.VsCode, "StepOut", "Esci da istruzione/routine"),
+        (ActionType.VsCode, "Breakpoint", "Attiva/disattiva punto di interruzione"),
     };
+
+    /// <summary>Comandi di VS Code: "keys:..." per le scorciatoie che non dipendono dalla tastiera,
+    /// "palette:..." per quelle che cambiano con il layout (si usa la riga di comando: i nomi inglesi valgono
+    /// anche con VS Code in italiano).</summary>
+    static string VsCodeCommand(string cmd) => cmd switch
+    {
+        "Palette" => "keys:Ctrl+Shift+P", "QuickOpen" => "keys:Ctrl+P", "Save" => "keys:Ctrl+S",
+        "SaveAll" => "palette:File: Save All", "CloseEditor" => "keys:Ctrl+F4", "ReopenEditor" => "keys:Ctrl+Shift+T",
+        "NextEditor" => "keys:Ctrl+PageDown", "PrevEditor" => "keys:Ctrl+PageUp", "SplitEditor" => "palette:View: Split Editor",
+        "Sidebar" => "keys:Ctrl+B", "Explorer" => "keys:Ctrl+Shift+E", "Search" => "keys:Ctrl+Shift+F",
+        "Git" => "keys:Ctrl+Shift+G", "DebugView" => "keys:Ctrl+Shift+D", "Extensions" => "keys:Ctrl+Shift+X",
+        "Problems" => "keys:Ctrl+Shift+M", "Terminal" => "palette:View: Toggle Terminal",
+        "NewTerminal" => "palette:Terminal: Create New Terminal", "ZenMode" => "palette:View: Toggle Zen Mode",
+        "GoToSymbol" => "keys:Ctrl+Shift+O", "GoToLine" => "keys:Ctrl+G", "Definition" => "keys:F12", "Peek" => "keys:Alt+F12",
+        "References" => "keys:Shift+F12", "Rename" => "keys:F2", "Format" => "keys:Shift+Alt+F",
+        "Comment" => "palette:Toggle Line Comment", "QuickFix" => "palette:Quick Fix",
+        "Back" => "palette:Go Back", "Forward" => "palette:Go Forward", "Build" => "keys:Ctrl+Shift+B",
+        "Debug" => "keys:F5", "Run" => "keys:Ctrl+F5", "StopDebug" => "keys:Shift+F5", "RestartDebug" => "keys:Ctrl+Shift+F5",
+        "StepOver" => "keys:F10", "StepInto" => "keys:F11", "StepOut" => "keys:Shift+F11", "Breakpoint" => "keys:F9",
+        _ => throw new ArgumentException(cmd),
+    };
+
+    static async Task RunVsCode(string cmd)
+    {
+        var c = VsCodeCommand(cmd);
+        if (c.StartsWith("keys:"))
+        {
+            InputSim.SendCombo(c[5..]);
+            return;
+        }
+        InputSim.SendCombo("Ctrl+Shift+P");
+        await Task.Delay(250);
+        InputSim.TypeText(c[8..]);
+        await Task.Delay(250);
+        InputSim.SendCombo("Enter");
+    }
 
     /// <summary>Tasti del comando per il browser in primo piano (Chrome, Edge, Brave, Opera, Vivaldi, Firefox).</summary>
     public static string BrowserKeys(string cmd)
@@ -159,6 +215,7 @@ public sealed class ActionRunner
                 }
                 break;
             case ActionType.Browser: InputSim.SendCombo(BrowserKeys(a.Keys)); break;
+            case ActionType.VsCode: await RunVsCode(a.Keys); break;
             case ActionType.Macro: await RunMacro(a.Text); break;
         }
     }
@@ -171,7 +228,7 @@ public sealed class ActionRunner
     ///   media PlayPause    comando multimediale (anche volume Up/Down/Mute, system Lock...)
     /// Le righe vuote e quelle che iniziano con # sono ignorate.</summary>
     public static readonly string MacroHelp =
-        "Una riga per passo:\n  keys Ctrl+C\n  text Testo da digitare\n  wait 500\n  run notepad.exe\n  media PlayPause | volume Up | system Lock | window Close | browser NewTab";
+        "Una riga per passo:\n  keys Ctrl+C\n  text Testo da digitare\n  wait 500\n  run notepad.exe\n  media PlayPause | volume Up | system Lock | window Close | browser NewTab | vscode Terminal";
 
     async Task RunMacro(string script)
     {
@@ -193,6 +250,7 @@ public sealed class ActionRunner
                 case "system": await Run(new ActionDef { Type = ActionType.System, Keys = arg }); break;
                 case "window": await Run(new ActionDef { Type = ActionType.Window, Keys = arg }); break;
                 case "browser": await Run(new ActionDef { Type = ActionType.Browser, Keys = arg }); break;
+                case "vscode": await Run(new ActionDef { Type = ActionType.VsCode, Keys = arg }); break;
                 default: throw new ArgumentException($"passo sconosciuto: {cmd}");
             }
             await Task.Delay(40);

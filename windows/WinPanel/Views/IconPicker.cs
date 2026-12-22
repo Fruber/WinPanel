@@ -60,7 +60,9 @@ public sealed class IconPicker : Window
         ("E8F2", "Chat", "chat"), ("E8F3", "Sposta", "move"), ("E81C", "Cronologia", "history"), ("E7EF", "Lampo", "flash"),
         ("E781", "Contatore", "counter"), ("E8AB", "Cambia", "switch"), ("E8E1", "Mi piace", "like thumbs up"),
         ("E8E0", "Non mi piace", "dislike"), ("E7E6", "Gioco", "puzzle"), ("E8B9", "Allegato", "attach clip"),
-        ("E81E", "Mappa", "map"), ("E80D", "Spina", "plug"), ("EB50", "Casco", "headset"),
+        ("E81E", "Mappa", "map"), ("F003", "Ramo", "branch git fork"), ("E7C8", "Punto", "breakpoint record dot"),
+        ("EA86", "Estensione", "puzzle extension plugin"), ("EC7A", "Strumenti", "developer tools devtools"),
+        ("E90A", "Commento", "comment"), ("E8AC", "Rinomina", "rename"), ("E8A7", "Apri in", "open new go"), ("E80D", "Spina", "plug"), ("EB50", "Casco", "headset"),
     };
 
     readonly WrapPanel _grid = new();
