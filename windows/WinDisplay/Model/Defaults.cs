@@ -1,0 +1,139 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+
+namespace WinDisplay.Model;
+
+/// <summary>Configurazione iniziale: pagine pronte all'uso.</summary>
+public static class Defaults
+{
+    static ButtonDef Key(int pos, string label, string glyph, string keys, string color = "") => new()
+    {
+        Pos = pos, Label = label, Color = color,
+        Icon = new IconRef { Kind = IconKind.Glyph, Glyph = glyph },
+        Action = new ActionDef { Type = ActionType.Hotkey, Keys = keys },
+    };
+
+    static ButtonDef Cmd(int pos, string label, string glyph, ActionType type, string sub, string color = "", string state = "") => new()
+    {
+        Pos = pos, Label = label, Color = color, StateSource = state,
+        Icon = new IconRef { Kind = IconKind.Glyph, Glyph = glyph },
+        Action = new ActionDef { Type = type, Keys = sub },
+    };
+
+    static ButtonDef App(int pos, string label, string exe, string args = "")
+    {
+        var sys = Environment.GetFolderPath(Environment.SpecialFolder.System);
+        var win = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        var path = File.Exists(Path.Combine(sys, exe)) ? Path.Combine(sys, exe) : Path.Combine(win, exe);
+        return new ButtonDef
+        {
+            Pos = pos, Label = label, StateSource = "running",
+            Icon = new IconRef { Kind = IconKind.File, Path = path, FullColor = true },
+            Action = new ActionDef { Type = ActionType.Launch, Path = path, Args = args },
+        };
+    }
+
+    static ButtonDef Link(int pos, string label, string glyph, ActionType type, string target, string color = "") => new()
+    {
+        Pos = pos, Label = label, Color = color,
+        Icon = new IconRef { Kind = IconKind.Glyph, Glyph = glyph },
+        Action = new ActionDef { Type = type, Path = target },
+    };
+
+    static ButtonDef Typing(int pos, string label, string glyph, string text) => new()
+    {
+        Pos = pos, Label = label,
+        Icon = new IconRef { Kind = IconKind.Glyph, Glyph = glyph },
+        Action = new ActionDef { Type = ActionType.Text, Text = text },
+    };
+
+    /// <summary>Pagina Claude Code: stato e limiti in alto, pulsanti per il terminale in basso
+    /// (i tasti vanno alla finestra in primo piano: il terminale con Claude Code).</summary>
+    public static PageDef ClaudePage() => new()
+    {
+        Id = "claude", Name = "Claude", Type = "claude", Cols = 5, Rows = 1,
+        Buttons = new List<ButtonDef>
+        {
+            Key(0, "Conferma", "E8FB", "Enter", "#059669"),
+            Key(1, "Interrompi", "E711", "Esc", "#DC2626"),
+            Key(2, "Modalità", "E8AB", "Shift+Tab"),
+            Typing(3, "/compact", "E74A", "/compact\n"),
+            Typing(4, "/clear", "E894", "/clear\n"),
+        },
+    };
+
+    public static AppConfig Create()
+    {
+        var user = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var c = new AppConfig();
+
+        c.Pages.Add(new PageDef
+        {
+            Id = "office", Name = "Scorciatoie", Cols = 5, Rows = 3,
+            Buttons = new List<ButtonDef>
+            {
+                Key(0, "Copia", "E8C8", "Ctrl+C", "#2563EB"),
+                Key(1, "Taglia", "E8C6", "Ctrl+X", "#7C3AED"),
+                Key(2, "Incolla", "E77F", "Ctrl+V", "#059669"),
+                Key(3, "Annulla", "E7A7", "Ctrl+Z"),
+                Key(4, "Ripeti", "E7A6", "Ctrl+Y"),
+                Key(5, "Seleziona", "E8B3", "Ctrl+A"),
+                Key(6, "Salva", "E74E", "Ctrl+S"),
+                Key(7, "Cerca", "E721", "Ctrl+F"),
+                Key(8, "Appunti", "E77F", "Win+V"),
+                Key(9, "Emoji", "E76E", "Win+."),
+                Key(10, "Desktop", "E7F4", "Win+D"),
+                Key(11, "Cattura", "E722", "Win+Shift+S"),
+                Key(12, "Finestre", "E7C4", "Win+Tab"),
+                Key(13, "Esplora", "E8B7", "Win+E"),
+                Cmd(14, "Blocca", "E72E", ActionType.System, "Lock", "#DC2626"),
+            },
+        });
+
+        c.Pages.Add(new PageDef
+        {
+            Id = "apps", Name = "Programmi", Cols = 4, Rows = 3,
+            Buttons = new List<ButtonDef>
+            {
+                App(0, "Esplora file", "explorer.exe"),
+                Link(1, "Browser", "E774", ActionType.Url, "https://www.google.com"),
+                App(2, "Blocco note", "notepad.exe"),
+                App(3, "Calcolatrice", "calc.exe"),
+                App(4, "Prompt", "cmd.exe"),
+                App(5, "Task Manager", "Taskmgr.exe"),
+                Link(6, "Impostazioni", "E713", ActionType.Url, "ms-settings:"),
+                App(7, "Pannello", "control.exe"),
+                Link(8, "Download", "E896", ActionType.Folder, Path.Combine(user, "Downloads")),
+                Link(9, "Documenti", "E8A5", ActionType.Folder, Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)),
+                Link(10, "Cestino", "E74D", ActionType.Url, "shell:RecycleBinFolder"),
+                new ButtonDef { Pos = 11, Label = "Altre pagine", Icon = new IconRef { Kind = IconKind.Glyph, Glyph = "E76C" }, Local = "page_next" },
+            },
+        });
+
+        c.Pages.Add(new PageDef
+        {
+            Id = "audio", Name = "Audio", Cols = 4, Rows = 2,
+            Buttons = new List<ButtonDef>
+            {
+                Cmd(0, "Precedente", "E892", ActionType.Media, "Prev"),
+                Cmd(1, "Play / Pausa", "E768", ActionType.Media, "PlayPause", "#2563EB"),
+                Cmd(2, "Successivo", "E893", ActionType.Media, "Next"),
+                Cmd(3, "Stop", "E71A", ActionType.Media, "Stop"),
+                Cmd(4, "Volume -", "E993", ActionType.Volume, "Down"),
+                Cmd(5, "Muto", "E74F", ActionType.Volume, "Mute", "", "mute"),
+                Cmd(6, "Volume +", "E995", ActionType.Volume, "Up"),
+                Cmd(7, "Microfono", "E720", ActionType.Mic, "Mute", "", "micmute"),
+            },
+        });
+
+        c.Pages.Add(new PageDef { Id = "media", Name = "Multimedia", Type = "media" });
+        c.Pages.Add(ClaudePage());
+        c.ClaudePageAdded = true;
+        c.Pages.Add(new PageDef { Id = "stats", Name = "Stato PC", Type = "stats" });
+        c.Pages.Add(new PageDef { Id = "notif", Name = "Notifiche", Type = "notifications" });
+        c.Pages.Add(new PageDef { Id = "clock", Name = "Orologio", Type = "clock" });
+        c.DefaultPageId = "office";
+        return c;
+    }
+}

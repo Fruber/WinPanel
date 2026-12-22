@@ -1,0 +1,119 @@
+# WinDisplay
+
+Tastierino touch programmabile per Windows sulla scheda **WT32-SC01-PLUS** (ESP32-S3, display 480×320, touch capacitivo).
+Pagine di pulsanti con lanci rapidi e scorciatoie, stato dei programmi, controlli multimediali, statistiche del PC,
+notifiche, orologio e 9 temi. Funziona via **USB**, **WiFi** e **Bluetooth LE**.
+
+Il progetto ha due parti:
+
+| Cartella | Cosa | Tecnologia |
+|---|---|---|
+| `firmware/` | firmware del pannello | ESP-IDF 6.1, LVGL 9, NimBLE |
+| `windows/` | app per Windows: editor, agente in area di notifica | .NET 10, WPF |
+| `docs/PROTOCOL.md` | protocollo tra PC e pannello | JSON a righe |
+
+## Funzioni
+
+**Pannello**
+- Pagine di pulsanti configurabili (griglia da 1×1 a 8×6, pulsanti su più celle), icone a colori o monocromatiche,
+  colore per pulsante, indicatore di stato (programma aperto, muto...) e badge.
+- Pressione breve e **pressione lunga** con azioni diverse.
+- Pagine integrate: **Multimedia** (titolo, artista, avanzamento, play/pausa, precedente, successivo, volume
+  sincronizzato, muto, microfono), **Stato PC** (CPU, RAM, GPU, disco, grafico, rete, accensione), **Notifiche**
+  (toast a comparsa + elenco, tocca per eliminare), **Orologio**.
+- Pagina **Claude**: stato della sessione (al lavoro, aspetta te, ha finito) con progetto e ultima richiesta, una riga
+  con cosa sta facendo in quel momento, token di oggi e delle ultime 5 ore, contesto, modello, e
+  una riga di pulsanti configurabili (Conferma, Interrompi, Modalità, /compact, /clear). Quando Claude aspetta una
+  risposta lo schermo si riaccende, compare una notifica e si apre la pagina (disattivabili).
+- Swipe tra le pagine, elenco pagine toccando il titolo, barra con stato di USB/WiFi/Bluetooth, campanella e ora.
+- 9 temi (Midnight, Carbon, Ocean, Sunset, Forest, Rose, Nordic, Paper chiaro, Mono), scelti dal pannello o dal PC.
+- Salvaschermo con orologio grande e brano in riproduzione, luminosità ridotta in attesa.
+- Lettere accentate nei testi (font Montserrat Latin-1 generati da `tools/gen_fonts.py`).
+- Aggiornamento del firmware dall'app (via USB, WiFi o Bluetooth), con ritorno automatico alla versione precedente
+  se la nuova non parte.
+
+**App Windows**
+- Editor visuale con anteprima fedele del pannello nel tema scelto; trascina i pulsanti per spostarli.
+- Azioni: combinazioni di tasti (con registrazione), modifica (copia, taglia, incolla, annulla, ripeti, seleziona,
+  salva, trova...), avvio programmi (o porta in primo piano se già aperti), URL e URI (`ms-settings:`, `shell:`...),
+  cartelle, comandi PowerShell, multimediali, volume, microfono, sistema (blocca, sospendi, spegni, desktop, cattura,
+  desktop virtuali, monitor spento...), finestre e schede, testo da digitare, **macro**.
+- Icone: oltre 150 glifi di Segoe Fluent Icons con ricerca (o tutto il font), icone reali di programmi e collegamenti,
+  immagini.
+- Pagine automatiche: ogni pagina può comparire quando un certo programma è in primo piano (es. `photoshop`, `code`).
+- Notifiche di Windows inoltrate al pannello (se consentito) e **API locale** per script:
+  `http://localhost:47902/notify?title=...&body=...`, `/page?id=...`, `/state?id=...&on=true&sub=...&badge=...`.
+  `/sync` forza il reinvio di icone e pagine. Anche da riga di comando: `WinDisplay.exe --notify "Titolo" "Testo"`.
+- Area di notifica, avvio con Windows, importa/esporta configurazione.
+
+## Sicurezza
+
+Il pannello invia al PC solo l'**id** del pulsante toccato: le azioni vere stanno nella configurazione sul PC
+(`%APPDATA%\WinDisplay\config.json`). Chi si collega al pannello può al massimo «premere» pulsanti già configurati.
+Il canale WiFi (TCP 47901) e il Bluetooth non sono cifrati né autenticati: usare una rete fidata.
+
+## Firmware
+
+Requisiti: ESP-IDF 6.1 (come per SvegliaEsp). In PowerShell:
+
+```powershell
+. C:\Espressif\tools\Microsoft.v6.1.PowerShell_profile.ps1
+```
+
+```powershell
+cd firmware; idf.py build
+```
+
+```powershell
+idf.py -p COM5 flash
+```
+
+La prima compilazione richiede più di 10 minuti. La USB-C della scheda (USB-Serial-JTAG) serve sia per programmare sia
+per il collegamento con l'app: **chiudere WinDisplay sul PC prima di `idf.py flash`**, che altrimenti non trova la porta
+libera. I log del firmware vanno sulla UART0 e, con l'app collegata, nella finestra *Log* dell'app.
+
+Partizioni (16 MB): due slot app da 3 MB (OTA), `wdcfg` 128 KB per il layout, `wdicons` 2 MB per le icone
+(fino a 240 icone, disegnate direttamente dalla flash mappata in memoria).
+
+## App Windows
+
+Requisiti: .NET 10 SDK, Windows 10 2004 o successivo.
+
+```powershell
+cd windows; dotnet build -c Release
+```
+
+```powershell
+dotnet publish windows/WinDisplay/WinDisplay.csproj -c Release -r win-x64 --self-contained false -o dist
+```
+
+## Claude Code
+
+In *Pannello e connessione → Claude Code* il pulsante **Installa integrazione** aggiunge a `~/.claude/settings.json`
+(dopo averne salvato una copia in `settings.json.windisplay-backup`):
+- hook di tipo `http` verso `http://127.0.0.1:47902/claude` per SessionStart, UserPromptSubmit, PreToolUse,
+  PostToolUse, Notification, Stop e SessionEnd: WinDisplay risponde con corpo vuoto, quindi gli hook non cambiano il
+  comportamento di Claude Code, e se WinDisplay è chiuso l'errore non blocca nulla;
+- una status line (solo se non ne hai già una) che mostra in Claude Code, nel terminale, modello e contesto.
+
+I token si leggono dai file delle sessioni in `~/.claude/projects`. *Rimuovi* toglie solo le voci di WinDisplay.
+I pulsanti della pagina inviano tasti alla finestra in primo piano: tieni attivo il terminale con Claude Code.
+
+## Primo avvio
+
+1. Programma il firmware e collega il pannello al PC con il cavo USB-C.
+2. Avvia `WinDisplay.exe`: trova il pannello da solo (porte COM Espressif, VID 303A) e gli invia pagine e icone.
+3. Per usarlo senza cavo: **Pannello e connessione → WiFi del pannello**, inserisci rete e password e premi
+   *Invia al pannello*. Da quel momento l'app lo trova anche in rete (scoperta UDP). Il Bluetooth è attivo
+   per impostazione predefinita: in modalità *Automatica* l'ordine è USB, WiFi, Bluetooth.
+4. Modifica le pagine nell'editor e premi **Salva e invia al pannello**.
+
+Per inoltrare le notifiche di Windows serve il permesso *Accesso alle notifiche* (Impostazioni → Privacy e sicurezza →
+Notifiche). Su alcune versioni di Windows la lettura delle notifiche è riservata alle app pacchettizzate: in quel
+caso resta disponibile l'API locale.
+
+## Da verificare sull'hardware
+
+Provato sulla scheda: collegamento USB (la porta si apre senza riavviare la scheda), sessione, invio di 34 icone
+(circa 2 s) e del layout, notifiche dall'API locale. Ancora da provare: aspetto e tocco sul display (orientamento in
+`board.c`, preso da SvegliaEsp), WiFi, Bluetooth (velocità con le icone) e la RAM interna con WiFi e BLE attivi insieme.

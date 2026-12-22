@@ -1,0 +1,304 @@
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using Microsoft.Win32;
+using WinDisplay.Model;
+using WinDisplay.Panel;
+using WinDisplay.Services;
+
+namespace WinDisplay.Views;
+
+/// <summary>Connessione (USB, WiFi, Bluetooth), WiFi del pannello, nome, Bluetooth, firmware, opzioni dell'app.</summary>
+public sealed class DeviceWindow : Window
+{
+    readonly AppConfig _edit;   // copia dell'editor
+    public bool ConfigChanged { get; private set; }
+    readonly TextBlock _info = new() { TextWrapping = TextWrapping.Wrap, LineHeight = 20 };
+    readonly ComboBox _mode = new(), _port = new(), _ble = new();
+    readonly TextBox _host = new(), _ssid = new(), _name = new();
+    readonly PasswordBox _pass = new() { Padding = new Thickness(6, 5, 6, 5) };
+    readonly CheckBox _bleOn = new() { Content = "Bluetooth attivo sul pannello" };
+    readonly ProgressBar _bar = new() { Height = 6, Margin = new Thickness(0, 8, 0, 0), Visibility = Visibility.Collapsed };
+    readonly TextBlock _claudeStatus = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 4) };
+
+    void RefreshClaude()
+    {
+        var (hooks, sl, other) = ClaudeIntegration.Status();
+        _claudeStatus.Text = $"Hook: {(hooks ? "installati" : "non installati")}  ·  status line: " +
+            (sl ? "di WinDisplay" : other ? "già presente (non di WinDisplay): limiti del piano non disponibili" : "assente");
+    }
+
+    readonly TextBlock _msg = new() { Foreground = (Brush)Application.Current.Resources["Muted"], TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
+
+    static AppConfig Live => App.Agent.Config;
+    static PanelLink Link => App.Agent.Link;
+
+    public DeviceWindow(AppConfig edit)
+    {
+        _edit = edit;
+        Title = "Pannello e connessione";
+        Width = 720;
+        Height = 780;
+        Background = (Brush)Application.Current.Resources["Bg"];
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+
+        var root = new StackPanel { Margin = new Thickness(20) };
+        var sv = new ScrollViewer { Content = root, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        Content = sv;
+
+        // --- stato
+        root.Children.Add(Card("Stato", _info, Row(Btn("Sincronizza tutto", async () => { await Link.SyncAsync(true); Refresh(); }),
+            Btn("Riconnetti", () => { Link.Reconnect(); return Task.CompletedTask; }),
+            Btn("Riavvia pannello", async () => await Link.RebootAsync()))));
+
+        // --- connessione
+        foreach (var m in Enum.GetValues<ConnectionMode>())
+            _mode.Items.Add(new ComboBoxItem
+            {
+                Tag = m,
+                Content = m switch
+                {
+                    ConnectionMode.Auto => "Automatica (USB, poi WiFi, poi Bluetooth)",
+                    ConnectionMode.Usb => "Solo USB", ConnectionMode.Wifi => "Solo WiFi", _ => "Solo Bluetooth",
+                },
+            });
+        _mode.SelectedItem = _mode.Items.Cast<ComboBoxItem>().First(i => (ConnectionMode)i.Tag == Live.Mode);
+        _port.Items.Add(new ComboBoxItem { Content = "Automatica (schede Espressif)", Tag = "" });
+        foreach (var p in System.IO.Ports.SerialPort.GetPortNames().OrderBy(p => p)) _port.Items.Add(new ComboBoxItem { Content = p, Tag = p });
+        _port.SelectedItem = _port.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == Live.ComPort) ?? _port.Items[0];
+        _host.Text = Live.WifiHost;
+        _ble.Items.Add(new ComboBoxItem { Content = Live.BleAddress == 0 ? "Il primo trovato" : $"Indirizzo {Live.BleAddress:X12}", Tag = Live.BleAddress });
+        if (Live.BleAddress != 0) _ble.Items.Add(new ComboBoxItem { Content = "Il primo trovato", Tag = 0UL });
+        _ble.SelectedIndex = 0;
+
+        root.Children.Add(Card("Connessione al pannello",
+            Cap("MODALITÀ"), _mode,
+            Cap("PORTA USB"), _port,
+            Cap("INDIRIZZO WIFI (VUOTO = RICERCA AUTOMATICA IN RETE)"), RowFill(_host, Btn("Cerca in rete", DiscoverWifi)),
+            Cap("PANNELLO BLUETOOTH"), RowFill(_ble, Btn("Cerca", ScanBle)),
+            Row(Btn("Applica", ApplyConnection, true))));
+
+        // --- WiFi del pannello
+        _ssid.Text = CurrentSsid();
+        root.Children.Add(Card("WiFi del pannello",
+            new TextBlock { Text = "Le credenziali si inviano al pannello mentre è collegato via USB o Bluetooth. Lascia vuoto il nome della rete per spegnere il WiFi.", TextWrapping = TextWrapping.Wrap, Foreground = (Brush)Application.Current.Resources["Muted"] },
+            Cap("RETE (SSID)"), _ssid, Cap("PASSWORD"), _pass,
+            Row(Btn("Invia al pannello", SendWifi, true))));
+
+        // --- pannello
+        _name.Text = Link.Info?.Name ?? "";
+        _bleOn.IsChecked = Link.Info?.Ble ?? true;
+        root.Children.Add(Card("Pannello",
+            Cap("NOME (BLUETOOTH E RETE)"), _name, _bleOn,
+            new TextBlock { Text = "Il pannello si riavvia per applicare nome e Bluetooth.", Foreground = (Brush)Application.Current.Resources["Muted"], FontSize = 11 },
+            Row(Btn("Applica al pannello", ApplyPanel), Btn("Aggiorna firmware...", UpdateFirmware))));
+
+        // --- Claude Code
+        _claudeStatus.Foreground = (Brush)Application.Current.Resources["Muted"];
+        root.Children.Add(Card("Claude Code",
+            new TextBlock
+            {
+                Text = "L'integrazione aggiunge a ~/.claude/settings.json degli hook HTTP verso WinDisplay (stato delle sessioni) " +
+                       "e, se non ne hai già una, una status line (limiti del piano a 5 ore e settimanali, modello, contesto). " +
+                       "Prima di scrivere viene salvata una copia del file.",
+                TextWrapping = TextWrapping.Wrap, Foreground = (Brush)Application.Current.Resources["Muted"],
+            },
+            _claudeStatus,
+            Opt("Notifica sul pannello quando Claude aspetta una risposta", Live.ClaudeNotify, v => Live.ClaudeNotify = v),
+            Opt("Mostra la pagina Claude Code quando Claude aspetta una risposta", Live.ClaudeAutoPage, v => Live.ClaudeAutoPage = v),
+            Row(Btn("Installa integrazione", () => { _msg.Text = ClaudeIntegration.Install(Live.HttpPort); RefreshClaude(); return Task.CompletedTask; }, true),
+                Btn("Rimuovi", () => { _msg.Text = ClaudeIntegration.Uninstall(); RefreshClaude(); return Task.CompletedTask; }))));
+        RefreshClaude();
+
+        // --- opzioni dell'app
+        var startWin = Opt("Avvia WinDisplay con Windows", Live.StartWithWindows, v => { Live.StartWithWindows = v; App.SetStartWithWindows(v); });
+        var notif = Opt("Inoltra le notifiche di Windows al pannello", Live.ForwardNotifications, v => Live.ForwardNotifications = v);
+        var auto = Opt("Cambia pagina in base al programma in primo piano", Live.AutoPageSwitch, v => Live.AutoPageSwitch = v);
+        root.Children.Add(Card("Applicazione", startWin, notif, auto,
+            new TextBlock
+            {
+                Text = $"Lettura notifiche di Windows: {App.Agent.Notifications.ListenerStatus}.\nAPI locale: http://localhost:{Live.HttpPort}/notify?title=Ciao&body=Testo  (anche POST JSON), /page?id=..., /state?id=...&on=true&sub=...",
+                TextWrapping = TextWrapping.Wrap, Foreground = (Brush)Application.Current.Resources["Muted"], FontSize = 11, Margin = new Thickness(0, 6, 0, 0),
+            },
+            Row(Btn("Apri cartella dati", () => { Process.Start("explorer.exe", AppConfig.Folder); return Task.CompletedTask; }))));
+
+        root.Children.Add(_bar);
+        root.Children.Add(_msg);
+
+        Link.StateChanged += OnLinkChanged;
+        Closed += (_, _) => Link.StateChanged -= OnLinkChanged;
+        Refresh();
+    }
+
+    void OnLinkChanged() => Dispatcher.BeginInvoke(Refresh);
+
+    void Refresh()
+    {
+        var i = Link.Info;
+        if (!Link.IsConnected || i == null)
+        {
+            _info.Text = "Pannello non collegato.\nCollegalo con il cavo USB-C: viene trovato automaticamente. Poi puoi configurare il WiFi qui sotto.";
+            return;
+        }
+        var wifi = i.Wifi switch
+        {
+            "connected" => $"connesso a «{i.Ssid}», IP {i.Ip}",
+            "connecting" => $"connessione a «{i.Ssid}»...",
+            "failed" => $"errore di connessione a «{i.Ssid}»",
+            _ => "spento",
+        };
+        _info.Text = $"Pannello: {i.Name}   (id {i.Id})\nFirmware: {i.Fw}\nCollegato via: {Link.Channel}\nWiFi del pannello: {wifi}\nBluetooth: {(i.Ble ? "attivo" : "spento")}";
+    }
+
+    // ------------------------------------------------------------------ helper per l'interfaccia
+
+    static Border Card(string title, params UIElement[] children)
+    {
+        var sp = new StackPanel();
+        sp.Children.Add(new TextBlock { Text = title, Style = (Style)Application.Current.Resources["Header"] });
+        foreach (var c in children) sp.Children.Add(c);
+        return new Border
+        {
+            Background = (Brush)Application.Current.Resources["Panel"], CornerRadius = new CornerRadius(12),
+            Padding = new Thickness(16), Margin = new Thickness(0, 0, 0, 14), Child = sp,
+        };
+    }
+
+    static TextBlock Cap(string t) => new() { Text = t, Style = (Style)Application.Current.Resources["Caption"] };
+
+    static StackPanel Row(params UIElement[] c)
+    {
+        var sp = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0) };
+        foreach (var x in c) sp.Children.Add(x);
+        return sp;
+    }
+
+    static DockPanel RowFill(FrameworkElement fill, Button right)
+    {
+        var dp = new DockPanel();
+        right.Margin = new Thickness(6, 0, 0, 0);
+        DockPanel.SetDock(right, Dock.Right);
+        dp.Children.Add(right);
+        dp.Children.Add(fill);
+        return dp;
+    }
+
+    Button Btn(string text, Func<Task> act, bool primary = false)
+    {
+        var b = new Button { Content = text };
+        if (primary) b.Style = (Style)Application.Current.Resources["Primary"];
+        b.Click += async (_, _) =>
+        {
+            b.IsEnabled = false;
+            try { await act(); }
+            catch (Exception ex) { _msg.Text = ex.Message; }
+            finally { b.IsEnabled = true; }
+        };
+        return b;
+    }
+
+    static CheckBox Opt(string text, bool value, Action<bool> set)
+    {
+        var cb = new CheckBox { Content = text, IsChecked = value };
+        cb.Click += (_, _) => { set(cb.IsChecked == true); Live.Save(); };
+        return cb;
+    }
+
+    // ------------------------------------------------------------------ azioni
+
+    Task ApplyConnection()
+    {
+        Live.Mode = (ConnectionMode)((ComboBoxItem)_mode.SelectedItem).Tag;
+        Live.ComPort = (string)((ComboBoxItem)_port.SelectedItem).Tag;
+        Live.WifiHost = _host.Text.Trim();
+        Live.BleAddress = (ulong)((ComboBoxItem)_ble.SelectedItem).Tag;
+        _edit.Mode = Live.Mode;
+        _edit.ComPort = Live.ComPort;
+        _edit.WifiHost = Live.WifiHost;
+        _edit.BleAddress = Live.BleAddress;
+        Live.Save();
+        Link.Reconnect();
+        _msg.Text = "Impostazioni di connessione applicate: riconnessione in corso.";
+        return Task.CompletedTask;
+    }
+
+    async Task DiscoverWifi()
+    {
+        _msg.Text = "Ricerca dei pannelli in rete...";
+        var found = await TcpTransport.DiscoverAsync(2000);
+        if (found.Count == 0) { _msg.Text = "Nessun pannello trovato in rete (il WiFi del pannello è configurato?)."; return; }
+        _host.Text = found[0].Ip;
+        _msg.Text = "Trovati: " + string.Join(", ", found.Select(f => $"{f.Name} ({f.Ip})"));
+    }
+
+    async Task ScanBle()
+    {
+        _msg.Text = "Ricerca Bluetooth (5 secondi)...";
+        var found = await BleTransport.ScanAsync(5000);
+        _ble.Items.Clear();
+        _ble.Items.Add(new ComboBoxItem { Content = "Il primo trovato", Tag = 0UL });
+        foreach (var f in found) _ble.Items.Add(new ComboBoxItem { Content = $"{f.Name}  ({f.Rssi} dBm)", Tag = f.Address });
+        _ble.SelectedIndex = found.Count > 0 ? 1 : 0;
+        _msg.Text = found.Count == 0 ? "Nessun pannello Bluetooth trovato." : $"{found.Count} pannelli trovati. Premi Applica per usarlo.";
+    }
+
+    async Task SendWifi()
+    {
+        if (!Link.IsConnected) { _msg.Text = "Collega prima il pannello (USB o Bluetooth)."; return; }
+        await Link.SetWifiAsync(_ssid.Text.Trim(), _pass.Password);
+        _msg.Text = _ssid.Text.Trim() == "" ? "WiFi del pannello spento." : "Credenziali inviate: il pannello si sta collegando alla rete.";
+        await Task.Delay(6000);
+        await Link.SendAsync(new JsonObject { ["t"] = "get_net" });
+        await Task.Delay(500);
+        Refresh();
+    }
+
+    async Task ApplyPanel()
+    {
+        if (!Link.IsConnected) { _msg.Text = "Pannello non collegato."; return; }
+        var o = new JsonObject { ["ble"] = _bleOn.IsChecked == true };
+        if (_name.Text.Trim() != "") o["name"] = _name.Text.Trim();
+        await Link.SetPanelAsync(o);
+        _msg.Text = "Impostazioni inviate (il pannello si riavvia se sono cambiati nome o Bluetooth).";
+    }
+
+    async Task UpdateFirmware()
+    {
+        if (!Link.IsConnected) { _msg.Text = "Pannello non collegato."; return; }
+        var d = new OpenFileDialog { Filter = "Firmware WinDisplay|windisplay.bin;*.bin", Title = "Scegli il firmware (build/windisplay.bin)" };
+        if (d.ShowDialog() != true) return;
+        var bin = await File.ReadAllBytesAsync(d.FileName);
+        if (MessageBox.Show(this, $"Aggiornare il pannello con {Path.GetFileName(d.FileName)} ({bin.Length / 1024} KB) via {Link.Channel}?",
+                "WinDisplay", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        _bar.Visibility = Visibility.Visible;
+        _msg.Text = "Aggiornamento in corso: non scollegare il pannello.";
+        var prog = new Progress<int>(p => { _bar.Value = p; _msg.Text = $"Aggiornamento: {p}%"; });
+        try
+        {
+            await Link.UpdateFirmwareAsync(bin, prog);
+            _msg.Text = "Firmware aggiornato: il pannello si riavvia.";
+        }
+        finally { _bar.Visibility = Visibility.Collapsed; }
+    }
+
+    /// <summary>Rete WiFi a cui e' collegato il PC (proposta come rete per il pannello).</summary>
+    static string CurrentSsid()
+    {
+        try
+        {
+            var psi = new ProcessStartInfo("netsh", "wlan show interfaces") { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true };
+            using var p = Process.Start(psi)!;
+            var o = p.StandardOutput.ReadToEnd();
+            var m = Regex.Match(o, @"^\s*SSID\s*:\s*(.+)$", RegexOptions.Multiline);
+            return m.Success ? m.Groups[1].Value.Trim() : "";
+        }
+        catch { return ""; }
+    }
+}

@@ -1,0 +1,11 @@
+firmware/build/
+firmware/managed_components/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/dependencies.lock
+firmware/build_log.txt
+windows/**/bin/
+windows/**/obj/
+windows/.vs/
+*.user
+__pycache__/
