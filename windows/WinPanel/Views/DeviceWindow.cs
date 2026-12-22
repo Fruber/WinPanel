@@ -312,8 +312,9 @@ public sealed class DeviceWindow : Window
     {
         var panel = Link.IsConnected ? Link.Info?.Fw ?? "?" : "non collegato";
         _fwInfo.Text = _fw == null
-            ? $"Firmware del pannello: {panel}\nNessun file trovato: compila il firmware (firmware/build/winpanel.bin) o scegli un file."
-            : $"Firmware del pannello: {panel}\nFile: {_fw.Project} {_fw.Version}, compilato il {_fw.Built:dd/MM/yyyy HH:mm}\n{_fw.Path}" +
+            ? $"Firmware del pannello: {panel}\nNessun firmware incluso nell'app: scegli un file winpanel.bin."
+            : $"Firmware del pannello: {panel}\nDisponibile: {_fw.Project} {_fw.Version}, compilato il {_fw.Built:dd/MM/yyyy HH:mm}\n" +
+              (_fw.IsBundled ? "(incluso nell'app)" : _fw.Path) +
               (_fw.FlashArgsDir == null ? "\n(per la ricarica da zero serve la cartella della build, con flash_args)" : "");
     }
 

@@ -9,3 +9,5 @@ windows/**/obj/
 windows/.vs/
 *.user
 __pycache__/
+dist/
+windows/WinPanel/esptool/

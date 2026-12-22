@@ -39,18 +39,26 @@ public sealed class FirmwareImage
         };
     }
 
-    /// <summary>Firmware piu' recente: cartella "firmware" accanto all'app, poi la build del sorgente (firmware/build).</summary>
+    /// <summary>Cartella del firmware compreso nell'app (accanto a WinPanel.exe).</summary>
+    public static string BundledDir => System.IO.Path.Combine(AppContext.BaseDirectory, "firmware");
+
+    public bool IsBundled => System.IO.Path.GetDirectoryName(Path)!.TrimEnd('\\')
+        .Equals(BundledDir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Firmware compreso nell'app; se manca (sviluppo senza firmware copiato) la build del sorgente.</summary>
     public static FirmwareImage? FindLatest()
     {
-        var candidates = new List<string>();
-        var exeDir = AppContext.BaseDirectory;
-        candidates.Add(System.IO.Path.Combine(exeDir, "firmware", "winpanel.bin"));
-        // durante lo sviluppo l'app gira da windows/WinPanel/bin/...: si risale fino alla cartella del progetto
-        var d = new DirectoryInfo(exeDir);
-        for (int i = 0; i < 8 && d != null; i++, d = d.Parent)
-            candidates.Add(System.IO.Path.Combine(d.FullName, "firmware", "build", "winpanel.bin"));
-        foreach (var c in candidates.Where(File.Exists).OrderByDescending(File.GetLastWriteTime))
+        var bundled = System.IO.Path.Combine(BundledDir, "winpanel.bin");
+        if (File.Exists(bundled))
         {
+            try { return Load(bundled); } catch { }
+        }
+        // durante lo sviluppo l'app gira da windows/WinPanel/bin/...: si risale fino alla cartella del progetto
+        var d = new DirectoryInfo(AppContext.BaseDirectory);
+        for (int i = 0; i < 8 && d != null; i++, d = d.Parent)
+        {
+            var c = System.IO.Path.Combine(d.FullName, "firmware", "build", "winpanel.bin");
+            if (!File.Exists(c)) continue;
             try { return Load(c); } catch { }
         }
         return null;
@@ -71,6 +79,9 @@ public static class Flasher
     /// <summary>Comando per esptool: python dell'ambiente ESP-IDF, poi esptool.exe nel PATH. Null se non trovato.</summary>
     public static (string Exe, string Prefix)? FindEsptool()
     {
+        // esptool.exe compreso nell'app (pacchetto creato con tools/package.ps1)
+        var bundled = System.IO.Path.Combine(AppContext.BaseDirectory, "esptool", "esptool.exe");
+        if (File.Exists(bundled)) return (bundled, "");
         var espressif = @"C:\Espressif\tools\python";
         if (Directory.Exists(espressif))
             foreach (var py in Directory.GetDirectories(espressif).OrderByDescending(x => x)
@@ -92,7 +103,7 @@ public static class Flasher
     public static async Task<bool> EraseAndFlashAsync(string port, FirmwareImage fw, Action<string> output)
     {
         var tool = FindEsptool() ?? throw new FileNotFoundException(
-            "esptool non trovato: installa ESP-IDF o metti esptool.exe nel PATH");
+            "esptool non trovato: usa il pacchetto completo di WinPanel (con la cartella esptool), installa ESP-IDF o metti esptool.exe nel PATH");
         if (fw.FlashArgsDir == null) throw new FileNotFoundException("flash_args non trovato accanto a " + fw.Path);
         output($"Cancellazione della flash su {port}...");
         if (await Run(tool, $"--chip esp32s3 -p {port} erase-flash", fw.FlashArgsDir, output) != 0) return false;

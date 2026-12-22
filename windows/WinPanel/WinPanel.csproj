@@ -25,4 +25,24 @@
     <Resource Include="Assets\app.ico" />
   </ItemGroup>
 
+  <!-- Firmware del pannello compreso nell'app (cartella "firmware" accanto a WinPanel.exe): serve per l'aggiornamento
+       OTA e, con flash_args, bootloader e partizioni, per la ricarica da zero. Si prende dalla build del firmware
+       (firmware/build) se esiste: compilare prima il firmware con idf.py build. -->
+  <PropertyGroup>
+    <FirmwareBuild>$(MSBuildThisFileDirectory)..\..\firmware\build\</FirmwareBuild>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('$(FirmwareBuild)winpanel.bin')">
+    <None Include="$(FirmwareBuild)winpanel.bin" Link="firmware\winpanel.bin" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(FirmwareBuild)flash_args" Link="firmware\flash_args" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(FirmwareBuild)ota_data_initial.bin" Link="firmware\ota_data_initial.bin" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(FirmwareBuild)bootloader\bootloader.bin" Link="firmware\bootloader\bootloader.bin" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(FirmwareBuild)partition_table\partition-table.bin" Link="firmware\partition_table\partition-table.bin" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- esptool.exe autonomo (facoltativo, scaricato da tools/package.ps1 in windows/WinPanel/esptool): permette la ricarica
+       da zero anche sui PC senza ESP-IDF -->
+  <ItemGroup Condition="Exists('esptool\esptool.exe')">
+    <None Include="esptool\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

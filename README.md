@@ -102,13 +102,13 @@ libera. I log del firmware vanno sulla UART0 e, con l'app collegata, nella fines
 
 ### Aggiornamento e ripristino dall'app
 
-In *Pannello e connessione → Firmware* l'app trova da sola il firmware compilato più recente
-(`firmware/build/winpanel.bin`, oppure una cartella `firmware` accanto a `WinPanel.exe`) e ne mostra la versione:
+In *Pannello e connessione → Firmware* l'app usa il firmware compreso nel pacchetto (cartella `firmware` accanto a
+`WinPanel.exe`; durante lo sviluppo, se manca, `firmware/build`) e ne mostra la versione:
 - **Aggiorna (OTA)**: invia il firmware al pannello via USB, WiFi o Bluetooth (via USB circa 50 s) e avvisa se il
   file è della stessa versione o più vecchio. Se la nuova versione non parte, il pannello torna a quella precedente.
 - **Ripristino di fabbrica**: cancella impostazioni (anche il WiFi), pagine e icone; il firmware resta.
 - **Cancella e ricarica** (via USB): cancella tutta la flash e scrive bootloader, partizioni e firmware con esptool
-  (quello di ESP-IDF o `esptool.exe` nel PATH). Serve per pannelli con un altro firmware o altre partizioni, ad
+  (quello compreso nel pacchetto, quello di ESP-IDF o `esptool.exe` nel PATH). Serve per pannelli con un altro firmware o altre partizioni, ad
   esempio SvegliaEsp. L'app libera la porta COM durante l'operazione e poi rimanda pagine e icone.
 
 La versione è `PROJECT_VER` in `firmware/CMakeLists.txt`: va incrementata a ogni rilascio.
@@ -150,6 +150,18 @@ In *Pannello e connessione → Claude Code* il pulsante **Installa integrazione*
 
 I token si leggono dai file delle sessioni in `~/.claude/projects`. *Rimuovi* toglie solo le voci di WinPanel.
 I pulsanti della pagina inviano tasti alla finestra in primo piano: tieni attivo il terminale con Claude Code.
+
+## Pacchetto da distribuire
+
+```powershell
+.\tools\package.ps1 -IncludeEsptool
+```
+
+Compila firmware e app e crea `dist\WinPanel-<versione>.zip` con `WinPanel.exe` e la cartella `firmware`
+(firmware, bootloader, partizioni, `flash_args`): sul PC di destinazione non servono né il sorgente né ESP-IDF.
+Opzioni: `-IncludeEsptool` aggiunge `esptool.exe` (scaricato dalle release di Espressif) per la ricarica da zero,
+`-SelfContained` include il runtime .NET, `-SkipFirmwareBuild` usa il firmware già compilato.
+Anche una normale compilazione dell'app copia il firmware di `firmware\build` nella cartella `firmware` dell'output.
 
 ## Primo avvio
 
