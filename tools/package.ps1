@@ -53,7 +53,11 @@ if ($IncludeEsptool -and -not (Test-Path (Join-Path $esptoolDir "esptool.exe")))
     $exe = Get-ChildItem (Join-Path $tmp "x") -Recurse -Filter esptool.exe | Select-Object -First 1
     if (-not $exe) { throw "esptool.exe non trovato nell'archivio" }
     New-Item -ItemType Directory -Force $esptoolDir | Out-Null
-    Copy-Item (Join-Path $exe.DirectoryName "*") $esptoolDir -Recurse -Force
+    # solo esptool.exe con licenza (GPL) e README: gli altri strumenti (espefuse, espsecure...) non servono
+    foreach ($n in "esptool.exe", "LICENSE", "README.md") {
+        $src = Join-Path $exe.DirectoryName $n
+        if (Test-Path $src) { Copy-Item $src $esptoolDir -Force }
+    }
     Remove-Item $tmp -Recurse -Force
     Write-Host "esptool $($rel.tag_name) incluso" -ForegroundColor Green
 }
