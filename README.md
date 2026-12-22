@@ -24,6 +24,9 @@ Il progetto ha due parti:
 - Pagina **Visual Studio** pronta (compila, ricompila, avvia con e senza debug, riavvia, stop, passo, entra, esci,
   breakpoint, fino al cursore, hot reload, commenta, formatta, rinomina, definizione, riferimenti); si apre da sola
   quando Visual Studio è in primo piano.
+- Pagina **Notepad++** pronta (nuovo, apri, salva, chiudi, riapri, trova, sostituisci, cerca nei file, vai alla riga,
+  segnalibri, duplica/elimina/sposta righe, commenta, macro: tocco = esegui, pressione lunga = registra/ferma);
+  si apre da sola quando Notepad++ è in primo piano.
 - Pagine integrate: **Multimedia** (titolo, artista, avanzamento, play/pausa, precedente, successivo, volume
   sincronizzato, muto, microfono), **Stato PC** (CPU, RAM, GPU, disco, grafico, rete, accensione), **Notifiche**
   (toast a comparsa + elenco, tocca per eliminare), **Orologio**.
@@ -47,7 +50,8 @@ Il progetto ha due parti:
   zoom, preferiti, cronologia, download, finestra privata; i tasti si adattano a Chrome/Edge o Firefox),
   **Visual Studio Code** (40 comandi; quelli che dipendono dal layout della tastiera passano dalla riga di comando),
   **Visual Studio** (40 comandi, profilo tastiera Generale; quelli che dipendono dal layout passano dalla Finestra
-  di comando), testo da digitare, **macro**.
+  di comando),
+  **Notepad++** (40 comandi con le scorciatoie predefinite), testo da digitare, **macro**.
 - Icone: oltre 150 glifi di Segoe Fluent Icons con ricerca (o tutto il font), icone reali di programmi e collegamenti,
   immagini.
 - Pagine automatiche: ogni pagina può comparire quando un certo programma è in primo piano (es. `photoshop`, `code`).

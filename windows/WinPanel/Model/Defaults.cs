@@ -168,6 +168,46 @@ public static class Defaults
         },
     };
 
+    static ButtonDef Npp(int pos, string label, string glyph, string cmd, string color = "") => new()
+    {
+        Pos = pos, Label = label, Color = color,
+        Icon = new IconRef { Kind = IconKind.Glyph, Glyph = glyph },
+        Action = new ActionDef { Type = ActionType.NotepadPP, Keys = cmd },
+    };
+
+    /// <summary>Comandi di Notepad++; si apre da sola quando Notepad++ e' in primo piano.</summary>
+    public static PageDef NotepadPPPage()
+    {
+        var macro = Npp(17, "Macro", "E768", "MacroPlay", "#D97706");
+        macro.LongAction = new ActionDef { Type = ActionType.NotepadPP, Keys = "MacroRecord" };   // lunga: registra/ferma
+        return new PageDef
+        {
+            Id = "npp", Name = "Notepad++", Cols = 6, Rows = 3,
+            AutoApps = new List<string> { "notepad++" },
+            Buttons = new List<ButtonDef>
+            {
+                Npp(0, "Nuovo", "E7C3", "New", "#059669"),
+                Npp(1, "Apri", "E8E5", "Open"),
+                Npp(2, "Salva", "E74E", "Save", "#2563EB"),
+                Npp(3, "Salva tutto", "E78C", "SaveAll"),
+                Npp(4, "Chiudi", "E8BB", "Close"),
+                Npp(5, "Riapri", "E7A7", "Reopen"),
+                Npp(6, "Trova", "E721", "Find"),
+                Npp(7, "Sostituisci", "E8AB", "Replace"),
+                Npp(8, "Nei file", "E8B7", "FindInFiles"),
+                Npp(9, "Vai a riga", "EA37", "GoToLine"),
+                Npp(10, "Segnalibro", "E7C1", "Bookmark"),
+                Npp(11, "Succ. segn.", "E893", "NextBookmark"),
+                Npp(12, "Duplica", "E8C8", "Duplicate"),
+                Npp(13, "Elimina riga", "E74D", "DeleteLine"),
+                Npp(14, "Riga su", "E74A", "LineUp"),
+                Npp(15, "Riga giù", "E74B", "LineDown"),
+                Npp(16, "Commenta", "E90A", "Comment"),
+                macro,
+            },
+        };
+    }
+
     public static AppConfig Create()
     {
         var user = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
@@ -222,6 +262,8 @@ public static class Defaults
         c.VsCodePageAdded = true;
         c.Pages.Add(VisualStudioPage());
         c.VisualStudioPageAdded = true;
+        c.Pages.Add(NotepadPPPage());
+        c.NotepadPPPageAdded = true;
 
         c.Pages.Add(new PageDef
         {

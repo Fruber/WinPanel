@@ -64,7 +64,8 @@ public sealed class IconPicker : Window
         ("EA86", "Estensione", "puzzle extension plugin"), ("EC7A", "Strumenti", "developer tools devtools"),
         ("E90A", "Commento", "comment"), ("E8AC", "Rinomina", "rename"), ("E8A7", "Apri in", "open new go"),
         ("E895", "Sincronizza", "rebuild sync refresh"), ("E945", "Fulmine", "lightning hot reload fast"),
-        ("E8B0", "Cursore", "cursor pointer"), ("E9F3", "Ricarica", "reload"), ("E80D", "Spina", "plug"), ("EB50", "Casco", "headset"),
+        ("E8B0", "Cursore", "cursor pointer"),
+        ("E78C", "Salva tutto", "save all"), ("EA37", "Righe", "lines list goto"), ("E9F3", "Ricarica", "reload"), ("E80D", "Spina", "plug"), ("EB50", "Casco", "headset"),
     };
 
     readonly WrapPanel _grid = new();

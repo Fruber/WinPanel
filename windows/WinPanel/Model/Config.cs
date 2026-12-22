@@ -27,6 +27,7 @@ public enum ActionType
     Browser,       // Back, Forward, Reload, NewTab, Zoom... (tasti adattati al browser in primo piano)
     VsCode,        // comandi di Visual Studio Code (scorciatoie o riga di comando Ctrl+Shift+P)
     VisualStudio,  // comandi di Visual Studio (scorciatoie o Finestra di comando Ctrl+Alt+A)
+    NotepadPP,     // comandi di Notepad++ (scorciatoie predefinite)
     Macro,         // sequenza di passi scritta in Text (una riga per passo, vedi ActionRunner.RunMacro)
 }
 
@@ -164,6 +165,7 @@ public sealed class AppConfig
     public bool BrowserPageAdded { get; set; }
     public bool VsCodePageAdded { get; set; }
     public bool VisualStudioPageAdded { get; set; }
+    public bool NotepadPPPageAdded { get; set; }
     public List<PageDef> Pages { get; set; } = new();
 
     static readonly JsonSerializerOptions Opts = new()
@@ -204,6 +206,16 @@ public sealed class AppConfig
                 {
                     foreach (var p in c.Pages.Where(p => p.Type == "media" && p.Name == "In riproduzione")) p.Name = "Multimedia";
                     foreach (var p in c.Pages.Where(p => p.Type == "claude" && p.Name == "Claude Code")) p.Name = "Claude";
+                    if (!c.NotepadPPPageAdded)
+                    {
+                        c.NotepadPPPageAdded = true;
+                        if (!c.Pages.Any(p => p.Id == "npp"))
+                        {
+                            int i = c.Pages.FindIndex(p => p.Id == "vs");
+                            if (i < 0) i = c.Pages.FindIndex(p => p.Id == "apps");
+                            c.Pages.Insert(i < 0 ? Math.Min(1, c.Pages.Count) : i + 1, Defaults.NotepadPPPage());
+                        }
+                    }
                     if (!c.VisualStudioPageAdded)
                     {
                         c.VisualStudioPageAdded = true;

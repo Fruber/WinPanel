@@ -106,6 +106,41 @@ public sealed class ActionRunner
         (ActionType.VisualStudio, "Terminal", "Terminale"), (ActionType.VisualStudio, "Git", "Modifiche Git"),
         (ActionType.VisualStudio, "FindInFiles", "Cerca nei file"), (ActionType.VisualStudio, "Search", "Ricerca funzionalità"),
         (ActionType.VisualStudio, "TestExplorer", "Esplora test"), (ActionType.VisualStudio, "RunAllTests", "Esegui tutti i test"),
+        (ActionType.NotepadPP, "New", "Nuovo"), (ActionType.NotepadPP, "Open", "Apri"), (ActionType.NotepadPP, "Save", "Salva"),
+        (ActionType.NotepadPP, "SaveAll", "Salva tutto"), (ActionType.NotepadPP, "Close", "Chiudi"),
+        (ActionType.NotepadPP, "CloseAll", "Chiudi tutto"), (ActionType.NotepadPP, "Reopen", "Riapri file chiuso"),
+        (ActionType.NotepadPP, "NextTab", "Scheda successiva"), (ActionType.NotepadPP, "PrevTab", "Scheda precedente"),
+        (ActionType.NotepadPP, "Find", "Trova"), (ActionType.NotepadPP, "Replace", "Sostituisci"),
+        (ActionType.NotepadPP, "FindInFiles", "Cerca nei file"), (ActionType.NotepadPP, "FindNext", "Trova successivo"),
+        (ActionType.NotepadPP, "FindPrev", "Trova precedente"), (ActionType.NotepadPP, "GoToLine", "Vai alla riga"),
+        (ActionType.NotepadPP, "Bookmark", "Attiva/disattiva segnalibro"), (ActionType.NotepadPP, "NextBookmark", "Segnalibro successivo"),
+        (ActionType.NotepadPP, "PrevBookmark", "Segnalibro precedente"), (ActionType.NotepadPP, "Duplicate", "Duplica riga"),
+        (ActionType.NotepadPP, "DeleteLine", "Elimina riga"), (ActionType.NotepadPP, "LineUp", "Sposta riga su"),
+        (ActionType.NotepadPP, "LineDown", "Sposta riga giù"), (ActionType.NotepadPP, "JoinLines", "Unisci righe"),
+        (ActionType.NotepadPP, "Upper", "MAIUSCOLO"), (ActionType.NotepadPP, "Lower", "minuscolo"),
+        (ActionType.NotepadPP, "Comment", "Commenta/decommenta riga"), (ActionType.NotepadPP, "BlockComment", "Commento a blocco"),
+        (ActionType.NotepadPP, "BlockUncomment", "Rimuovi commento a blocco"), (ActionType.NotepadPP, "ColumnEditor", "Editor di colonna"),
+        (ActionType.NotepadPP, "FoldAll", "Comprimi tutto"), (ActionType.NotepadPP, "UnfoldAll", "Espandi tutto"),
+        (ActionType.NotepadPP, "ZoomIn", "Zoom +"), (ActionType.NotepadPP, "ZoomOut", "Zoom -"),
+        (ActionType.NotepadPP, "ZoomReset", "Zoom 100%"), (ActionType.NotepadPP, "MacroRecord", "Registra/ferma macro"),
+        (ActionType.NotepadPP, "MacroPlay", "Esegui macro"), (ActionType.NotepadPP, "Run", "Esegui..."),
+        (ActionType.NotepadPP, "FullScreen", "Schermo intero"), (ActionType.NotepadPP, "Distraction", "Senza distrazioni (post-it)"),
+    };
+
+    /// <summary>Scorciatoie predefinite di Notepad++ (solo lettere e tasti funzione: indipendenti dal layout).</summary>
+    static string NotepadPPKeys(string cmd) => cmd switch
+    {
+        "New" => "Ctrl+N", "Open" => "Ctrl+O", "Save" => "Ctrl+S", "SaveAll" => "Ctrl+Shift+S", "Close" => "Ctrl+W",
+        "CloseAll" => "Ctrl+Shift+W", "Reopen" => "Ctrl+Shift+T", "NextTab" => "Ctrl+PageDown", "PrevTab" => "Ctrl+PageUp",
+        "Find" => "Ctrl+F", "Replace" => "Ctrl+H", "FindInFiles" => "Ctrl+Shift+F", "FindNext" => "F3", "FindPrev" => "Shift+F3",
+        "GoToLine" => "Ctrl+G", "Bookmark" => "Ctrl+F2", "NextBookmark" => "F2", "PrevBookmark" => "Shift+F2",
+        "Duplicate" => "Ctrl+D", "DeleteLine" => "Ctrl+Shift+L", "LineUp" => "Ctrl+Shift+Up", "LineDown" => "Ctrl+Shift+Down",
+        "JoinLines" => "Ctrl+J", "Upper" => "Ctrl+Shift+U", "Lower" => "Ctrl+U", "Comment" => "Ctrl+Q",
+        "BlockComment" => "Ctrl+K", "BlockUncomment" => "Ctrl+Shift+K", "ColumnEditor" => "Alt+C",
+        "FoldAll" => "Alt+0", "UnfoldAll" => "Alt+Shift+0", "ZoomIn" => "Ctrl+add", "ZoomOut" => "Ctrl+subtract",
+        "ZoomReset" => "Ctrl+divide", "MacroRecord" => "Ctrl+Shift+R", "MacroPlay" => "Ctrl+Shift+P", "Run" => "F5",
+        "FullScreen" => "F11", "Distraction" => "F12",
+        _ => throw new ArgumentException(cmd),
     };
 
     /// <summary>Comandi di Visual Studio (profilo Generale): "keys:..." per le scorciatoie con sole lettere e tasti
@@ -273,6 +308,7 @@ public sealed class ActionRunner
             case ActionType.Browser: InputSim.SendCombo(BrowserKeys(a.Keys)); break;
             case ActionType.VsCode: await RunVsCode(a.Keys); break;
             case ActionType.VisualStudio: await RunVisualStudio(a.Keys); break;
+            case ActionType.NotepadPP: InputSim.SendCombo(NotepadPPKeys(a.Keys)); break;
             case ActionType.Macro: await RunMacro(a.Text); break;
         }
     }
@@ -285,7 +321,7 @@ public sealed class ActionRunner
     ///   media PlayPause    comando multimediale (anche volume Up/Down/Mute, system Lock...)
     /// Le righe vuote e quelle che iniziano con # sono ignorate.</summary>
     public static readonly string MacroHelp =
-        "Una riga per passo:\n  keys Ctrl+C\n  text Testo da digitare\n  wait 500\n  run notepad.exe\n  media PlayPause | volume Up | system Lock | window Close | browser NewTab | vscode Terminal | vs Build";
+        "Una riga per passo:\n  keys Ctrl+C\n  text Testo da digitare\n  wait 500\n  run notepad.exe\n  media PlayPause | volume Up | system Lock | window Close | browser NewTab | vscode Terminal | vs Build | npp Duplicate";
 
     async Task RunMacro(string script)
     {
@@ -309,6 +345,7 @@ public sealed class ActionRunner
                 case "browser": await Run(new ActionDef { Type = ActionType.Browser, Keys = arg }); break;
                 case "vscode": await Run(new ActionDef { Type = ActionType.VsCode, Keys = arg }); break;
                 case "vs": await Run(new ActionDef { Type = ActionType.VisualStudio, Keys = arg }); break;
+                case "npp": await Run(new ActionDef { Type = ActionType.NotepadPP, Keys = arg }); break;
                 default: throw new ArgumentException($"passo sconosciuto: {cmd}");
             }
             await Task.Delay(40);

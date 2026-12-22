@@ -1,0 +1,3813 @@
+{
+  "Theme": "midnight",
+  "Brightness": 80,
+  "DimAfter": 0,
+  "DimLevel": 10,
+  "Mode": "Auto",
+  "ComPort": "",
+  "WifiHost": "",
+  "BleAddress": 0,
+  "StartWithWindows": false,
+  "StartMinimized": true,
+  "ForwardNotifications": true,
+  "AutoPageSwitch": true,
+  "DefaultPageId": "office",
+  "HttpPort": 47902,
+  "ClaudeNotify": true,
+  "ClaudeAutoPage": true,
+  "ClaudePageAdded": true,
+  "BrowserPageAdded": true,
+  "VsCodePageAdded": true,
+  "VisualStudioPageAdded": true,
+  "Pages": [
+    {
+      "Id": "office",
+      "Name": "Scorciatoie",
+      "Type": "grid",
+      "Cols": 5,
+      "Rows": 3,
+      "Buttons": [
+        {
+          "Id": "b2da2db",
+          "Pos": 0,
+          "W": 1,
+          "H": 1,
+          "Label": "Copia",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E8C8",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "#2563EB",
+          "Local": "",
+          "Action": {
+            "Type": "Hotkey",
+            "Keys": "Ctrl\u002BC",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b35245b",
+          "Pos": 1,
+          "W": 1,
+          "H": 1,
+          "Label": "Taglia",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E8C6",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "#7C3AED",
+          "Local": "",
+          "Action": {
+            "Type": "Hotkey",
+            "Keys": "Ctrl\u002BX",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b72eefd",
+          "Pos": 2,
+          "W": 1,
+          "H": 1,
+          "Label": "Incolla",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E77F",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "#059669",
+          "Local": "",
+          "Action": {
+            "Type": "Hotkey",
+            "Keys": "Ctrl\u002BV",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b6ca163",
+          "Pos": 3,
+          "W": 1,
+          "H": 1,
+          "Label": "Annulla",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E7A7",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Hotkey",
+            "Keys": "Ctrl\u002BZ",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b95aea0",
+          "Pos": 4,
+          "W": 1,
+          "H": 1,
+          "Label": "Ripeti",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E7A6",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Hotkey",
+            "Keys": "Ctrl\u002BY",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b880d86",
+          "Pos": 5,
+          "W": 1,
+          "H": 1,
+          "Label": "Seleziona",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E8B3",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Hotkey",
+            "Keys": "Ctrl\u002BA",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b335c5a",
+          "Pos": 6,
+          "W": 1,
+          "H": 1,
+          "Label": "Salva",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E74E",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Hotkey",
+            "Keys": "Ctrl\u002BS",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "bca22be",
+          "Pos": 7,
+          "W": 1,
+          "H": 1,
+          "Label": "Cerca",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E721",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Hotkey",
+            "Keys": "Ctrl\u002BF",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b563b13",
+          "Pos": 8,
+          "W": 1,
+          "H": 1,
+          "Label": "Appunti",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E77F",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Hotkey",
+            "Keys": "Win\u002BV",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b9db6d7",
+          "Pos": 9,
+          "W": 1,
+          "H": 1,
+          "Label": "Emoji",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E76E",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Hotkey",
+            "Keys": "Win\u002B.",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b98ae58",
+          "Pos": 10,
+          "W": 1,
+          "H": 1,
+          "Label": "Desktop",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E7F4",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Hotkey",
+            "Keys": "Win\u002BD",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b3ab4fe",
+          "Pos": 11,
+          "W": 1,
+          "H": 1,
+          "Label": "Cattura",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E722",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Hotkey",
+            "Keys": "Win\u002BShift\u002BS",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b519386",
+          "Pos": 12,
+          "W": 1,
+          "H": 1,
+          "Label": "Finestre",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E7C4",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Hotkey",
+            "Keys": "Win\u002BTab",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b22ba00",
+          "Pos": 13,
+          "W": 1,
+          "H": 1,
+          "Label": "Esplora",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E8B7",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Hotkey",
+            "Keys": "Win\u002BE",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b448ede",
+          "Pos": 14,
+          "W": 1,
+          "H": 1,
+          "Label": "Blocca",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E72E",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "#DC2626",
+          "Local": "",
+          "Action": {
+            "Type": "System",
+            "Keys": "Lock",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        }
+      ],
+      "AutoApps": [
+        "Esplora file"
+      ]
+    },
+    {
+      "Id": "apps",
+      "Name": "Programmi",
+      "Type": "grid",
+      "Cols": 4,
+      "Rows": 3,
+      "Buttons": [
+        {
+          "Id": "ba44788",
+          "Pos": 0,
+          "W": 1,
+          "H": 1,
+          "Label": "Esplora file",
+          "Icon": {
+            "Kind": "File",
+            "Glyph": "",
+            "Path": "C:\\WINDOWS\\explorer.exe",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Launch",
+            "Keys": "",
+            "Text": "",
+            "Path": "C:\\WINDOWS\\explorer.exe",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": "running"
+        },
+        {
+          "Id": "bb2a985",
+          "Pos": 1,
+          "W": 1,
+          "H": 1,
+          "Label": "Browser",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E774",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Url",
+            "Keys": "",
+            "Text": "",
+            "Path": "https://www.google.com",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "bfec912",
+          "Pos": 2,
+          "W": 1,
+          "H": 1,
+          "Label": "Blocco note",
+          "Icon": {
+            "Kind": "File",
+            "Glyph": "",
+            "Path": "C:\\WINDOWS\\system32\\notepad.exe",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Launch",
+            "Keys": "",
+            "Text": "",
+            "Path": "C:\\WINDOWS\\system32\\notepad.exe",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": "running"
+        },
+        {
+          "Id": "bcf5489",
+          "Pos": 3,
+          "W": 1,
+          "H": 1,
+          "Label": "Calcolatrice",
+          "Icon": {
+            "Kind": "File",
+            "Glyph": "",
+            "Path": "C:\\WINDOWS\\system32\\calc.exe",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Launch",
+            "Keys": "",
+            "Text": "",
+            "Path": "C:\\WINDOWS\\system32\\calc.exe",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": "running"
+        },
+        {
+          "Id": "b49d1a8",
+          "Pos": 4,
+          "W": 1,
+          "H": 1,
+          "Label": "Prompt",
+          "Icon": {
+            "Kind": "File",
+            "Glyph": "",
+            "Path": "C:\\WINDOWS\\system32\\cmd.exe",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Launch",
+            "Keys": "",
+            "Text": "",
+            "Path": "C:\\WINDOWS\\system32\\cmd.exe",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": "running"
+        },
+        {
+          "Id": "b4afa1d",
+          "Pos": 5,
+          "W": 1,
+          "H": 1,
+          "Label": "Task Manager",
+          "Icon": {
+            "Kind": "File",
+            "Glyph": "",
+            "Path": "C:\\WINDOWS\\system32\\Taskmgr.exe",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Launch",
+            "Keys": "",
+            "Text": "",
+            "Path": "C:\\WINDOWS\\system32\\Taskmgr.exe",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": "running"
+        },
+        {
+          "Id": "b2111f3",
+          "Pos": 6,
+          "W": 1,
+          "H": 1,
+          "Label": "Impostazioni",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E713",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Url",
+            "Keys": "",
+            "Text": "",
+            "Path": "ms-settings:",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "ba249dd",
+          "Pos": 7,
+          "W": 1,
+          "H": 1,
+          "Label": "Pannello",
+          "Icon": {
+            "Kind": "File",
+            "Glyph": "",
+            "Path": "C:\\WINDOWS\\system32\\control.exe",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Launch",
+            "Keys": "",
+            "Text": "",
+            "Path": "C:\\WINDOWS\\system32\\control.exe",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": "running"
+        },
+        {
+          "Id": "b2bfc5c",
+          "Pos": 8,
+          "W": 1,
+          "H": 1,
+          "Label": "Download",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E896",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Folder",
+            "Keys": "",
+            "Text": "",
+            "Path": "C:\\Users\\fabio\\Downloads",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "ba84850",
+          "Pos": 9,
+          "W": 1,
+          "H": 1,
+          "Label": "Documenti",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E8A5",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Folder",
+            "Keys": "",
+            "Text": "",
+            "Path": "C:\\Users\\fabio\\Documents",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b8c7bb5",
+          "Pos": 10,
+          "W": 1,
+          "H": 1,
+          "Label": "Cestino",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E74D",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Url",
+            "Keys": "",
+            "Text": "",
+            "Path": "shell:RecycleBinFolder",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "ba13161",
+          "Pos": 11,
+          "W": 1,
+          "H": 1,
+          "Label": "Altre pagine",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E76C",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "page_next",
+          "Action": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        }
+      ],
+      "AutoApps": []
+    },
+    {
+      "Id": "browser",
+      "Name": "Browser",
+      "Type": "grid",
+      "Cols": 6,
+      "Rows": 3,
+      "Buttons": [
+        {
+          "Id": "b59aea3",
+          "Pos": 0,
+          "W": 1,
+          "H": 1,
+          "Label": "Indietro",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E72B",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "#2563EB",
+          "Local": "",
+          "Action": {
+            "Type": "Browser",
+            "Keys": "Back",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b74e7fb",
+          "Pos": 1,
+          "W": 1,
+          "H": 1,
+          "Label": "Avanti",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E72A",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "#2563EB",
+          "Local": "",
+          "Action": {
+            "Type": "Browser",
+            "Keys": "Forward",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "bde751a",
+          "Pos": 2,
+          "W": 1,
+          "H": 1,
+          "Label": "Aggiorna",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E72C",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Browser",
+            "Keys": "Reload",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b295ee2",
+          "Pos": 8,
+          "W": 1,
+          "H": 1,
+          "Label": "Home",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E80F",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Browser",
+            "Keys": "Home",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b2609bc",
+          "Pos": 10,
+          "W": 1,
+          "H": 1,
+          "Label": "Indirizzo",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E774",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Browser",
+            "Keys": "Address",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b31edba",
+          "Pos": 9,
+          "W": 1,
+          "H": 1,
+          "Label": "Trova",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E721",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Browser",
+            "Keys": "Find",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "bae75ec",
+          "Pos": 6,
+          "W": 1,
+          "H": 1,
+          "Label": "Scheda",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E76B",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Browser",
+            "Keys": "PrevTab",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "bcc34a9",
+          "Pos": 4,
+          "W": 1,
+          "H": 1,
+          "Label": "Nuova",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E710",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "#059669",
+          "Local": "",
+          "Action": {
+            "Type": "Browser",
+            "Keys": "NewTab",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "bbbe8fb",
+          "Pos": 5,
+          "W": 1,
+          "H": 1,
+          "Label": "Chiudi",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E8BB",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "#DC2626",
+          "Local": "",
+          "Action": {
+            "Type": "Browser",
+            "Keys": "CloseTab",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b637088",
+          "Pos": 11,
+          "W": 1,
+          "H": 1,
+          "Label": "Bug",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "EBE8",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Browser",
+            "Keys": "DevTools",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b938d96",
+          "Pos": 7,
+          "W": 1,
+          "H": 1,
+          "Label": "Scheda",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E76C",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Browser",
+            "Keys": "NextTab",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b61370b",
+          "Pos": 3,
+          "W": 1,
+          "H": 1,
+          "Label": "Privata",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "EA18",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "#7C3AED",
+          "Local": "",
+          "Action": {
+            "Type": "Browser",
+            "Keys": "Private",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "bcc0bd2",
+          "Pos": 12,
+          "W": 1,
+          "H": 1,
+          "Label": "Zoom -",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E71F",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Browser",
+            "Keys": "ZoomOut",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b12afcd",
+          "Pos": 13,
+          "W": 1,
+          "H": 1,
+          "Label": "100%",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E71E",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Browser",
+            "Keys": "ZoomReset",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "bbf135d",
+          "Pos": 14,
+          "W": 1,
+          "H": 1,
+          "Label": "Zoom \u002B",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E8A3",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Browser",
+            "Keys": "ZoomIn",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b955b4d",
+          "Pos": 15,
+          "W": 1,
+          "H": 1,
+          "Label": "Preferito",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E734",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Browser",
+            "Keys": "Bookmark",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "bc9006a",
+          "Pos": 16,
+          "W": 1,
+          "H": 1,
+          "Label": "Cronologia",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E81C",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Browser",
+            "Keys": "History",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "ba286c2",
+          "Pos": 17,
+          "W": 1,
+          "H": 1,
+          "Label": "Download",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E896",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Browser",
+            "Keys": "Downloads",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        }
+      ],
+      "AutoApps": [
+        "chrome",
+        "msedge",
+        "firefox",
+        "brave",
+        "opera",
+        "vivaldi"
+      ]
+    },
+    {
+      "Id": "vscode",
+      "Name": "VS Code",
+      "Type": "grid",
+      "Cols": 6,
+      "Rows": 3,
+      "Buttons": [
+        {
+          "Id": "ba31ff4",
+          "Pos": 0,
+          "W": 1,
+          "H": 1,
+          "Label": "Comandi",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E765",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "#2563EB",
+          "Local": "",
+          "Action": {
+            "Type": "VsCode",
+            "Keys": "Palette",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b9df081",
+          "Pos": 1,
+          "W": 1,
+          "H": 1,
+          "Label": "Apri file",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E8E5",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VsCode",
+            "Keys": "QuickOpen",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b3deea6",
+          "Pos": 2,
+          "W": 1,
+          "H": 1,
+          "Label": "Salva",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E74E",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VsCode",
+            "Keys": "Save",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b5f1ace",
+          "Pos": 3,
+          "W": 1,
+          "H": 1,
+          "Label": "Esplora",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E8B7",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VsCode",
+            "Keys": "Explorer",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b56c286",
+          "Pos": 4,
+          "W": 1,
+          "H": 1,
+          "Label": "Cerca",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E721",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VsCode",
+            "Keys": "Search",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b331ab0",
+          "Pos": 5,
+          "W": 1,
+          "H": 1,
+          "Label": "Git",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "F003",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VsCode",
+            "Keys": "Git",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "ba38c3a",
+          "Pos": 6,
+          "W": 1,
+          "H": 1,
+          "Label": "Terminale",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E756",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "#475569",
+          "Local": "",
+          "Action": {
+            "Type": "VsCode",
+            "Keys": "Terminal",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b570607",
+          "Pos": 7,
+          "W": 1,
+          "H": 1,
+          "Label": "Laterale",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E90C",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VsCode",
+            "Keys": "Sidebar",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b36b6b0",
+          "Pos": 8,
+          "W": 1,
+          "H": 1,
+          "Label": "Formatta",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E8E4",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VsCode",
+            "Keys": "Format",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b927d3e",
+          "Pos": 9,
+          "W": 1,
+          "H": 1,
+          "Label": "Commenta",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E90A",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VsCode",
+            "Keys": "Comment",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "bf37107",
+          "Pos": 10,
+          "W": 1,
+          "H": 1,
+          "Label": "Rinomina",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E8AC",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VsCode",
+            "Keys": "Rename",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "bac31b4",
+          "Pos": 11,
+          "W": 1,
+          "H": 1,
+          "Label": "Definizione",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E8A7",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VsCode",
+            "Keys": "Definition",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b5df059",
+          "Pos": 12,
+          "W": 1,
+          "H": 1,
+          "Label": "Avvia",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E768",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "#059669",
+          "Local": "",
+          "Action": {
+            "Type": "VsCode",
+            "Keys": "Debug",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b82fb03",
+          "Pos": 13,
+          "W": 1,
+          "H": 1,
+          "Label": "Passo",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E72A",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VsCode",
+            "Keys": "StepOver",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "bebdd7f",
+          "Pos": 14,
+          "W": 1,
+          "H": 1,
+          "Label": "Entra",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E74B",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VsCode",
+            "Keys": "StepInto",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b729422",
+          "Pos": 15,
+          "W": 1,
+          "H": 1,
+          "Label": "Esci",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E74A",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VsCode",
+            "Keys": "StepOut",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "bdff794",
+          "Pos": 16,
+          "W": 1,
+          "H": 1,
+          "Label": "Breakpoint",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E7C8",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VsCode",
+            "Keys": "Breakpoint",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "ba13ecd",
+          "Pos": 17,
+          "W": 1,
+          "H": 1,
+          "Label": "Stop",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E71A",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "#DC2626",
+          "Local": "",
+          "Action": {
+            "Type": "VsCode",
+            "Keys": "StopDebug",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        }
+      ],
+      "AutoApps": [
+        "Code",
+        "Code - Insiders",
+        "VSCodium"
+      ]
+    },
+    {
+      "Id": "vs",
+      "Name": "Visual Studio",
+      "Type": "grid",
+      "Cols": 6,
+      "Rows": 3,
+      "Buttons": [
+        {
+          "Id": "b76ee43",
+          "Pos": 0,
+          "W": 1,
+          "H": 1,
+          "Label": "Compila",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E90F",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "#7C3AED",
+          "Local": "",
+          "Action": {
+            "Type": "VisualStudio",
+            "Keys": "Build",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b591518",
+          "Pos": 1,
+          "W": 1,
+          "H": 1,
+          "Label": "Ricompila",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E895",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VisualStudio",
+            "Keys": "Rebuild",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "bd05150",
+          "Pos": 2,
+          "W": 1,
+          "H": 1,
+          "Label": "Avvia",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E768",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "#059669",
+          "Local": "",
+          "Action": {
+            "Type": "VisualStudio",
+            "Keys": "Debug",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b2137f1",
+          "Pos": 3,
+          "W": 1,
+          "H": 1,
+          "Label": "No debug",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E768",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VisualStudio",
+            "Keys": "Run",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b23b8e2",
+          "Pos": 4,
+          "W": 1,
+          "H": 1,
+          "Label": "Riavvia",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E777",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VisualStudio",
+            "Keys": "RestartDebug",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "befd429",
+          "Pos": 5,
+          "W": 1,
+          "H": 1,
+          "Label": "Stop",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E71A",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "#DC2626",
+          "Local": "",
+          "Action": {
+            "Type": "VisualStudio",
+            "Keys": "StopDebug",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b2a3f10",
+          "Pos": 6,
+          "W": 1,
+          "H": 1,
+          "Label": "Passo",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E72A",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VisualStudio",
+            "Keys": "StepOver",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "bbc5e8d",
+          "Pos": 7,
+          "W": 1,
+          "H": 1,
+          "Label": "Entra",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E74B",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VisualStudio",
+            "Keys": "StepInto",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b52b358",
+          "Pos": 8,
+          "W": 1,
+          "H": 1,
+          "Label": "Esci",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E74A",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VisualStudio",
+            "Keys": "StepOut",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b2b83a9",
+          "Pos": 9,
+          "W": 1,
+          "H": 1,
+          "Label": "Breakpoint",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E7C8",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VisualStudio",
+            "Keys": "Breakpoint",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "bc683eb",
+          "Pos": 10,
+          "W": 1,
+          "H": 1,
+          "Label": "Al cursore",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E8B0",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VisualStudio",
+            "Keys": "RunToCursor",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b7f1c07",
+          "Pos": 11,
+          "W": 1,
+          "H": 1,
+          "Label": "Hot reload",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E945",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "#D97706",
+          "Local": "",
+          "Action": {
+            "Type": "VisualStudio",
+            "Keys": "HotReload",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "bf8727b",
+          "Pos": 12,
+          "W": 1,
+          "H": 1,
+          "Label": "Commenta",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E90A",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VisualStudio",
+            "Keys": "Comment",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b43cec3",
+          "Pos": 13,
+          "W": 1,
+          "H": 1,
+          "Label": "Decomm.",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E894",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VisualStudio",
+            "Keys": "Uncomment",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "bb01c07",
+          "Pos": 14,
+          "W": 1,
+          "H": 1,
+          "Label": "Formatta",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E8E4",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VisualStudio",
+            "Keys": "Format",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "bc1fbb6",
+          "Pos": 15,
+          "W": 1,
+          "H": 1,
+          "Label": "Rinomina",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E8AC",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VisualStudio",
+            "Keys": "Rename",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b4e11c4",
+          "Pos": 16,
+          "W": 1,
+          "H": 1,
+          "Label": "Definizione",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E8A7",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VisualStudio",
+            "Keys": "Definition",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b4b7b59",
+          "Pos": 17,
+          "W": 1,
+          "H": 1,
+          "Label": "Riferimenti",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E71B",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "VisualStudio",
+            "Keys": "References",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        }
+      ],
+      "AutoApps": [
+        "devenv"
+      ]
+    },
+    {
+      "Id": "audio",
+      "Name": "Audio",
+      "Type": "grid",
+      "Cols": 4,
+      "Rows": 2,
+      "Buttons": [
+        {
+          "Id": "bb38185",
+          "Pos": 0,
+          "W": 1,
+          "H": 1,
+          "Label": "Precedente",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E892",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Media",
+            "Keys": "Prev",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "be0bb86",
+          "Pos": 1,
+          "W": 1,
+          "H": 1,
+          "Label": "Play / Pausa",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E768",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "#2563EB",
+          "Local": "",
+          "Action": {
+            "Type": "Media",
+            "Keys": "PlayPause",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "be46e7d",
+          "Pos": 2,
+          "W": 1,
+          "H": 1,
+          "Label": "Successivo",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E893",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Media",
+            "Keys": "Next",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "bbec059",
+          "Pos": 3,
+          "W": 1,
+          "H": 1,
+          "Label": "Stop",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E71A",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Media",
+            "Keys": "Stop",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b2fe9b3",
+          "Pos": 4,
+          "W": 1,
+          "H": 1,
+          "Label": "Volume -",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E993",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Volume",
+            "Keys": "Down",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "bbe0f21",
+          "Pos": 5,
+          "W": 1,
+          "H": 1,
+          "Label": "Muto",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E74F",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Volume",
+            "Keys": "Mute",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": "mute"
+        },
+        {
+          "Id": "bf4ca9b",
+          "Pos": 6,
+          "W": 1,
+          "H": 1,
+          "Label": "Volume \u002B",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E995",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Volume",
+            "Keys": "Up",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "bf53758",
+          "Pos": 7,
+          "W": 1,
+          "H": 1,
+          "Label": "Microfono",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E720",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Mic",
+            "Keys": "Mute",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": "micmute"
+        }
+      ],
+      "AutoApps": []
+    },
+    {
+      "Id": "media",
+      "Name": "Multimedia",
+      "Type": "media",
+      "Cols": 4,
+      "Rows": 3,
+      "Buttons": [],
+      "AutoApps": []
+    },
+    {
+      "Id": "claude",
+      "Name": "Claude",
+      "Type": "claude",
+      "Cols": 5,
+      "Rows": 1,
+      "Buttons": [
+        {
+          "Id": "b839fd6",
+          "Pos": 0,
+          "W": 1,
+          "H": 1,
+          "Label": "Conferma",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E8FB",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "#059669",
+          "Local": "",
+          "Action": {
+            "Type": "Hotkey",
+            "Keys": "Enter",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b26112f",
+          "Pos": 1,
+          "W": 1,
+          "H": 1,
+          "Label": "Interrompi",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E711",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "#DC2626",
+          "Local": "",
+          "Action": {
+            "Type": "Hotkey",
+            "Keys": "Esc",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b21c588",
+          "Pos": 2,
+          "W": 1,
+          "H": 1,
+          "Label": "Tab",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E8AB",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Hotkey",
+            "Keys": "Tab",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "b73cc23",
+          "Pos": 3,
+          "W": 1,
+          "H": 1,
+          "Label": "/compact",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E74A",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Text",
+            "Keys": "",
+            "Text": "/compact\n",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        },
+        {
+          "Id": "bb909c1",
+          "Pos": 4,
+          "W": 1,
+          "H": 1,
+          "Label": "/clear",
+          "Icon": {
+            "Kind": "Glyph",
+            "Glyph": "E894",
+            "Path": "",
+            "Symbol": "",
+            "FullColor": true
+          },
+          "Color": "",
+          "Local": "",
+          "Action": {
+            "Type": "Text",
+            "Keys": "",
+            "Text": "/clear\n",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "LongAction": {
+            "Type": "None",
+            "Keys": "",
+            "Text": "",
+            "Path": "",
+            "Args": "",
+            "WorkDir": "",
+            "RunAsAdmin": false,
+            "FocusIfRunning": true,
+            "Value": 0
+          },
+          "StateSource": ""
+        }
+      ],
+      "AutoApps": [
+        "Claude"
+      ]
+    },
+    {
+      "Id": "stats",
+      "Name": "Stato PC",
+      "Type": "stats",
+      "Cols": 4,
+      "Rows": 3,
+      "Buttons": [],
+      "AutoApps": []
+    },
+    {
+      "Id": "notif",
+      "Name": "Notifiche",
+      "Type": "notifications",
+      "Cols": 4,
+      "Rows": 3,
+      "Buttons": [],
+      "AutoApps": []
+    },
+    {
+      "Id": "clock",
+      "Name": "Orologio",
+      "Type": "clock",
+      "Cols": 4,
+      "Rows": 3,
+      "Buttons": [],
+      "AutoApps": []
+    }
+  ]
+}
