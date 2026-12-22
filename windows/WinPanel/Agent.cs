@@ -291,20 +291,32 @@ public sealed class Agent
         if (items.Count > 0) await Link.SendAsync(new JsonObject { ["t"] = "state", ["items"] = items });
     }
 
+    string _lastAutoPage = "";
+
+    /// <summary>Pagina per il programma in primo piano: prima le voci "title:testo" (contenuto nel titolo della finestra,
+    /// per le app web che hanno il processo del browser), poi i nomi di processo.</summary>
     async Task CheckForeground()
     {
         var fg = WindowTools.ForegroundProcess();
-        if (fg == _lastFg || fg == "" || fg.Equals("WinPanel", StringComparison.OrdinalIgnoreCase)) return;
-        _lastFg = fg;
-        var page = _config.PanelPages.FirstOrDefault(p => p.AutoApps.Any(a => a.Equals(fg, StringComparison.OrdinalIgnoreCase)));
+        var title = WindowTools.ForegroundTitle();
+        var key = fg + "|" + title;
+        if (key == _lastFg || fg == "" || fg.Equals("WinPanel", StringComparison.OrdinalIgnoreCase)) return;
+        _lastFg = key;
+        var pages = _config.PanelPages.ToList();
+        var page = pages.FirstOrDefault(p => p.AutoApps.Any(a => a.StartsWith("title:", StringComparison.OrdinalIgnoreCase) &&
+                                                              a.Length > 6 && title.Contains(a[6..].Trim(), StringComparison.OrdinalIgnoreCase)))
+                   ?? pages.FirstOrDefault(p => p.AutoApps.Any(a => a.Equals(fg, StringComparison.OrdinalIgnoreCase)));
         if (page != null)
         {
             _autoSwitched = true;
+            if (page.Id == _lastAutoPage) return;   // il titolo cambia spesso (es. brano): stessa pagina, nessun invio
+            _lastAutoPage = page.Id;
             await Link.SendAsync(new JsonObject { ["t"] = "page", ["id"] = page.Id });
         }
         else if (_autoSwitched && _config.PanelPages.Any(p => p.Id == _config.DefaultPageId))
         {
             _autoSwitched = false;
+            _lastAutoPage = "";
             await Link.SendAsync(new JsonObject { ["t"] = "page", ["id"] = _config.DefaultPageId });
         }
     }

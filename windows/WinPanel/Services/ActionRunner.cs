@@ -196,6 +196,108 @@ public sealed class ActionRunner
         (ActionType.Outlook, "NewContact", "Nuovo contatto"), (ActionType.Outlook, "NewTask", "Nuova attività"),
         (ActionType.Outlook, "AddressBook", "Rubrica"), (ActionType.Outlook, "Print", "Stampa"),
         (ActionType.Outlook, "Close", "Chiudi messaggio"),
+        (ActionType.Explorer, "Back", "Indietro"), (ActionType.Explorer, "Forward", "Avanti"), (ActionType.Explorer, "Up", "Cartella superiore"),
+        (ActionType.Explorer, "Refresh", "Aggiorna"), (ActionType.Explorer, "Address", "Barra degli indirizzi"),
+        (ActionType.Explorer, "Search", "Cerca"), (ActionType.Explorer, "NewFolder", "Nuova cartella"),
+        (ActionType.Explorer, "Rename", "Rinomina"), (ActionType.Explorer, "Delete", "Elimina (nel Cestino)"),
+        (ActionType.Explorer, "Properties", "Proprietà"), (ActionType.Explorer, "CopyPath", "Copia percorso"),
+        (ActionType.Explorer, "SelectAll", "Seleziona tutto"), (ActionType.Explorer, "NewWindow", "Nuova finestra"),
+        (ActionType.Explorer, "NewTab", "Nuova scheda"), (ActionType.Explorer, "CloseTab", "Chiudi scheda"),
+        (ActionType.Explorer, "PreviewPane", "Riquadro di anteprima"), (ActionType.Explorer, "DetailsPane", "Riquadro dei dettagli"),
+        (ActionType.Explorer, "ViewDetails", "Visualizza: dettagli"), (ActionType.Explorer, "ViewList", "Visualizza: elenco"),
+        (ActionType.Explorer, "ViewIcons", "Visualizza: icone grandi"), (ActionType.Explorer, "ToggleHidden", "Mostra/nascondi file nascosti"),
+        (ActionType.Explorer, "TerminalHere", "Apri il terminale qui"), (ActionType.Explorer, "VsCodeHere", "Apri VS Code qui"),
+        (ActionType.Terminal, "NewTab", "Nuova scheda"), (ActionType.Terminal, "CloseTab", "Chiudi scheda/riquadro"),
+        (ActionType.Terminal, "NextTab", "Scheda successiva"), (ActionType.Terminal, "PrevTab", "Scheda precedente"),
+        (ActionType.Terminal, "Split", "Dividi riquadro"), (ActionType.Terminal, "SplitH", "Dividi in orizzontale"),
+        (ActionType.Terminal, "SplitV", "Dividi in verticale"), (ActionType.Terminal, "FocusLeft", "Riquadro a sinistra"),
+        (ActionType.Terminal, "FocusRight", "Riquadro a destra"), (ActionType.Terminal, "FocusUp", "Riquadro sopra"),
+        (ActionType.Terminal, "FocusDown", "Riquadro sotto"), (ActionType.Terminal, "Copy", "Copia"),
+        (ActionType.Terminal, "Paste", "Incolla"), (ActionType.Terminal, "Find", "Cerca"),
+        (ActionType.Terminal, "Palette", "Riga di comando del Terminale"), (ActionType.Terminal, "Settings", "Impostazioni"),
+        (ActionType.Terminal, "ZoomIn", "Carattere più grande"), (ActionType.Terminal, "ZoomOut", "Carattere più piccolo"),
+        (ActionType.Terminal, "ZoomReset", "Carattere normale"), (ActionType.Terminal, "Interrupt", "Interrompi (Ctrl+C)"),
+        (ActionType.Terminal, "Clear", "Pulisci lo schermo (cls)"), (ActionType.Terminal, "PrevCommand", "Comando precedente"),
+        (ActionType.Terminal, "RunLast", "Riesegui l'ultimo comando"), (ActionType.Terminal, "ScrollUp", "Scorri su"),
+        (ActionType.Terminal, "ScrollDown", "Scorri giù"), (ActionType.Terminal, "FullScreen", "Schermo intero"),
+        (ActionType.Terminal, "Exit", "Esci (exit)"),
+        (ActionType.Vlc, "PlayPause", "Play / Pausa"), (ActionType.Vlc, "Stop", "Stop"), (ActionType.Vlc, "Next", "Successivo"),
+        (ActionType.Vlc, "Prev", "Precedente"), (ActionType.Vlc, "FullScreen", "Schermo intero"), (ActionType.Vlc, "Mute", "Muto"),
+        (ActionType.Vlc, "VolumeUp", "Volume +"), (ActionType.Vlc, "VolumeDown", "Volume -"),
+        (ActionType.Vlc, "Back3", "Indietro 3 s"), (ActionType.Vlc, "Forward3", "Avanti 3 s"),
+        (ActionType.Vlc, "Back10", "Indietro 10 s"), (ActionType.Vlc, "Forward10", "Avanti 10 s"),
+        (ActionType.Vlc, "Back60", "Indietro 1 min"), (ActionType.Vlc, "Forward60", "Avanti 1 min"),
+        (ActionType.Vlc, "Faster", "Più veloce"), (ActionType.Vlc, "Slower", "Più lento"), (ActionType.Vlc, "Frame", "Fotogramma successivo"),
+        (ActionType.Vlc, "Subtitles", "Sottotitoli (cambia)"), (ActionType.Vlc, "AudioTrack", "Traccia audio (cambia)"),
+        (ActionType.Vlc, "Aspect", "Proporzioni (cambia)"), (ActionType.Vlc, "Snapshot", "Istantanea"),
+        (ActionType.Vlc, "Loop", "Ripeti"), (ActionType.Vlc, "Random", "Casuale"), (ActionType.Vlc, "Open", "Apri file"),
+        (ActionType.Vlc, "Playlist", "Playlist"),
+    };
+
+    /// <summary>Esplora file: "keys:" scorciatoie, "addr:" comando nella barra degli indirizzi (si esegue nella cartella
+    /// aperta), "hidden" = alterna i file nascosti (impostazione di Esplora file).</summary>
+    static string ExplorerCommand(string cmd) => cmd switch
+    {
+        "Back" => "keys:Alt+Left", "Forward" => "keys:Alt+Right", "Up" => "keys:Alt+Up", "Refresh" => "keys:F5",
+        "Address" => "keys:Ctrl+L", "Search" => "keys:Ctrl+F", "NewFolder" => "keys:Ctrl+Shift+N", "Rename" => "keys:F2",
+        "Delete" => "keys:Delete", "Properties" => "keys:Alt+Enter", "CopyPath" => "keys:Ctrl+Shift+C",
+        "SelectAll" => "keys:Ctrl+A", "NewWindow" => "keys:Ctrl+N", "NewTab" => "keys:Ctrl+T", "CloseTab" => "keys:Ctrl+W",
+        "PreviewPane" => "keys:Alt+P", "DetailsPane" => "keys:Alt+Shift+P", "ViewDetails" => "keys:Ctrl+Shift+6",
+        "ViewList" => "keys:Ctrl+Shift+5", "ViewIcons" => "keys:Ctrl+Shift+2", "ToggleHidden" => "hidden",
+        "TerminalHere" => "addr:wt -d .", "VsCodeHere" => "addr:code .",
+        _ => throw new ArgumentException(cmd),
+    };
+
+    static async Task RunExplorer(string cmd)
+    {
+        var c = ExplorerCommand(cmd);
+        if (c.StartsWith("keys:")) { InputSim.SendCombo(c[5..]); return; }
+        if (c.StartsWith("addr:"))
+        {
+            InputSim.SendCombo("Ctrl+L");
+            await Task.Delay(200);
+            InputSim.TypeText(c[5..]);
+            await Task.Delay(100);
+            InputSim.SendCombo("Enter");
+            return;
+        }
+        // file nascosti: Hidden = 1 (mostra) / 2 (nascondi), poi si avvisa Esplora file e si aggiorna la vista
+        using var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", true);
+        if (k == null) return;
+        bool shown = (k.GetValue("Hidden") as int? ?? 2) == 1;
+        k.SetValue("Hidden", shown ? 2 : 1, Microsoft.Win32.RegistryValueKind.DWord);
+        SHChangeNotify(0x08000000 /* SHCNE_ASSOCCHANGED */, 0, IntPtr.Zero, IntPtr.Zero);
+        await Task.Delay(150);
+        InputSim.SendCombo("F5");
+        Log.Write(shown ? "File nascosti: nascosti" : "File nascosti: visibili");
+    }
+
+    [DllImport("shell32.dll")] static extern void SHChangeNotify(int eventId, int flags, IntPtr item1, IntPtr item2);
+
+    /// <summary>Terminale Windows (scorciatoie predefinite); "type:" scrive un comando nella shell.</summary>
+    static string TerminalCommand(string cmd) => cmd switch
+    {
+        "NewTab" => "keys:Ctrl+Shift+T", "CloseTab" => "keys:Ctrl+Shift+W", "NextTab" => "keys:Ctrl+Tab",
+        "PrevTab" => "keys:Ctrl+Shift+Tab", "Split" => "keys:Alt+Shift+D", "SplitH" => "keys:Alt+Shift+minus",
+        "SplitV" => "keys:Alt+Shift+plus", "FocusLeft" => "keys:Alt+Left", "FocusRight" => "keys:Alt+Right",
+        "FocusUp" => "keys:Alt+Up", "FocusDown" => "keys:Alt+Down", "Copy" => "keys:Ctrl+Shift+C", "Paste" => "keys:Ctrl+Shift+V",
+        "Find" => "keys:Ctrl+Shift+F", "Palette" => "keys:Ctrl+Shift+P", "Settings" => "keys:Ctrl+comma",
+        "ZoomIn" => "keys:Ctrl+add", "ZoomOut" => "keys:Ctrl+subtract", "ZoomReset" => "keys:Ctrl+0",
+        "Interrupt" => "keys:Ctrl+C", "Clear" => "type:cls\n", "PrevCommand" => "keys:Up", "RunLast" => "keys:Up Enter",
+        "ScrollUp" => "keys:Ctrl+Shift+PageUp", "ScrollDown" => "keys:Ctrl+Shift+PageDown", "FullScreen" => "keys:F11",
+        "Exit" => "type:exit\n",
+        _ => throw new ArgumentException(cmd),
+    };
+
+    /// <summary>Scorciatoie predefinite di VLC (la finestra di VLC deve essere in primo piano).</summary>
+    static string VlcKeys(string cmd) => cmd switch
+    {
+        "PlayPause" => "Space", "Stop" => "S", "Next" => "N", "Prev" => "P", "FullScreen" => "F", "Mute" => "M",
+        "VolumeUp" => "Ctrl+Up", "VolumeDown" => "Ctrl+Down", "Back3" => "Shift+Left", "Forward3" => "Shift+Right",
+        "Back10" => "Alt+Left", "Forward10" => "Alt+Right", "Back60" => "Ctrl+Left", "Forward60" => "Ctrl+Right",
+        "Faster" => "plus", "Slower" => "minus", "Frame" => "E", "Subtitles" => "V", "AudioTrack" => "B", "Aspect" => "A",
+        "Snapshot" => "Shift+S", "Loop" => "L", "Random" => "R", "Open" => "Ctrl+O", "Playlist" => "Ctrl+L",
+        _ => throw new ArgumentException(cmd),
     };
 
     /// <summary>Scorciatoie standard di Outlook (uguali nel nuovo Outlook e in Outlook classico, anche in italiano).</summary>
@@ -432,6 +534,13 @@ public sealed class ActionRunner
             case ActionType.Excel: OfficeCommands.Run(OfficeCommands.App.Excel, a.Keys); break;
             case ActionType.Eclipse: await RunEclipse(a.Keys); break;
             case ActionType.Outlook: InputSim.SendCombo(OutlookKeys(a.Keys)); break;
+            case ActionType.Explorer: await RunExplorer(a.Keys); break;
+            case ActionType.Terminal:
+                var tc = TerminalCommand(a.Keys);
+                if (tc.StartsWith("keys:")) InputSim.SendCombo(tc[5..]);
+                else InputSim.TypeText(tc[5..]);
+                break;
+            case ActionType.Vlc: InputSim.SendCombo(VlcKeys(a.Keys)); break;
             case ActionType.Macro: await RunMacro(a.Text); break;
         }
     }
@@ -444,7 +553,7 @@ public sealed class ActionRunner
     ///   media PlayPause    comando multimediale (anche volume Up/Down/Mute, system Lock...)
     /// Le righe vuote e quelle che iniziano con # sono ignorate.</summary>
     public static readonly string MacroHelp =
-        "Una riga per passo:\n  keys Ctrl+C\n  text Testo da digitare\n  wait 500\n  run notepad.exe\n  media PlayPause | volume Up | system Lock | window Close | browser NewTab | vscode Terminal | vs Build | npp Duplicate | word Bold | excel AutoSum | eclipse Build | outlook Reply";
+        "Una riga per passo:\n  keys Ctrl+C\n  text Testo da digitare\n  wait 500\n  run notepad.exe\n  media PlayPause | volume Up | system Lock | window Close | browser NewTab | vscode Terminal | vs Build | npp Duplicate | word Bold | excel AutoSum | eclipse Build | outlook Reply | explorer NewFolder | terminal Clear | vlc PlayPause";
 
     async Task RunMacro(string script)
     {
@@ -473,6 +582,9 @@ public sealed class ActionRunner
                 case "excel": await Run(new ActionDef { Type = ActionType.Excel, Keys = arg }); break;
                 case "eclipse": await Run(new ActionDef { Type = ActionType.Eclipse, Keys = arg }); break;
                 case "outlook": await Run(new ActionDef { Type = ActionType.Outlook, Keys = arg }); break;
+                case "explorer": await Run(new ActionDef { Type = ActionType.Explorer, Keys = arg }); break;
+                case "terminal": await Run(new ActionDef { Type = ActionType.Terminal, Keys = arg }); break;
+                case "vlc": await Run(new ActionDef { Type = ActionType.Vlc, Keys = arg }); break;
                 default: throw new ArgumentException($"passo sconosciuto: {cmd}");
             }
             await Task.Delay(40);

@@ -761,7 +761,8 @@ public partial class MainWindow : Window
     void AutoApps_Changed(object sender, TextChangedEventArgs e)
     {
         if (_loading || _page == null) return;
-        _page.AutoApps = AutoApps.Text.Split(',', ';').Select(s => s.Trim().Replace(".exe", "", StringComparison.OrdinalIgnoreCase))
+        _page.AutoApps = AutoApps.Text.Split(',', ';').Select(s => s.Trim())
+            .Select(s => s.StartsWith("title:", StringComparison.OrdinalIgnoreCase) ? s : s.Replace(".exe", "", StringComparison.OrdinalIgnoreCase))
             .Where(s => s.Length > 0).ToList();
         SetDirty();
     }

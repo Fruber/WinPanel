@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 
 namespace WinPanel.Model;
 
@@ -341,6 +342,125 @@ public static class Defaults
         },
     };
 
+    static ButtonDef Cmd2(ActionType t, int pos, string label, string glyph, string cmd, string color = "") => new()
+    {
+        Pos = pos, Label = label, Color = color,
+        Icon = new IconRef { Kind = IconKind.Glyph, Glyph = glyph },
+        Action = new ActionDef { Type = t, Keys = cmd },
+    };
+
+    /// <summary>Esplora file; si apre da sola con una finestra di Esplora file in primo piano (non il desktop).</summary>
+    public static PageDef ExplorerPage()
+    {
+        const ActionType E = ActionType.Explorer;
+        return new PageDef
+        {
+            Id = "explorer", Name = "Esplora file", Cols = 6, Rows = 3,
+            AutoApps = new List<string> { "explorer" },
+            Buttons = new List<ButtonDef>
+            {
+                Cmd2(E, 0, "Indietro", "E72B", "Back", "#2563EB"), Cmd2(E, 1, "Avanti", "E72A", "Forward", "#2563EB"),
+                Cmd2(E, 2, "Su", "E74A", "Up"), Cmd2(E, 3, "Aggiorna", "E72C", "Refresh"),
+                Cmd2(E, 4, "Indirizzo", "E774", "Address"), Cmd2(E, 5, "Cerca", "E721", "Search"),
+                Cmd2(E, 6, "Nuova cartella", "E8F4", "NewFolder", "#059669"), Cmd2(E, 7, "Rinomina", "E8AC", "Rename"),
+                Cmd2(E, 8, "Elimina", "E74D", "Delete", "#DC2626"), Cmd2(E, 9, "Proprietà", "E946", "Properties"),
+                Cmd2(E, 10, "Copia percorso", "E8C8", "CopyPath"), Cmd2(E, 11, "Nascosti", "E7B3", "ToggleHidden"),
+                Cmd2(E, 12, "Nuova scheda", "E710", "NewTab"), Cmd2(E, 13, "Chiudi scheda", "E8BB", "CloseTab"),
+                Cmd2(E, 14, "Anteprima", "E8A1", "PreviewPane"), Cmd2(E, 15, "Dettagli", "EA37", "ViewDetails"),
+                Cmd2(E, 16, "Terminale qui", "E756", "TerminalHere", "#475569"), Cmd2(E, 17, "VS Code qui", "E943", "VsCodeHere", "#2563EB"),
+            },
+        };
+    }
+
+    /// <summary>Terminale Windows; si apre da sola con il Terminale o una console di PowerShell/cmd in primo piano.</summary>
+    public static PageDef TerminalPage()
+    {
+        const ActionType T = ActionType.Terminal;
+        return new PageDef
+        {
+            Id = "terminal", Name = "Terminale", Cols = 6, Rows = 3,
+            AutoApps = new List<string> { "WindowsTerminal", "OpenConsole", "conhost", "pwsh", "powershell", "cmd" },
+            Buttons = new List<ButtonDef>
+            {
+                Cmd2(T, 0, "Nuova scheda", "E710", "NewTab", "#059669"), Cmd2(T, 1, "Chiudi", "E8BB", "CloseTab"),
+                Cmd2(T, 2, "Scheda", "E76B", "PrevTab"), Cmd2(T, 3, "Scheda", "E76C", "NextTab"),
+                Cmd2(T, 4, "Dividi", "E8A9", "Split"), Cmd2(T, 5, "Comandi", "E765", "Palette"),
+                Cmd2(T, 6, "Copia", "E8C8", "Copy"), Cmd2(T, 7, "Incolla", "E77F", "Paste"),
+                Cmd2(T, 8, "Interrompi", "E711", "Interrupt", "#DC2626"), Cmd2(T, 9, "Pulisci", "E75C", "Clear"),
+                Cmd2(T, 10, "Ripeti ultimo", "E7A6", "RunLast", "#2563EB"), Cmd2(T, 11, "Cerca", "E721", "Find"),
+                Cmd2(T, 12, "Riquadro", "E72B", "FocusLeft"), Cmd2(T, 13, "Riquadro", "E72A", "FocusRight"),
+                Cmd2(T, 14, "Riquadro", "E74A", "FocusUp"), Cmd2(T, 15, "Riquadro", "E74B", "FocusDown"),
+                Cmd2(T, 16, "Testo -", "E71F", "ZoomOut"), Cmd2(T, 17, "Testo +", "E8A3", "ZoomIn"),
+            },
+        };
+    }
+
+    /// <summary>VLC; si apre da sola con VLC in primo piano.</summary>
+    public static PageDef VlcPage()
+    {
+        const ActionType V = ActionType.Vlc;
+        return new PageDef
+        {
+            Id = "vlc", Name = "VLC", Cols = 6, Rows = 3,
+            AutoApps = new List<string> { "vlc" },
+            Buttons = new List<ButtonDef>
+            {
+                Cmd2(V, 0, "Apri", "E8E5", "Open"), Cmd2(V, 1, "Precedente", "E892", "Prev"),
+                Cmd2(V, 2, "Play / Pausa", "E768", "PlayPause", "#EA580C"), Cmd2(V, 3, "Successivo", "E893", "Next"),
+                Cmd2(V, 4, "Stop", "E71A", "Stop"), Cmd2(V, 5, "Schermo intero", "E740", "FullScreen"),
+                Cmd2(V, 6, "- 1 min", "E72B", "Back60"), Cmd2(V, 7, "- 10 s", "E72B", "Back10"),
+                Cmd2(V, 8, "+ 10 s", "E72A", "Forward10"), Cmd2(V, 9, "+ 1 min", "E72A", "Forward60"),
+                Cmd2(V, 10, "Più lento", "E74B", "Slower"), Cmd2(V, 11, "Più veloce", "E74A", "Faster"),
+                Cmd2(V, 12, "Volume -", "E993", "VolumeDown"), Cmd2(V, 13, "Muto", "E74F", "Mute"),
+                Cmd2(V, 14, "Volume +", "E995", "VolumeUp"), Cmd2(V, 15, "Sottotitoli", "E7F0", "Subtitles"),
+                Cmd2(V, 16, "Audio", "E8D6", "AudioTrack"), Cmd2(V, 17, "Istantanea", "E722", "Snapshot"),
+            },
+        };
+    }
+
+    /// <summary>YouTube Music (app web): controlli multimediali di Windows, che funzionano anche se la finestra non e' in
+    /// primo piano; si apre da sola quando la finestra di YouTube Music e' in primo piano (riconosciuta dal titolo).</summary>
+    public static PageDef YouTubeMusicPage()
+    {
+        // collegamento dell'app installata dal browser (menu Start), altrimenti il sito
+        string? lnk = null;
+        foreach (var root in new[] { Environment.GetFolderPath(Environment.SpecialFolder.Programs),
+                     Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms) })
+        {
+            try { lnk ??= Directory.EnumerateFiles(root, "YouTube Music.lnk", SearchOption.AllDirectories).FirstOrDefault(); }
+            catch { }
+        }
+        var open = lnk != null
+            ? new ButtonDef
+            {
+                Pos = 0, Label = "YouTube Music",
+                Icon = new IconRef { Kind = IconKind.File, Path = lnk, FullColor = true },
+                Action = new ActionDef { Type = ActionType.Launch, Path = lnk, FocusIfRunning = false },
+            }
+            : new ButtonDef
+            {
+                Pos = 0, Label = "YouTube Music", Color = "#DC2626",
+                Icon = new IconRef { Kind = IconKind.Glyph, Glyph = "E8D6" },
+                Action = new ActionDef { Type = ActionType.Url, Path = "https://music.youtube.com" },
+            };
+        return new PageDef
+        {
+            Id = "ytmusic", Name = "YouTube Music", Cols = 4, Rows = 2,
+            AutoApps = new List<string> { "title:YouTube Music" },
+            Buttons = new List<ButtonDef>
+            {
+                open,
+                Cmd(1, "Precedente", "E892", ActionType.Media, "Prev"),
+                Cmd(2, "Play / Pausa", "E768", ActionType.Media, "PlayPause", "#DC2626"),
+                Cmd(3, "Successivo", "E893", ActionType.Media, "Next"),
+                Cmd(4, "Volume -", "E993", ActionType.Volume, "Down"),
+                Cmd(5, "Muto", "E74F", ActionType.Volume, "Mute", "", "mute"),
+                Cmd(6, "Volume +", "E995", ActionType.Volume, "Up", "", "volume"),
+                new ButtonDef { Pos = 7, Label = "Multimedia", Icon = new IconRef { Kind = IconKind.Glyph, Glyph = "E8D6" }, Local = "page:media" },
+            },
+        };
+    }
+
     public static AppConfig Create()
     {
         var user = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
@@ -389,6 +509,8 @@ public static class Defaults
             },
         });
 
+        c.Pages.Add(ExplorerPage());
+        c.Pages.Add(TerminalPage());
         c.Pages.Add(BrowserPage());
         c.BrowserPageAdded = true;
         c.Pages.Add(VsCodePage());
@@ -422,6 +544,9 @@ public static class Defaults
         });
 
         c.Pages.Add(new PageDef { Id = "media", Name = "Multimedia", Type = "media" });
+        c.Pages.Add(YouTubeMusicPage());
+        c.Pages.Add(VlcPage());
+        c.ToolPagesAdded = true;
         c.Pages.Add(ClaudePage());
         c.ClaudePageAdded = true;
         c.Pages.Add(new PageDef { Id = "stats", Name = "Stato PC", Type = "stats" });

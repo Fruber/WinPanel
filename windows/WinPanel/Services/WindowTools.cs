@@ -30,7 +30,31 @@ public static class WindowTools
         var h = GetForegroundWindow();
         if (h == IntPtr.Zero) return "";
         GetWindowThreadProcessId(h, out var pid);
-        return ProcessName(pid);
+        var name = ProcessName(pid);
+        // explorer.exe e' anche desktop e barra delle applicazioni: conta solo per le finestre di Esplora file
+        if (name.Equals("explorer", StringComparison.OrdinalIgnoreCase) && WindowClass(h) != "CabinetWClass")
+            return "explorer-shell";
+        return name;
+    }
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+
+    static string WindowClass(IntPtr h)
+    {
+        var sb = new StringBuilder(256);
+        GetClassName(h, sb, sb.Capacity);
+        return sb.ToString();
+    }
+
+    /// <summary>Titolo della finestra in primo piano (per le app web, che hanno il processo del browser).</summary>
+    public static string ForegroundTitle()
+    {
+        var h = GetForegroundWindow();
+        if (h == IntPtr.Zero) return "";
+        var sb = new StringBuilder(512);
+        GetWindowText(h, sb, sb.Capacity);
+        return sb.ToString();
     }
 
     public static string ProcessName(uint pid)

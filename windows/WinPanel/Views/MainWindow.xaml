@@ -65,7 +65,7 @@
                         </StackPanel>
                         <TextBlock Text="MOSTRA AUTOMATICAMENTE CON" Style="{StaticResource Caption}"/>
                         <TextBox x:Name="AutoApps" TextChanged="AutoApps_Changed"
-                                 ToolTip="Nomi dei processi separati da virgola (es. chrome, photoshop). Quando sono in primo piano il pannello mostra questa pagina."/>
+                                 ToolTip="Nomi dei processi separati da virgola (es. chrome, photoshop), oppure title:testo per riconoscere la finestra dal titolo (es. title:YouTube Music). Quando sono in primo piano il pannello mostra questa pagina."/>
                         <CheckBox x:Name="DisabledPage" Content="Disabilita scheda" Checked="DisabledPage_Changed" Unchecked="DisabledPage_Changed"
                                   ToolTip="La scheda resta qui con i suoi pulsanti ma non viene inviata al pannello"/>
                         <CheckBox x:Name="DefaultPage" Content="Pagina principale" Checked="DefaultPage_Changed" Unchecked="DefaultPage_Changed"

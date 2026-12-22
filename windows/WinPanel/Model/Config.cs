@@ -32,6 +32,9 @@ public enum ActionType
     Excel,         // comandi di Excel (idem)
     Eclipse,       // comandi di Eclipse e IDE derivati (scorciatoie o Accesso rapido Ctrl+3)
     Outlook,       // comandi di Outlook (nuovo e classico, scorciatoie standard)
+    Explorer,      // comandi di Esplora file
+    Terminal,      // comandi di Terminale Windows (e console di PowerShell / cmd)
+    Vlc,           // comandi di VLC
     Macro,         // sequenza di passi scritta in Text (una riga per passo, vedi ActionRunner.RunMacro)
 }
 
@@ -178,6 +181,7 @@ public sealed class AppConfig
     public bool OfficePagesAdded { get; set; }
     public bool EclipsePageAdded { get; set; }
     public bool OutlookPageAdded { get; set; }
+    public bool ToolPagesAdded { get; set; }
     public List<PageDef> Pages { get; set; } = new();
 
     static readonly JsonSerializerOptions Opts = new()
@@ -218,6 +222,18 @@ public sealed class AppConfig
                 {
                     foreach (var p in c.Pages.Where(p => p.Type == "media" && p.Name == "In riproduzione")) p.Name = "Multimedia";
                     foreach (var p in c.Pages.Where(p => p.Type == "claude" && p.Name == "Claude Code")) p.Name = "Claude";
+                    if (!c.ToolPagesAdded)
+                    {
+                        c.ToolPagesAdded = true;
+                        int i = c.Pages.FindIndex(p => p.Id == "apps");
+                        i = i < 0 ? Math.Min(1, c.Pages.Count) : i + 1;
+                        if (!c.Pages.Any(p => p.Id == "explorer")) c.Pages.Insert(i++, Defaults.ExplorerPage());
+                        if (!c.Pages.Any(p => p.Id == "terminal")) c.Pages.Insert(i, Defaults.TerminalPage());
+                        int m = c.Pages.FindIndex(p => p.Type == "media");
+                        m = m < 0 ? c.Pages.Count : m + 1;
+                        if (!c.Pages.Any(p => p.Id == "ytmusic")) c.Pages.Insert(m++, Defaults.YouTubeMusicPage());
+                        if (!c.Pages.Any(p => p.Id == "vlc")) c.Pages.Insert(m, Defaults.VlcPage());
+                    }
                     if (!c.OutlookPageAdded)
                     {
                         c.OutlookPageAdded = true;

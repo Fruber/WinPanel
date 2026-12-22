@@ -18,6 +18,13 @@ Il progetto ha due parti:
 - Pagine di pulsanti configurabili (griglia da 1×1 a 8×6, pulsanti su più celle), icone a colori o monocromatiche,
   colore per pulsante, indicatore di stato (programma aperto, muto...) e badge.
 - Pressione breve e **pressione lunga** con azioni diverse.
+- Pagine **Esplora file** (indietro, avanti, su, aggiorna, indirizzo, cerca, nuova cartella, rinomina, elimina,
+  proprietà, copia percorso, file nascosti, schede, anteprima, dettagli, apri il terminale o VS Code nella cartella)
+  e **Terminale** (schede, riquadri, copia/incolla, interrompi, pulisci, riesegui l'ultimo comando, cerca, zoom);
+  si aprono da sole con una finestra di Esplora file (non il desktop) o con il Terminale/PowerShell/cmd in primo piano.
+- Pagine **YouTube Music** (apri l'app, brano precedente/successivo, play/pausa, volume: controlli multimediali di
+  Windows, funzionano anche con la finestra in secondo piano) e **VLC** (play, stop, salti di 10 s e 1 min,
+  velocità, volume, sottotitoli, traccia audio, istantanea).
 - Pagina **Browser** pronta (si apre da sola quando Chrome, Edge, Firefox, Brave, Opera o Vivaldi sono in primo piano).
 - Pagina **VS Code** pronta (riga di comando, apri file, salva, esplora, cerca, Git, terminale, formatta, commenta,
   rinomina, definizione, debug passo passo); si apre da sola quando Visual Studio Code è in primo piano.
@@ -53,6 +60,9 @@ Il progetto ha due parti:
 
 **App Windows**
 - Editor visuale con anteprima fedele del pannello nel tema scelto; trascina i pulsanti per spostarli.
+- **Pagine automatiche**: nel campo «Mostra automaticamente con» vanno nomi di processo (`chrome`, `code`) oppure
+  `title:testo` per riconoscere la finestra dal titolo, utile per le app web che hanno il processo del browser
+  (es. `title:YouTube Music`); le voci con il titolo hanno la precedenza.
 - **Disabilita scheda**: la scheda resta nell'editor con i suoi pulsanti ma non viene inviata al pannello.
 - Azioni: combinazioni di tasti (con registrazione), modifica (copia, taglia, incolla, annulla, ripeti, seleziona,
   salva, trova...), avvio programmi (o porta in primo piano se già aperti), URL e URI (`ms-settings:`, `shell:`...),
