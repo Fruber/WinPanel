@@ -144,6 +144,7 @@ public partial class MainWindow : Window
             RowsBox.SelectedItem = _page.Rows;
             AutoApps.Text = string.Join(", ", _page.AutoApps);
             DefaultPage.IsChecked = _cfg.DefaultPageId == _page.Id;
+            DisabledPage.IsChecked = _page.Disabled;
         }
         _loading = false;
         SelectCell(-1);
@@ -171,6 +172,25 @@ public partial class MainWindow : Window
     static bool IsLight(Color c) => 0.299 * c.R + 0.587 * c.G + 0.114 * c.B > 160;
 
     void Render()
+    {
+        RenderPage();
+        if (_page?.Disabled == true)
+        {
+            var banner = new Border
+            {
+                Width = 480, Height = 30, Background = new SolidColorBrush(Color.FromArgb(220, 120, 30, 30)),
+                Child = new TextBlock
+                {
+                    Text = "Scheda disabilitata: non viene inviata al pannello", Foreground = Brushes.White, FontSize = 13,
+                    HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                },
+            };
+            Canvas.SetTop(banner, 290);
+            Screen.Children.Add(banner);
+        }
+    }
+
+    void RenderPage()
     {
         Screen.Children.Clear();
         var th = Themes.Get(_cfg.Theme);
@@ -640,7 +660,7 @@ public partial class MainWindow : Window
         if (_loading) return;
         LoadPage();
         // il pannello mostra la stessa pagina (se e' gia' stata inviata)
-        if (_page != null && App.Agent.Config.Pages.Any(p => p.Id == _page.Id))
+        if (_page != null && App.Agent.Config.PanelPages.Any(p => p.Id == _page.Id))
             _ = App.Agent.Link.SendAsync(new System.Text.Json.Nodes.JsonObject { ["t"] = "page", ["id"] = _page.Id });
     }
 
@@ -744,6 +764,14 @@ public partial class MainWindow : Window
         _page.AutoApps = AutoApps.Text.Split(',', ';').Select(s => s.Trim().Replace(".exe", "", StringComparison.OrdinalIgnoreCase))
             .Where(s => s.Length > 0).ToList();
         SetDirty();
+    }
+
+    void DisabledPage_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading || _page == null) return;
+        _page.Disabled = DisabledPage.IsChecked == true;
+        RefreshPageList();
+        Touch();
     }
 
     void DefaultPage_Changed(object sender, RoutedEventArgs e)

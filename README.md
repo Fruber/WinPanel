@@ -53,6 +53,7 @@ Il progetto ha due parti:
 
 **App Windows**
 - Editor visuale con anteprima fedele del pannello nel tema scelto; trascina i pulsanti per spostarli.
+- **Disabilita scheda**: la scheda resta nell'editor con i suoi pulsanti ma non viene inviata al pannello.
 - Azioni: combinazioni di tasti (con registrazione), modifica (copia, taglia, incolla, annulla, ripeti, seleziona,
   salva, trova...), avvio programmi (o porta in primo piano se già aperti), URL e URI (`ms-settings:`, `shell:`...),
   cartelle, comandi PowerShell, multimediali, volume, microfono, sistema (blocca, sospendi, spegni, desktop, cattura,

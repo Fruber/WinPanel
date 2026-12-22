@@ -341,7 +341,7 @@ public sealed class PanelLink
     {
         var list = new List<PanelIcon>();
         var seen = new HashSet<string>();
-        foreach (var b in cfg.Pages.Where(p => p.Type is "grid" or "claude").SelectMany(p => p.Buttons))
+        foreach (var b in cfg.PanelPages.Where(p => p.Type is "grid" or "claude").SelectMany(p => p.Buttons))
         {
             var key = b.Icon.Key;
             if (key == "" || !seen.Add(key)) continue;
@@ -391,7 +391,7 @@ public sealed class PanelLink
     public static JsonObject BuildLayout(AppConfig cfg)
     {
         var pages = new JsonArray();
-        foreach (var p in cfg.Pages)
+        foreach (var p in cfg.PanelPages)
         {
             var po = new JsonObject { ["id"] = p.Id, ["name"] = p.Name, ["type"] = p.Type };
             if (p.Type is "grid" or "claude")

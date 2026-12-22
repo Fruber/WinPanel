@@ -127,11 +127,14 @@ public sealed class PageDef
     public int Cols { get; set; } = 4;
     public int Rows { get; set; } = 3;
     public List<ButtonDef> Buttons { get; set; } = new();
+    /// <summary>Scheda disabilitata: resta nella configurazione ma non viene inviata al pannello.</summary>
+    public bool Disabled { get; set; }
+
     /// <summary>Nomi di processo (senza .exe): quando uno di questi e' in primo piano il pannello mostra la pagina.</summary>
     public List<string> AutoApps { get; set; } = new();
 
     [JsonIgnore]
-    public string TypeLabel => Type switch
+    public string TypeLabel => (Disabled ? "Disabilitata · " : "") + Type switch
     {
         "grid" => $"Pulsanti {Cols}×{Rows}",
         "media" => "Media",
@@ -318,6 +321,10 @@ public sealed class AppConfig
 
     public ButtonDef? FindButton(string id) =>
         Pages.SelectMany(p => p.Buttons).FirstOrDefault(b => b.Id == id);
+
+    /// <summary>Schede inviate al pannello (quelle non disabilitate).</summary>
+    [JsonIgnore]
+    public IEnumerable<PageDef> PanelPages => Pages.Where(p => !p.Disabled);
 }
 
 public static class Util

@@ -255,7 +255,7 @@ public sealed class Agent
     /// <summary>Stato dei pulsanti: programma aperto, muto, volume; si inviano solo le differenze.</summary>
     async Task PushState(bool all)
     {
-        var buttons = _config.Pages.Where(p => p.Type is "grid" or "claude").SelectMany(p => p.Buttons).ToList();
+        var buttons = _config.PanelPages.Where(p => p.Type is "grid" or "claude").SelectMany(p => p.Buttons).ToList();
         var items = new JsonObject();
         Process[]? procs = null;
         int vol = AudioControl.GetVolume();
@@ -296,13 +296,13 @@ public sealed class Agent
         var fg = WindowTools.ForegroundProcess();
         if (fg == _lastFg || fg == "" || fg.Equals("WinPanel", StringComparison.OrdinalIgnoreCase)) return;
         _lastFg = fg;
-        var page = _config.Pages.FirstOrDefault(p => p.AutoApps.Any(a => a.Equals(fg, StringComparison.OrdinalIgnoreCase)));
+        var page = _config.PanelPages.FirstOrDefault(p => p.AutoApps.Any(a => a.Equals(fg, StringComparison.OrdinalIgnoreCase)));
         if (page != null)
         {
             _autoSwitched = true;
             await Link.SendAsync(new JsonObject { ["t"] = "page", ["id"] = page.Id });
         }
-        else if (_autoSwitched && _config.DefaultPageId != "")
+        else if (_autoSwitched && _config.PanelPages.Any(p => p.Id == _config.DefaultPageId))
         {
             _autoSwitched = false;
             await Link.SendAsync(new JsonObject { ["t"] = "page", ["id"] = _config.DefaultPageId });
@@ -370,7 +370,7 @@ public sealed class Agent
         if (_config.ClaudeNotify)
             _ = SendNotification(new PanelNotification("claude", "Claude Code" + (project != "" ? " · " + project : ""),
                 "Aspetta una tua risposta", message, DateTimeOffset.Now.ToUnixTimeSeconds()));
-        var page = _config.Pages.FirstOrDefault(p => p.Type == "claude");
+        var page = _config.PanelPages.FirstOrDefault(p => p.Type == "claude");
         if (_config.ClaudeAutoPage && page != null)
             _ = Link.SendAsync(new JsonObject { ["t"] = "page", ["id"] = page.Id });
     }
