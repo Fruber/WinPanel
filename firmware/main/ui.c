@@ -358,17 +358,22 @@ static void idle_timer_cb(lv_timer_t *t)
 
 /* ---------------- barra superiore ---------------- */
 
+/* indicatore di pagina: linea sottile lungo il bordo inferiore della barra, con un segmento largo 1/N che si sposta
+ * sulla pagina corrente (con molte pagine una fila di pallini copriva titolo e icone) */
+static lv_obj_t *s_dot_ind;
+
 static void update_dots(void)
 {
-    if (!s_dots) return;
-    lv_obj_clean(s_dots);
-    for (int i = 0; i < s_npages; i++) {
-        lv_obj_t *d = ui_box(s_dots);
-        lv_obj_set_size(d, i == s_cur ? 18 : 7, 7);
-        lv_obj_set_style_radius(d, 4, 0);
-        lv_obj_set_style_bg_opa(d, LV_OPA_COVER, 0);
-        lv_obj_set_style_bg_color(d, C(i == s_cur ? T->primary : T->surface2), 0);
+    if (!s_dots || !s_dot_ind) return;
+    if (s_npages <= 1) {
+        lv_obj_add_flag(s_dots, LV_OBJ_FLAG_HIDDEN);
+        return;
     }
+    lv_obj_remove_flag(s_dots, LV_OBJ_FLAG_HIDDEN);
+    int w = 480 / s_npages;
+    if (w < 12) w = 12;
+    lv_obj_set_width(s_dot_ind, w);
+    lv_obj_set_x(s_dot_ind, s_npages > 1 ? s_cur * (480 - w) / (s_npages - 1) : 0);
 }
 
 void ui_conn_changed(void)
@@ -474,22 +479,31 @@ static void build_topbar(void)
 
     lv_obj_t *tb = ui_box(bar);
     lv_obj_add_flag(tb, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_set_size(tb, 170, TOPBAR_H);
+    lv_obj_set_size(tb, 270, TOPBAR_H);
     lv_obj_set_pos(tb, 0, 0);
     lv_obj_add_event_cb(tb, title_cb, LV_EVENT_CLICKED, NULL);
+    /* titolo e freccia in riga: la freccia segue la lunghezza del titolo */
+    lv_obj_set_flex_flow(tb, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(tb, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_left(tb, 12, 0);
+    lv_obj_set_style_pad_column(tb, 6, 0);
     s_title = ui_label(tb, "", &wd_font_20, T->text);
-    lv_obj_set_width(s_title, 140);
+    lv_obj_set_width(s_title, LV_SIZE_CONTENT);
+    lv_obj_set_style_max_width(s_title, 230, 0);
     lv_label_set_long_mode(s_title, LV_LABEL_LONG_MODE_DOTS);
-    lv_obj_align(s_title, LV_ALIGN_LEFT_MID, 12, 0);
-    lv_obj_t *chev = ui_label(tb, LV_SYMBOL_DOWN, &lv_font_montserrat_14, T->muted);
-    lv_obj_align_to(chev, s_title, LV_ALIGN_OUT_RIGHT_MID, 2, 0);
-    lv_obj_align(chev, LV_ALIGN_LEFT_MID, 154, 0);
+    lv_obj_set_height(s_title, lv_font_get_line_height(&wd_font_20));
+    ui_label(tb, LV_SYMBOL_DOWN, &lv_font_montserrat_14, T->muted);
 
     s_dots = ui_box(bar);
-    lv_obj_set_size(s_dots, LV_SIZE_CONTENT, 10);
-    lv_obj_set_flex_flow(s_dots, LV_FLEX_FLOW_ROW);
-    lv_obj_set_style_pad_column(s_dots, 4, 0);
-    lv_obj_align(s_dots, LV_ALIGN_CENTER, 0, 0);
+    lv_obj_set_size(s_dots, 480, 3);
+    lv_obj_set_pos(s_dots, 0, TOPBAR_H - 3);
+    lv_obj_set_style_bg_opa(s_dots, LV_OPA_COVER, 0);
+    lv_obj_set_style_bg_color(s_dots, C(T->surface2), 0);
+    s_dot_ind = ui_box(s_dots);
+    lv_obj_set_size(s_dot_ind, 40, 3);
+    lv_obj_set_style_radius(s_dot_ind, 2, 0);
+    lv_obj_set_style_bg_opa(s_dot_ind, LV_OPA_COVER, 0);
+    lv_obj_set_style_bg_color(s_dot_ind, C(T->primary), 0);
 
     lv_obj_t *row = ui_box(bar);
     lv_obj_set_size(row, LV_SIZE_CONTENT, TOPBAR_H);

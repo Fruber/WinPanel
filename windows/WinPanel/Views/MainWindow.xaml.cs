@@ -198,20 +198,26 @@ public partial class MainWindow : Window
         Screen.Children.Add(new Rectangle { Width = 480, Height = 320, Fill = bg });
 
         // barra superiore
-        AddText(_page?.Name ?? "", 12, 9, 15, B(th.Text), 150);
-        AddText("\uE70D", 154, 13, 10, B(th.Muted), font: IconRenderer.IconFont);
+        var titleRow = new StackPanel { Orientation = Orientation.Horizontal };
+        titleRow.Children.Add(new TextBlock { Text = _page?.Name ?? "", FontSize = 15, Foreground = B(th.Text), MaxWidth = 230, TextTrimming = TextTrimming.CharacterEllipsis });
+        titleRow.Children.Add(new TextBlock { Text = "\uE70D", FontSize = 10, Foreground = B(th.Muted), FontFamily = IconRenderer.IconFont, Margin = new Thickness(6, 4, 0, 0) });
+        Canvas.SetLeft(titleRow, 12);
+        Canvas.SetTop(titleRow, 9);
+        Screen.Children.Add(titleRow);
         AddText(DateTime.Now.ToString("HH:mm"), 432, 9, 15, B(th.Text));
         AddText("\uE7F8   \uE701   \uE702   \uEA8F   \uE713", 300, 12, 12, B(th.Muted), font: IconRenderer.IconFont);
-        int idx = _page == null ? -1 : _cfg.Pages.IndexOf(_page);
-        double dx = 240 - (_cfg.Pages.Count * 11 + 11) / 2.0;
-        for (int i = 0; i < _cfg.Pages.Count; i++)
+        // indicatore di pagina: linea sottile in fondo alla barra (come sul pannello), solo pagine inviate
+        var sent = _cfg.PanelPages.ToList();
+        int idx = _page == null ? -1 : sent.IndexOf(_page);
+        if (sent.Count > 1)
         {
-            var w = i == idx ? 18 : 7;
-            var r = new Rectangle { Width = w, Height = 7, RadiusX = 3.5, RadiusY = 3.5, Fill = B(i == idx ? th.Primary : th.Surface2) };
-            Canvas.SetLeft(r, dx);
-            Canvas.SetTop(r, 15);
-            Screen.Children.Add(r);
-            dx += w + 4;
+            Screen.Children.Add(Pos(new Rectangle { Width = 480, Height = 3, Fill = B(th.Surface2) }, 0, TopBar - 3));
+            if (idx >= 0)
+            {
+                double w = Math.Max(12, 480.0 / sent.Count);
+                Screen.Children.Add(Pos(new Rectangle { Width = w, Height = 3, RadiusX = 1.5, RadiusY = 1.5, Fill = B(th.Primary) },
+                    idx * (480 - w) / (sent.Count - 1), TopBar - 3));
+            }
         }
 
         if (_page == null) return;
@@ -307,6 +313,13 @@ public partial class MainWindow : Window
         Canvas.SetTop(act, TopBar + 132);
         Screen.Children.Add(act);
         AddText("Token oggi 1.2M  ·  ultime 5 ore 380k  ·  contesto 45%  ·  opus-5-5", 10, TopBar + 174, 11.5, B(th.Muted));
+    }
+
+    static UIElement Pos(UIElement e, double x, double y)
+    {
+        Canvas.SetLeft(e, x);
+        Canvas.SetTop(e, y);
+        return e;
     }
 
     void AddText(string t, double x, double y, double size, Brush fg, double maxW = 0, FontFamily? font = null)
