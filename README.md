@@ -58,7 +58,10 @@ Il progetto ha due parti:
   una riga di pulsanti configurabili (Conferma, Interrompi, Modalità, /compact, /clear). Quando Claude aspetta una
   risposta lo schermo si riaccende, compare una notifica e si apre la pagina (disattivabili).
 - Swipe tra le pagine, elenco pagine toccando il titolo, barra con stato di USB/WiFi/Bluetooth, campanella e ora.
-- 9 temi (Midnight, Carbon, Ocean, Sunset, Forest, Rose, Nordic, Paper chiaro, Mono), scelti dal pannello o dal PC.
+- 17 temi, scelti dal pannello (Impostazioni) o dal PC: Midnight, Carbon, Ocean, Sunset, Forest, Rose, Nordic, Mono,
+  Aurora, Ember, Neon, Amethyst, Slate, Matrix e i chiari Paper, Arctic, Sand.
+
+  ![Temi](docs/themes.png)
 - Salvaschermo con orologio grande e brano in riproduzione, luminosità ridotta in attesa.
 - Lettere accentate nei testi (font Montserrat Latin-1 generati da `tools/gen_fonts.py`).
 - Aggiornamento del firmware dall'app (via USB, WiFi o Bluetooth), con ritorno automatico alla versione precedente
