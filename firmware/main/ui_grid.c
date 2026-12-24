@@ -3,7 +3,7 @@
 #include "esp_heap_caps.h"
 #include "ui_int.h"
 
-#define MAX_BTNS 240
+#define MAX_BTNS 600   /* pulsanti delle pagine costruite (le pagine non visitate di recente vengono liberate) */
 #define MARGIN 8
 #define GAP 8
 
@@ -124,7 +124,15 @@ static void apply_state(btn_t *b, cJSON *st)
 
 static void make_button(lv_obj_t *page, cJSON *jb, const char *page_id, int cols, int rows, int cw, int ch)
 {
-    if (s_nbtns >= MAX_BTNS) return;
+    /* posto libero (lasciato da una pagina liberata) o nuovo in fondo: i posti non si spostano mai, perche'
+     * l'indirizzo di ogni btn_t e' il dato degli eventi dei suoi pulsanti */
+    int slot = -1;
+    for (int i = 0; i < s_nbtns; i++)
+        if (!s_btns[i].obj) { slot = i; break; }
+    if (slot < 0) {
+        if (s_nbtns >= MAX_BTNS) return;
+        slot = s_nbtns++;
+    }
     int pos = jint(jb, "pos", -1);
     if (pos < 0 || pos >= cols * rows) return;
     int w = jint(jb, "w", 1), h = jint(jb, "h", 1);
@@ -134,7 +142,7 @@ static void make_button(lv_obj_t *page, cJSON *jb, const char *page_id, int cols
     if (col + w > cols) w = cols - col;
     if (row + h > rows) h = rows - row;
 
-    btn_t *b = &s_btns[s_nbtns++];
+    btn_t *b = &s_btns[slot];
     memset(b, 0, sizeof(*b));
     strlcpy(b->id, jstr(jb, "id"), sizeof(b->id));
     strlcpy(b->page, page_id, sizeof(b->page));
@@ -277,8 +285,15 @@ void page_grid_set_state(cJSON *items)
             cJSON_AddItemToObject(prev, f->string, cJSON_Duplicate(f, true));
         }
         for (int i = 0; i < s_nbtns; i++)
-            if (!strcmp(s_btns[i].id, it->string)) apply_state(&s_btns[i], it);
+            if (s_btns[i].obj && !strcmp(s_btns[i].id, it->string)) apply_state(&s_btns[i], it);
     }
 }
 
 void page_grid_reset(void) { s_nbtns = 0; }
+
+/* la pagina e' stata liberata: i suoi posti tornano disponibili */
+void page_grid_forget(const char *page_id)
+{
+    for (int i = 0; i < s_nbtns; i++)
+        if (s_btns[i].obj && !strcmp(s_btns[i].page, page_id)) memset(&s_btns[i], 0, sizeof(btn_t));
+}

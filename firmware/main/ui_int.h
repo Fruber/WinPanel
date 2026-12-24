@@ -45,6 +45,7 @@ lv_obj_t *page_grid_create(lv_obj_t *parent, cJSON *page);
 void page_grid_set_state(cJSON *items);
 void page_grid_reset(void);
 void page_grid_fill(lv_obj_t *p, cJSON *page, int height, int force_rows);
+void page_grid_forget(const char *page_id);
 
 typedef struct {
     char state[12];        /* idle, working, waiting, done */

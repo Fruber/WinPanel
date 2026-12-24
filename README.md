@@ -146,8 +146,10 @@ idf.py -p COM10 coredump-info
 ```
 
 Partizioni (16 MB): due slot app da 3 MB (OTA), `wdcfg` 128 KB per il layout, `wdicons` 2 MB per le icone
-(fino a 240 icone, disegnate direttamente dalla flash mappata in memoria), `coredump` 256 KB. Le pagine si costruiscono
-la prima volta che si mostrano. Memoria (misurata con 16 pagine e 112 icone): circa 74 KB di RAM interna liberi
+(fino a 240 icone, disegnate direttamente dalla flash mappata in memoria), `coredump` 256 KB. Fino a 40 pagine e 600 pulsanti;
+le pagine si costruiscono quando si mostrano e il pannello tiene costruite solo le ultime 5 visitate (le altre si
+liberano e si ricostruiscono alla visita successiva). Se l'interfaccia resta bloccata il watchdog riavvia il pannello
+e salva un core dump; ogni 30 s il pannello scrive nel log dell'app la memoria libera. Memoria (misurata con 16 pagine e 112 icone): circa 74 KB di RAM interna liberi
 (minimo 40 KB), 1,6 MB di PSRAM liberi; lo stack del task LVGL è di 12 KB.
 
 ## App Windows

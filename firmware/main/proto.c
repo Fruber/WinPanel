@@ -165,6 +165,14 @@ void proto_handle(tr_id_t tr, char *line)
 
     if (!strcmp(t, "ping")) {
         link_send_to(tr, "{\"t\":\"pong\"}");
+        /* diagnosi: memoria libera ogni ~30 s (il PC invia un ping ogni 5 s) */
+        static int pings;
+        if (++pings % 6 == 0)
+            ESP_LOGI("heap", "libera: interna %u KB (min %u), PSRAM %u KB (blocco max %u KB)",
+                     (unsigned)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024),
+                     (unsigned)(heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024),
+                     (unsigned)(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024),
+                     (unsigned)(heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM) / 1024));
     } else if (!strcmp(t, "hello")) {
         strlcpy(s_host[tr], jstr(msg, "host", "PC"), sizeof(s_host[tr]));
         ESP_LOGI(TAG, "sessione %s da %s", link_tr_name(tr), s_host[tr]);

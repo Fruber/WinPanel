@@ -48,3 +48,7 @@ CONFIG_LWIP_MAX_SOCKETS=12
 # core dump su flash: dopo un crash si legge con "idf.py coredump-info"
 CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
 CONFIG_ESP_COREDUMP_DATA_FORMAT_ELF=y
+
+# se l'interfaccia resta bloccata (es. ciclo infinito di un assert di LVGL) il watchdog riavvia il pannello e
+# salva un core dump invece di lasciarlo fermo
+CONFIG_ESP_TASK_WDT_PANIC=y

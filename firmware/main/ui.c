@@ -13,7 +13,8 @@ wd_stats_t g_stats;
 wd_media_t g_media;
 wd_volume_t g_volume;
 
-#define MAX_PAGES 16
+#define MAX_PAGES 40
+#define KEEP_BUILT 5   /* pagine tenute costruite: le altre si liberano e si ricostruiscono quando servono */
 
 typedef struct {
     char id[24];
@@ -22,6 +23,7 @@ typedef struct {
     lv_obj_t *obj;     /* contenitore: il contenuto si costruisce la prima volta che la pagina si mostra */
     cJSON *def;        /* definizione nel layout (s_layout) */
     bool built;
+    uint32_t last_shown;
 } page_t;
 
 static cJSON *s_layout;
@@ -525,9 +527,42 @@ static void build_topbar(void)
 /* ---------------- pagine ---------------- */
 
 /* costruzione al bisogno: con molte pagine costruirle tutte insieme richiedeva decine di secondi e molta memoria */
+/* libera il contenuto di una pagina costruita (memoria di LVGL), che si ricostruira' alla prossima visita */
+static void unbuild_page(page_t *pg)
+{
+    if (!pg->built) return;
+    const char *type = pg->type;
+    if (!strcmp(type, "media")) page_media_reset();
+    else if (!strcmp(type, "stats")) page_stats_reset();
+    else if (!strcmp(type, "notifications")) page_notif_reset();
+    else if (!strcmp(type, "clock")) page_clock_reset();
+    else if (!strcmp(type, "claude")) page_claude_reset();
+    page_grid_forget(pg->id);
+    lv_obj_clean(pg->obj);
+    pg->built = false;
+}
+
+/* senza limite, dopo aver visitato molte pagine la memoria di LVGL si esauriva e l'interfaccia si bloccava */
+static void limit_built(page_t *keep)
+{
+    for (;;) {
+        int built = 0;
+        page_t *oldest = NULL;
+        for (int i = 0; i < s_npages; i++) {
+            page_t *p = &s_pages[i];
+            if (!p->built) continue;
+            built++;
+            if (p != keep && (!oldest || p->last_shown < oldest->last_shown)) oldest = p;
+        }
+        if (built < KEEP_BUILT || !oldest) return;
+        unbuild_page(oldest);
+    }
+}
+
 static void build_page(page_t *pg)
 {
     if (pg->built) return;
+    limit_built(pg);
     pg->built = true;
     const char *type = pg->type;
     if (!strcmp(type, "media")) {
@@ -548,9 +583,12 @@ static void build_page(page_t *pg)
     }
 }
 
+static uint32_t s_show_counter;
+
 static void show_index(int i)
 {
     if (i < 0 || i >= s_npages) return;
+    s_pages[i].last_shown = ++s_show_counter;
     build_page(&s_pages[i]);
     s_cur = i;
     for (int k = 0; k < s_npages; k++) {
@@ -682,6 +720,7 @@ void ui_rebuild(void)
     }
 
     build_topbar();
+    ESP_LOGI(TAG, "%d pagine", s_npages);
     lv_screen_load(s_scr);
     if (old) lv_obj_delete(old);
 
