@@ -28,6 +28,8 @@ CONFIG_LV_FONT_MONTSERRAT_20=y
 CONFIG_LV_FONT_MONTSERRAT_28=y
 CONFIG_LV_FONT_MONTSERRAT_48=y
 CONFIG_LV_USE_SYSMON=n
+# cattura dello schermo per l'app (comandi shot/shot_get)
+CONFIG_LV_USE_SNAPSHOT=y
 
 # Bluetooth LE (NimBLE, solo periferica), memoria in PSRAM
 CONFIG_BT_ENABLED=y

@@ -11,7 +11,10 @@
     <LangVersion>latest</LangVersion>
     <RootNamespace>WinPanel</RootNamespace>
     <AssemblyName>WinPanel</AssemblyName>
-    <Version>1.2.0</Version>
+    <!-- versione dell'app = versione del firmware (PROJECT_VER in firmware/CMakeLists.txt): sempre allineate -->
+    <FirmwareCMake>$(MSBuildThisFileDirectory)..\..\firmware\CMakeLists.txt</FirmwareCMake>
+    <Version Condition="Exists('$(FirmwareCMake)')">$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(FirmwareCMake)')), 'PROJECT_VER "([0-9.]+)"').Groups[1].Value)</Version>
+    <Version Condition="'$(Version)' == ''">1.0.0</Version>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <NoWarn>$(NoWarn);WFO0003</NoWarn>

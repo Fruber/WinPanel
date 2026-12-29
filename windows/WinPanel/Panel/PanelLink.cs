@@ -321,7 +321,7 @@ public sealed class PanelLink
             var hash = Util.ShortHash(json);
             if (force || hash != Info.CfgHash)
             {
-                Progress?.Invoke(100, "Invio configurazione...");
+                Progress?.Invoke(100, Loc.T("Invio configurazione...", "Sending configuration..."));
                 await RequestAsync(new JsonObject { ["t"] = "cfg", ["hash"] = hash, ["data"] = layout }, "cfg", 30000);
                 Info.CfgHash = hash;
                 Log.Write(Loc.T($"Configurazione inviata ({json.Length} byte)", $"Configuration sent ({json.Length} bytes)"));
@@ -374,7 +374,7 @@ public sealed class PanelLink
         int done = 0;
         foreach (var ic in icons)
         {
-            Progress?.Invoke(done * 100 / Math.Max(1, icons.Count), $"Icone {done + 1}/{icons.Count}");
+            Progress?.Invoke(done * 100 / Math.Max(1, icons.Count), Loc.T($"Icone {done + 1}/{icons.Count}", $"Icons {done + 1}/{icons.Count}"));
             for (int off = 0; off < ic.Data.Length; off += chunk)
             {
                 int n = Math.Min(chunk, ic.Data.Length - off);
@@ -438,6 +438,44 @@ public sealed class PanelLink
     {
         fields["t"] = "set";
         return SendAsync(fields);
+    }
+
+    /// <summary>Schermata del pannello in PNG: il pannello fotografa lo schermo (LVGL) e invia i pixel RGB565 a pezzi.</summary>
+    public async Task<byte[]> CaptureScreenAsync()
+    {
+        if (!IsConnected) throw new InvalidOperationException(Loc.T("Pannello non collegato", "Panel not connected"));
+        var r = await RequestAsync(new JsonObject { ["t"] = "shot" }, "shot", 10000);
+        int w = r["w"]!.GetValue<int>(), h = r["h"]!.GetValue<int>(), stride = r["stride"]!.GetValue<int>(), size = r["size"]!.GetValue<int>();
+        var raw = new byte[size];
+        int off = 0;
+        while (off < size)
+        {
+            var c = await RequestAsync(new JsonObject { ["t"] = "shot_get", ["off"] = off }, "shot_get", 10000);
+            var d = Convert.FromBase64String(c["d"]!.GetValue<string>());
+            Buffer.BlockCopy(d, 0, raw, off, Math.Min(d.Length, size - off));
+            off += d.Length;
+            Progress?.Invoke(off * 100 / size, Loc.T("Schermata del pannello...", "Panel screenshot..."));
+        }
+        Progress?.Invoke(-1, "");
+        // RGB565 little-endian -> BGRA32
+        var px = new byte[w * h * 4];
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                int v = raw[y * stride + x * 2] | raw[y * stride + x * 2 + 1] << 8;
+                int i = (y * w + x) * 4;
+                int r5 = v >> 11, g6 = (v >> 5) & 63, b5 = v & 31;
+                px[i] = (byte)(b5 << 3 | b5 >> 2);
+                px[i + 1] = (byte)(g6 << 2 | g6 >> 4);
+                px[i + 2] = (byte)(r5 << 3 | r5 >> 2);
+                px[i + 3] = 255;
+            }
+        var bmp = System.Windows.Media.Imaging.BitmapSource.Create(w, h, 96, 96, System.Windows.Media.PixelFormats.Bgra32, null, px, w * 4);
+        var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
+        using var ms = new System.IO.MemoryStream();
+        enc.Save(ms);
+        return ms.ToArray();
     }
 
     public Task RebootAsync() => SendAsync(new JsonObject { ["t"] = "reboot" });

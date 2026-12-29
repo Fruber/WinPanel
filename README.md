@@ -10,9 +10,15 @@ User interface in **English and Italian**.
 
 ![The WinPanel editor](docs/screenshots/app-editor.png)
 
-| Tablet (web panel) | Phone (web panel) |
+| Panel | Tablet (web panel) |
 |---|---|
-| ![YouTube Music page with the song playing](docs/screenshots/web-youtube-music.png) | ![Apps page on a phone](docs/screenshots/web-phone-apps.png) |
+| ![The panel: Shortcuts page](docs/screenshots/panel-office.png) | ![YouTube Music page with the song playing](docs/screenshots/web-youtube-music.png) |
+
+<!-- -->
+
+| Phone (web panel) | Panel: Media |
+|---|---|
+| ![Apps page on a phone](docs/screenshots/web-phone-apps.png) | ![The panel: Media page](docs/screenshots/panel-media.png) |
 
 The project has two parts:
 
@@ -89,10 +95,26 @@ and a list; tap to dismiss), **Clock**, and **Claude** (see [Claude Code](#claud
   PowerPoint, Outlook, File Explorer, Terminal, VLC, Teams and Meet commands, text to type, and **macros**.
 - Icons: over 150 Segoe Fluent Icons glyphs with search in both languages (or the whole font), real icons of
   programs and shortcuts, images.
+- **Panel screenshot**: *Panel and connection → Screenshot* saves a PNG of what the panel is showing.
 - Windows notifications forwarded to the panel (if allowed), tray icon, start with Windows, import/export of the
   configuration, automatic panel firmware update.
 
 ## Screenshots
+
+### Panel
+
+Real captures of the WT32-SC01-PLUS display (*Panel and connection → Screenshot*, or `/screenshot` from the local API).
+
+| | |
+|---|---|
+| ![Shortcuts](docs/screenshots/panel-office.png) **Shortcuts** | ![Apps](docs/screenshots/panel-apps.png) **Apps**: the dot marks open programs |
+| ![Media](docs/screenshots/panel-media.png) **Media** with synchronized volume | ![PC Status](docs/screenshots/panel-stats.png) **PC Status** |
+| ![Notifications](docs/screenshots/panel-notif.png) **Notifications** | ![Clock](docs/screenshots/panel-clock.png) **Clock** |
+| ![Claude](docs/screenshots/panel-claude.png) **Claude** | ![YouTube Music](docs/screenshots/panel-ytmusic.png) **YouTube Music** |
+| ![VS Code](docs/screenshots/panel-vscode.png) **VS Code** (6×3 grid) | ![File Explorer](docs/screenshots/panel-explorer.png) **File Explorer** |
+| ![Sunset theme](docs/screenshots/panel-theme-sunset.png) **Sunset** theme | ![Paper theme](docs/screenshots/panel-theme-paper.png) **Paper** theme |
+
+### Web panel
 
 | | |
 |---|---|
@@ -181,6 +203,7 @@ For scripts and other programs, on `http://localhost:47902/`:
 | `/page?id=...` | shows a page |
 | `/state?id=...&on=true&sub=...&badge=...&label=...` | sets a button's indicator, subtitle, badge or label |
 | `/sync` | sends icons and pages again |
+| `/screenshot` | returns a PNG of what the panel is showing |
 
 From the command line: `WinPanel.exe --notify "Title" "Text"`.
 
@@ -209,8 +232,10 @@ idf.py -p COM5 flash
 
 The first build takes more than 10 minutes. The board's USB-C (USB-Serial-JTAG) is used both for flashing and for
 the connection with the app: **close WinPanel before `idf.py flash`**, otherwise the port is busy. Firmware logs go to
-UART0 and, with the app connected, to the app's *Log* window. The version is `PROJECT_VER` in
-`firmware/CMakeLists.txt`.
+UART0 and, with the app connected, to the app's *Log* window.
+
+**Version**: there is a single version number, `PROJECT_VER` in `firmware/CMakeLists.txt`. The app takes it at build
+time (`WinPanel.csproj` reads it), so app and firmware always have the same version; bump it for every release.
 
 ### Update and recovery from the app
 
@@ -259,5 +284,5 @@ A build of the app also copies the firmware from `firmware\build` into the outpu
 Builds firmware and app and creates `dist\WinPanel-<app version>.zip` with `WinPanel.exe` and the `firmware` folder
 (firmware, bootloader, partitions, `flash_args`): the target PC needs neither the sources nor ESP-IDF, only the
 .NET 10 Desktop runtime. Options: `-IncludeEsptool` adds `esptool.exe` (downloaded from Espressif's releases) for full
-reflashing, `-SelfContained` includes the .NET runtime, `-SkipFirmwareBuild` uses the firmware already built. The app
-version is `<Version>` in `windows/WinPanel/WinPanel.csproj`.
+reflashing, `-SelfContained` includes the .NET runtime, `-SkipFirmwareBuild` uses the firmware already built. The
+version is the firmware's `PROJECT_VER`, shared by app and firmware.

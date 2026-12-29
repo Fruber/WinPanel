@@ -63,7 +63,8 @@ public sealed class DeviceWindow : Window
         // --- stato
         root.Children.Add(Card(Loc.T("Stato", "Status"), _info, Row(Btn(Loc.T("Sincronizza tutto", "Sync everything"), async () => { await Link.SyncAsync(true); Refresh(); }),
             Btn(Loc.T("Riconnetti", "Reconnect"), () => { Link.Reconnect(); return Task.CompletedTask; }),
-            Btn(Loc.T("Riavvia pannello", "Restart panel"), async () => await Link.RebootAsync()))));
+            Btn(Loc.T("Riavvia pannello", "Restart panel"), async () => await Link.RebootAsync()),
+            Btn(Loc.T("Schermata", "Screenshot"), CaptureScreen))));
 
         // --- connessione
         foreach (var m in Enum.GetValues<ConnectionMode>())
@@ -370,6 +371,21 @@ public sealed class DeviceWindow : Window
     }
 
     // ------------------------------------------------------------------ azioni
+
+    /// <summary>Salva in PNG quello che mostra lo schermo del pannello.</summary>
+    async Task CaptureScreen()
+    {
+        if (!Link.IsConnected) { _msg.Text = Loc.T("Pannello non collegato.", "Panel not connected."); return; }
+        var png = await Link.CaptureScreenAsync();
+        var d = new SaveFileDialog
+        {
+            Filter = "PNG|*.png", FileName = $"winpanel-{DateTime.Now:yyyyMMdd-HHmmss}.png",
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
+        };
+        if (d.ShowDialog(this) != true) return;
+        File.WriteAllBytes(d.FileName, png);
+        _msg.Text = Loc.T($"Schermata salvata: {d.FileName}", $"Screenshot saved: {d.FileName}");
+    }
 
     Task ApplyConnection()
     {

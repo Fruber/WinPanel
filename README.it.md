@@ -94,8 +94,29 @@ Il progetto ha due parti:
 - Pagine automatiche: ogni pagina può comparire quando un certo programma è in primo piano (es. `photoshop`, `code`).
 - Notifiche di Windows inoltrate al pannello (se consentito) e **API locale** per script:
   `http://localhost:47902/notify?title=...&body=...`, `/page?id=...`, `/state?id=...&on=true&sub=...&badge=...`.
-  `/sync` forza il reinvio di icone e pagine. Anche da riga di comando: `WinPanel.exe --notify "Titolo" "Testo"`.
+  `/sync` forza il reinvio di icone e pagine, `/screenshot` restituisce in PNG quello che mostra il pannello. Anche da riga di comando: `WinPanel.exe --notify "Titolo" "Testo"`.
 - Area di notifica, avvio con Windows, importa/esporta configurazione.
+
+## Schermate
+
+### Pannello
+
+Catture reali del display (*Pannello e connessione → Schermata*, o `/screenshot` dall'API locale), con l'app in inglese.
+
+| | |
+|---|---|
+| ![Scorciatoie](docs/screenshots/panel-office.png) | ![Programmi](docs/screenshots/panel-apps.png) |
+| ![Multimedia](docs/screenshots/panel-media.png) | ![Stato PC](docs/screenshots/panel-stats.png) |
+| ![Notifiche](docs/screenshots/panel-notif.png) | ![Orologio](docs/screenshots/panel-clock.png) |
+| ![Claude](docs/screenshots/panel-claude.png) | ![YouTube Music](docs/screenshots/panel-ytmusic.png) |
+| ![Tema Sunset](docs/screenshots/panel-theme-sunset.png) | ![Tema Paper](docs/screenshots/panel-theme-paper.png) |
+
+### Pannello web
+
+| | |
+|---|---|
+| ![YouTube Music](docs/screenshots/web-youtube-music.png) | ![Impostazioni](docs/screenshots/web-settings.png) |
+| ![Multimedia](docs/screenshots/web-media.png) | ![Telefono](docs/screenshots/web-phone-apps.png) |
 
 ## Lingua
 
@@ -145,7 +166,8 @@ In *Pannello e connessione → Firmware* l'app usa il firmware compreso nel pacc
   (quello compreso nel pacchetto, quello di ESP-IDF o `esptool.exe` nel PATH). Serve per pannelli con un altro firmware o altre partizioni, ad
   esempio SvegliaEsp. L'app libera la porta COM durante l'operazione e poi rimanda pagine e icone.
 
-La versione è `PROJECT_VER` in `firmware/CMakeLists.txt`: va incrementata a ogni rilascio.
+La versione è unica: `PROJECT_VER` in `firmware/CMakeLists.txt`. L'app la riprende in compilazione (la legge
+`WinPanel.csproj`), quindi app e firmware hanno sempre la stessa versione; va incrementata a ogni rilascio.
 
 ### Diagnosi dei crash
 

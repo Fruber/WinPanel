@@ -61,6 +61,7 @@ public sealed class Agent
             _ = Out(new JsonObject { ["t"] = "notify_clear", ["id"] = id });
         };
         Notifications.HttpCommand += OnHttp;
+        Notifications.Screenshot = () => Link.CaptureScreenAsync();
         Notifications.ClaudeHook += Claude.OnHook;
         Notifications.ClaudeStatusLine = Claude.OnStatusLine;
         Claude.Changed += () => _ = PushClaude();

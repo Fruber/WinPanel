@@ -1,7 +1,7 @@
 <#
 Crea il pacchetto distribuibile di WinPanel: app Windows con il firmware del pannello incluso.
 
-  .\tools\package.ps1                      compila firmware e app, crea dist\WinPanel-<versione dell'app>.zip
+  .\tools\package.ps1                      compila firmware e app, crea dist\WinPanel-<versione>.zip
   .\tools\package.ps1 -IncludeEsptool      include anche esptool.exe (scaricato dalle release di Espressif su
                                            GitHub) per la "ricarica da zero" sui PC senza ESP-IDF
   .\tools\package.ps1 -SelfContained       include il runtime .NET (pacchetto piu' grande, non richiede .NET 10)
@@ -35,10 +35,9 @@ if (-not $SkipFirmwareBuild) {
 foreach ($f in "winpanel.bin", "flash_args", "ota_data_initial.bin", "bootloader\bootloader.bin", "partition_table\partition-table.bin") {
     if (-not (Test-Path (Join-Path $fw "build\$f"))) { throw "manca firmware\build\${f}: compila il firmware" }
 }
-$fwVersion = (Select-String -Path (Join-Path $fw "CMakeLists.txt") -Pattern 'PROJECT_VER "([^"]+)"').Matches[0].Groups[1].Value
-# versione dell'app (WinPanel.csproj): puo' cambiare senza firmware nuovo, che resta alla sua versione
-$version = (Select-String -Path (Join-Path $app "WinPanel.csproj") -Pattern '<Version>([^<]+)</Version>').Matches[0].Groups[1].Value
-Write-Host "App $version, firmware $fwVersion" -ForegroundColor Green
+# un solo numero di versione: PROJECT_VER del firmware, che l'app riprende (WinPanel.csproj)
+$version = (Select-String -Path (Join-Path $fw "CMakeLists.txt") -Pattern 'PROJECT_VER "([^"]+)"').Matches[0].Groups[1].Value
+Write-Host "Versione $version (app e firmware)" -ForegroundColor Green
 
 # --- esptool autonomo (facoltativo)
 $esptoolDir = Join-Path $app "esptool"
@@ -69,7 +68,7 @@ $out = Join-Path $root "dist\WinPanel-$version"
 if (Test-Path $out) { Remove-Item $out -Recurse -Force }
 Write-Host "Pubblicazione dell'app..." -ForegroundColor Cyan
 $sc = if ($SelfContained) { "true" } else { "false" }
-dotnet publish (Join-Path $app "WinPanel.csproj") -c Release -r win-x64 --self-contained $sc -o $out -p:Version=$version
+dotnet publish (Join-Path $app "WinPanel.csproj") -c Release -r win-x64 --self-contained $sc -o $out
 if ($LASTEXITCODE -ne 0) { throw "pubblicazione dell'app non riuscita" }
 if (-not (Test-Path (Join-Path $out "firmware\winpanel.bin"))) { throw "il firmware non e' stato copiato nel pacchetto" }
 

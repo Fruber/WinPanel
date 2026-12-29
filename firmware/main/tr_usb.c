@@ -13,7 +13,9 @@ int usb_tr_write(const uint8_t *data, size_t len)
     if (!s_ok || !usb_serial_jtag_is_connected()) return -1;
     size_t done = 0;
     while (done < len) {
-        int n = usb_serial_jtag_write_bytes(data + done, len - done, pdMS_TO_TICKS(100));
+        /* a pezzi: un blocco piu' grande del buffer di trasmissione (4096) verrebbe rifiutato intero */
+        size_t part = len - done < 1024 ? len - done : 1024;
+        int n = usb_serial_jtag_write_bytes(data + done, part, pdMS_TO_TICKS(100));
         if (n <= 0) return -1;   /* il PC non legge: si scarta */
         done += n;
     }

@@ -53,6 +53,63 @@ static void ack(tr_id_t tr, const char *op, bool ok, const char *err, const char
     link_send_json_to(tr, o);
 }
 
+/* ---------- cattura dello schermo: l'app chiede "shot", poi scarica i pixel a pezzi con "shot_get" ---------- */
+
+#define SHOT_CHUNK 3072
+static lv_draw_buf_t *s_shot;
+static char s_shot_b64[SHOT_CHUNK * 4 / 3 + 8];
+
+static void shot_free(void)
+{
+    if (s_shot) lv_draw_buf_destroy(s_shot);
+    s_shot = NULL;
+}
+
+static void handle_shot(tr_id_t tr)
+{
+    if (UI_LOCK()) {
+        shot_free();
+        s_shot = lv_snapshot_take(lv_screen_active(), LV_COLOR_FORMAT_RGB565);
+        UI_UNLOCK();
+    }
+    cJSON *o = cJSON_CreateObject();
+    cJSON_AddStringToObject(o, "t", "ack");
+    cJSON_AddStringToObject(o, "op", "shot");
+    cJSON_AddBoolToObject(o, "ok", s_shot != NULL);
+    if (s_shot) {
+        cJSON_AddNumberToObject(o, "w", s_shot->header.w);
+        cJSON_AddNumberToObject(o, "h", s_shot->header.h);
+        cJSON_AddNumberToObject(o, "stride", s_shot->header.stride);
+        cJSON_AddNumberToObject(o, "size", s_shot->header.stride * s_shot->header.h);
+        cJSON_AddStringToObject(o, "fmt", "rgb565");
+    } else {
+        cJSON_AddStringToObject(o, "err", "memory");
+    }
+    link_send_json_to(tr, o);
+}
+
+static void handle_shot_get(tr_id_t tr, size_t off)
+{
+    cJSON *o = cJSON_CreateObject();
+    cJSON_AddStringToObject(o, "t", "ack");
+    cJSON_AddStringToObject(o, "op", "shot_get");
+    size_t size = s_shot ? s_shot->header.stride * s_shot->header.h : 0;
+    if (!s_shot || off >= size) {
+        cJSON_AddBoolToObject(o, "ok", false);
+        cJSON_AddStringToObject(o, "err", s_shot ? "offset" : "no_shot");
+    } else {
+        size_t n = size - off < SHOT_CHUNK ? size - off : SHOT_CHUNK;
+        size_t out = 0;
+        mbedtls_base64_encode((unsigned char *)s_shot_b64, sizeof(s_shot_b64), &out, s_shot->data + off, n);
+        s_shot_b64[out] = 0;
+        cJSON_AddBoolToObject(o, "ok", true);
+        cJSON_AddNumberToObject(o, "off", off);
+        cJSON_AddStringToObject(o, "d", s_shot_b64);
+        if (off + n >= size) shot_free();   /* ultimo pezzo: si libera la PSRAM */
+    }
+    link_send_json_to(tr, o);
+}
+
 static void send_hello(tr_id_t tr)
 {
     cJSON *o = cJSON_CreateObject();
@@ -311,6 +368,10 @@ void proto_handle(tr_id_t tr, char *line)
             vTaskDelay(pdMS_TO_TICKS(300));
             esp_restart();
         }
+    } else if (!strcmp(t, "shot")) {
+        handle_shot(tr);
+    } else if (!strcmp(t, "shot_get")) {
+        handle_shot_get(tr, (size_t)jnum(msg, "off", 0));
     } else if (!strcmp(t, "wifi")) {
         wifi_tr_set_credentials(jstr(msg, "ssid", ""), jstr(msg, "pass", ""));
         ack(tr, "wifi", true, NULL, NULL);

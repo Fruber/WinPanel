@@ -22,6 +22,8 @@ public sealed class NotificationBridge
     UserNotificationListener? _listener;
     readonly HashSet<uint> _seen = new();
     HttpListener? _http;
+    /// <summary>Schermata del pannello (PNG) per /screenshot.</summary>
+    public Func<Task<byte[]>>? Screenshot { get; set; }
     public event Action<PanelNotification>? Received;
     public event Action<string>? Removed;
     /// <summary>Richieste HTTP diverse da /notify: /page?id=..., /state?id=...&amp;on=true</summary>
@@ -144,6 +146,23 @@ public sealed class NotificationBridge
             try
             {
                 var cpath = ctx.Request.Url!.AbsolutePath.Trim('/').ToLowerInvariant();
+                if (cpath == "screenshot" && Screenshot != null)
+                {
+                    // schermata del pannello in PNG
+                    try
+                    {
+                        var png = await Screenshot();
+                        ctx.Response.ContentType = "image/png";
+                        await ctx.Response.OutputStream.WriteAsync(png);
+                    }
+                    catch (Exception ex)
+                    {
+                        ctx.Response.StatusCode = 503;
+                        await ctx.Response.OutputStream.WriteAsync(Encoding.UTF8.GetBytes(ex.Message));
+                    }
+                    ctx.Response.Close();
+                    continue;
+                }
                 if (cpath is "claude" or "claude/statusline")
                 {
                     using var cr = new StreamReader(ctx.Request.InputStream, Encoding.UTF8);

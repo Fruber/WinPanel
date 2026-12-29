@@ -36,15 +36,17 @@ quelle configurate. Le azioni "locali" (cambio pagina, luminosita', tema) sono g
 | `state` | `items`: `{ "<id pulsante>": {"on":bool,"label":str,"sub":str,"badge":str} }` | stato dinamico dei pulsanti (programma in esecuzione, muto, contatori) |
 | `stats` | `cpu`,`ram`,`gpu`,`disk` (%), `up`,`down` (byte/s), `ram_used`,`ram_total` (MB), `uptime` (s), `host` | dati per la pagina Stato |
 | `time` | `epoch` (UTC), `tz` (offset in secondi) | ora per l'orologio |
-| `media` | `title`,`artist`,`album`,`app`,`playing`,`pos`,`dur` | brano in riproduzione |
+| `media` | `title`,`artist`,`album`,`app`,`playing`,`pos`,`dur`,`art` | brano in riproduzione (`art`: id della copertina, usato dal pannello web) |
 | `volume` | `v` (0-100), `mute`, `mic_mute` | volume di sistema |
 | `notify` | `id`,`app`,`title`,`body`,`ts` | nuova notifica (toast + elenco) |
 | `claude` | `state` (`idle`,`working`,`waiting`,`done`), `project`, `detail`, `sessions`, `model`, `five_h`, `five_h_reset`, `week`, `week_reset` (%, epoch UTC; -1 = sconosciuto), `tokens_today`, `tokens_5h`, `ctx` | stato di Claude Code per la pagina `claude` |
 | `notify_clear` | `id` (assente = tutte) | rimozione notifiche |
 | `page` | `id` | mostra una pagina (es. cambio automatico per programma in primo piano) |
-| `set` | `theme`,`brightness`,`dim_after`,`dim_level`,`ble`,`name` | impostazioni del pannello |
+| `set` | `theme`,`brightness`,`dim_after`,`dim_level`,`lang` (`it`/`en`),`ble`,`name` | impostazioni del pannello (inviate anche a ogni collegamento) |
 | `wifi` | `ssid`,`pass` | credenziali WiFi (vuote = WiFi spento) |
 | `reboot` | | riavvio |
+| `shot` | | cattura dello schermo; risposta `ack` `op:"shot"` con `w`,`h`,`stride`,`size`,`fmt:"rgb565"` |
+| `shot_get` | `off` | pezzo della cattura (3072 byte); risposta `ack` `op:"shot_get"` con `off` e `d` (base64). Dopo l'ultimo pezzo il pannello libera la memoria |
 
 ## Pannello → PC
 
@@ -64,7 +66,7 @@ quelle configurate. Le azioni "locali" (cambio pagina, luminosita', tema) sono g
 
 ```json
 {
-  "theme": "midnight", "brightness": 80, "dim_after": 120, "dim_level": 10,
+  "theme": "midnight", "brightness": 80, "dim_after": 120, "dim_level": 10, "lang": "it",
   "pages": [
     { "id": "p1", "name": "Home", "type": "grid", "cols": 5, "rows": 3,
       "buttons": [
