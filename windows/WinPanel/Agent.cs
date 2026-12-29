@@ -145,6 +145,9 @@ public sealed class Agent
         return Link.SendAsync(msg);
     }
 
+    /// <summary>Pagina scelta nell'editor: la mostrano il pannello e i dispositivi del pannello web.</summary>
+    public Task ShowPageAsync(string id) => Out(new JsonObject { ["t"] = "page", ["id"] = id, ["src"] = "editor" });
+
     bool AnyClient => Link.IsConnected || Web.HasClients;
 
     void OnDismiss(string? id)

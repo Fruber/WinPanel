@@ -675,7 +675,7 @@ public partial class MainWindow : Window
         LoadPage();
         // il pannello mostra la stessa pagina (se e' gia' stata inviata)
         if (_page != null && App.Agent.Config.PanelPages.Any(p => p.Id == _page.Id))
-            _ = App.Agent.Link.SendAsync(new System.Text.Json.Nodes.JsonObject { ["t"] = "page", ["id"] = _page.Id });
+            _ = App.Agent.ShowPageAsync(_page.Id);
     }
 
     void AddPage_Click(object sender, RoutedEventArgs e)

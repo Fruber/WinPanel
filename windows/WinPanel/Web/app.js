@@ -153,7 +153,8 @@ function handle(m) {
       tick();
       break;
     case 'page':
-      if (prefs.follow) showPageId(m.id);
+      // dall'editor sul PC: sempre; dal programma in primo piano: solo se il dispositivo lo segue
+      if (prefs.follow || m.src === 'editor') showPageId(m.id);
       break;
   }
 }
