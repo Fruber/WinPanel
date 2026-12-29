@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -121,6 +122,119 @@ public static class WindowTools
         keybd_event(0x12, 0, 0, UIntPtr.Zero);   // Alt simulato: sblocca SetForegroundWindow
         keybd_event(0x12, 0, 2, UIntPtr.Zero);
         SetForegroundWindow(best);
+        return true;
+    }
+
+    // ------------------------------------------------------------------ programmi gia' aperti
+
+    /// <summary>Finestra visibile di primo livello: handle, processo, titolo, classe.</summary>
+    public readonly record struct Win(IntPtr Handle, string Proc, string Title, string Class);
+
+    /// <summary>Finestre visibili con titolo (una lettura per tutti i controlli dello stesso giro).</summary>
+    public static List<Win> Snapshot()
+    {
+        var list = new List<Win>();
+        var names = new Dictionary<uint, string>();
+        EnumWindows((h, _) =>
+        {
+            if (!IsWindowVisible(h)) return true;
+            var sb = new StringBuilder(512);
+            GetWindowText(h, sb, sb.Capacity);
+            if (sb.Length == 0) return true;
+            GetWindowThreadProcessId(h, out var pid);
+            if (!names.TryGetValue(pid, out var proc)) names[pid] = proc = ProcessName(pid);
+            list.Add(new Win(h, proc, sb.ToString(), WindowClass(h)));
+            return true;
+        }, IntPtr.Zero);
+        return list;
+    }
+
+    static readonly Dictionary<string, (string Target, string Args)> _lnk = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Destinazione e argomenti di un collegamento .lnk (letti una volta).</summary>
+    static (string Target, string Args) ResolveLnk(string path)
+    {
+        lock (_lnk)
+        {
+            if (_lnk.TryGetValue(path, out var r)) return r;
+            r = (path, "");
+            try
+            {
+                var t = Type.GetTypeFromProgID("WScript.Shell");
+                if (t != null)
+                {
+                    dynamic shell = Activator.CreateInstance(t)!;
+                    dynamic sc = shell.CreateShortcut(path);
+                    r = ((string)sc.TargetPath, (string)sc.Arguments);
+                }
+            }
+            catch { }
+            _lnk[path] = r;
+            return r;
+        }
+    }
+
+    static bool Is(string a, params string[] names) => names.Any(n => a.Equals(n, StringComparison.OrdinalIgnoreCase));
+    static bool Has(string a, params string[] parts) => parts.Any(n => a.Contains(n, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Come riconoscere le finestre del programma avviato da "path" (eseguibile o collegamento).
+    /// Non si guarda solo il nome del processo: Esplora file condivide explorer.exe con la barra delle applicazioni,
+    /// la Calcolatrice e le app dello Store hanno processi diversi, il Prompt gira dentro Terminale e le app web
+    /// (es. YouTube Music) hanno il processo del browser.</summary>
+    public static Func<Win, bool> MatcherFor(string path)
+    {
+        path = Environment.ExpandEnvironmentVariables(path);
+        var display = Path.GetFileNameWithoutExtension(path);
+        var target = path;
+        var args = "";
+        if (path.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase)) (target, args) = ResolveLnk(path);
+        var exe = Path.GetFileNameWithoutExtension(target);
+
+        // app web installate dal browser: processo del browser e titolo con il nome dell'app
+        if (Has(args, "--app-id=", "--app=") || Is(exe, "chrome_proxy", "msedge_proxy"))
+            return w => Is(w.Proc, "chrome", "msedge", "brave", "vivaldi") && Has(w.Title, display);
+
+        switch (exe.ToLowerInvariant())
+        {
+            case "explorer":
+                return w => Is(w.Proc, "explorer") && w.Class == "CabinetWClass";
+            case "control":
+                return w => Is(w.Proc, "explorer") && w.Class == "CabinetWClass" && Has(w.Title, "Pannello di controllo", "Control Panel");
+            case "calc":
+                return w => Is(w.Proc, "CalculatorApp", "ApplicationFrameHost") && Has(w.Title, "Calcolatrice", "Calculator");
+            case "cmd":
+                return w => (Is(w.Proc, "cmd", "conhost", "OpenConsole", "WindowsTerminal") || w.Class == "ConsoleWindowClass") &&
+                            Has(w.Title, "cmd.exe", "Prompt dei comandi", "Command Prompt");
+            case "powershell":
+            case "pwsh":
+                return w => (Is(w.Proc, exe, "conhost", "OpenConsole", "WindowsTerminal") || w.Class == "ConsoleWindowClass") &&
+                            Has(w.Title, "PowerShell");
+            case "wt":
+                return w => Is(w.Proc, "WindowsTerminal");
+            case "mspaint":
+                return w => Is(w.Proc, "mspaint", "PaintApp") || (Is(w.Proc, "ApplicationFrameHost") && Has(w.Title, "Paint"));
+            default:
+                return w => Is(w.Proc, exe) && w.Class != "Shell_TrayWnd";
+        }
+    }
+
+    /// <summary>Il programma ha una finestra aperta?</summary>
+    public static bool IsAppOpen(string path, List<Win> snapshot)
+    {
+        var m = MatcherFor(path);
+        return snapshot.Any(m);
+    }
+
+    /// <summary>Porta in primo piano una finestra del programma; false se non ne ha (allora va avviato).</summary>
+    public static bool FocusApp(string path)
+    {
+        var m = MatcherFor(path);
+        var w = Snapshot().FirstOrDefault(m);
+        if (w.Handle == IntPtr.Zero) return false;
+        if (IsIconic(w.Handle)) ShowWindow(w.Handle, 9);
+        keybd_event(0x12, 0, 0, UIntPtr.Zero);   // Alt simulato: sblocca SetForegroundWindow
+        keybd_event(0x12, 0, 2, UIntPtr.Zero);
+        SetForegroundWindow(w.Handle);
         return true;
     }
 

@@ -681,7 +681,7 @@ public sealed class ActionRunner
     static void Launch(ActionDef a)
     {
         var path = Environment.ExpandEnvironmentVariables(a.Path);
-        if (a.FocusIfRunning && WindowTools.Focus(WindowTools.ProcessNameFor(path))) return;
+        if (a.FocusIfRunning && WindowTools.FocusApp(path)) return;
         var psi = new ProcessStartInfo(path, a.Args) { UseShellExecute = true };
         if (!string.IsNullOrWhiteSpace(a.WorkDir)) psi.WorkingDirectory = Environment.ExpandEnvironmentVariables(a.WorkDir);
         else if (File.Exists(path)) psi.WorkingDirectory = Path.GetDirectoryName(path)!;

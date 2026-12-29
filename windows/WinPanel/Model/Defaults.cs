@@ -435,7 +435,7 @@ public static class Defaults
             {
                 Pos = 0, Label = "YouTube Music",
                 Icon = new IconRef { Kind = IconKind.File, Path = lnk, FullColor = true },
-                Action = new ActionDef { Type = ActionType.Launch, Path = lnk, FocusIfRunning = false },
+                Action = new ActionDef { Type = ActionType.Launch, Path = lnk },   // se e' gia' aperta la porta in primo piano
             }
             : new ButtonDef
             {

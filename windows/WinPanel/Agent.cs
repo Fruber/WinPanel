@@ -353,7 +353,7 @@ public sealed class Agent
     {
         var buttons = _config.PanelPages.Where(p => p.Type is "grid" or "claude").SelectMany(p => p.Buttons).ToList();
         var items = new JsonObject();
-        Process[]? procs = null;
+        List<WindowTools.Win>? wins = null;
         int vol = AudioControl.GetVolume();
         foreach (var b in buttons)
         {
@@ -361,8 +361,8 @@ public sealed class Agent
             switch (b.StateSource)
             {
                 case "running" when b.Action.Type == ActionType.Launch && b.Action.Path != "":
-                    procs ??= Process.GetProcesses();
-                    st = new JsonObject { ["on"] = WindowTools.IsRunning(WindowTools.ProcessNameFor(b.Action.Path), procs) };
+                    wins ??= WindowTools.Snapshot();
+                    st = new JsonObject { ["on"] = WindowTools.IsAppOpen(b.Action.Path, wins) };
                     break;
                 case "mute": st = new JsonObject { ["on"] = AudioControl.GetMute() }; break;
                 case "micmute": st = new JsonObject { ["on"] = AudioControl.GetMute(true) }; break;
@@ -386,7 +386,6 @@ public sealed class Agent
             }
             items[b.Id] = st;
         }
-        if (procs != null) foreach (var p in procs) p.Dispose();
         return items;
     }
 
