@@ -59,6 +59,9 @@ public sealed class WebPanel
 
     public WebPanel(Func<AppConfig> cfg) => _cfg = cfg;
 
+    /// <summary>Copertina del brano in riproduzione (dati e identificativo).</summary>
+    public Func<(byte[]? Data, string Id)>? ArtProvider { get; set; }
+
     public static string NewKey()
     {
         const string chars = "abcdefghijkmnpqrstuvwxyz23456789";
@@ -166,6 +169,8 @@ public sealed class WebPanel
             {
                 po["cols"] = p.Cols;
                 po["rows"] = p.Rows;
+                // pagina di un lettore (comandi multimediali o VLC): la webapp mostra anche il brano in riproduzione
+                if (p.Type == "grid" && p.Buttons.Any(b => b.Action.Type is ActionType.Media or ActionType.Vlc)) po["media"] = true;
                 var btns = new JsonArray();
                 foreach (var b in p.Buttons.OrderBy(b => b.Pos))
                 {
@@ -310,6 +315,15 @@ public sealed class WebPanel
                 var png = await GetIcon(key, q.TryGetValue("s", out var ss) && int.TryParse(ss, out var si) ? Math.Clamp(si, 32, 256) : 128);
                 if (png == null) await Respond(stream, 404, "text/plain", Array.Empty<byte>());
                 else await Respond(stream, 200, "image/png", png, "Cache-Control: private, max-age=86400");
+                return;
+            }
+            if (path == "/art")
+            {
+                if (!KeyOk(q)) { await Respond(stream, 403, "text/plain", Array.Empty<byte>()); return; }
+                var art = ArtProvider?.Invoke() ?? (null, "");
+                if (art.Data == null) { await Respond(stream, 404, "text/plain", Array.Empty<byte>()); return; }
+                var ctype = art.Data.Length > 3 && art.Data[0] == 0x89 && art.Data[1] == 0x50 ? "image/png" : "image/jpeg";
+                await Respond(stream, 200, ctype, art.Data, "Cache-Control: private, max-age=86400");
                 return;
             }
             if (path is "/app-192.png" or "/app-512.png")

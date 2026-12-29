@@ -217,7 +217,14 @@ function buildPages(wantId) {
     host.appendChild(sec);
     p._el = sec;
     switch (p.type) {
-      case 'grid': sec.appendChild(makeGrid(p, 0)); break;
+      case 'grid':
+        if (p.media) {
+          // pagina di un lettore: brano in riproduzione sopra i pulsanti
+          const wrap = el('div', 'mpage');
+          wrap.append(buildStrip(), makeGrid(p, 0));
+          sec.appendChild(wrap);
+        } else sec.appendChild(makeGrid(p, 0));
+        break;
       case 'media': buildMedia(sec); break;
       case 'stats': buildStats(sec); break;
       case 'notifications': buildNotifs(sec); break;
@@ -403,6 +410,9 @@ function buildMedia(sec) {
   const v = {};
   const root = el('div', 'media');
   const now = el('div', 'card now');
+  const top = el('div', 'top');
+  v.cover = makeCover();
+  const info = el('div', 'info');
   v.app = el('div', 'app');
   v.ttl = el('div', 'ttl');
   v.art = el('div', 'art');
@@ -422,7 +432,9 @@ function buildMedia(sec) {
   };
   v.play = mk('big', ICONS.play, 'media.playpause');
   ctrls.append(mk('', ICONS.prev, 'media.prev'), v.play, mk('', ICONS.next, 'media.next'));
-  now.append(v.app, v.ttl, v.art, prog, ctrls);
+  info.append(v.app, v.ttl, v.art, prog);
+  top.append(v.cover, info);
+  now.append(top, ctrls);
 
   const vol = el('div', 'card vol');
   v.mute = el('button', 'tog');
@@ -461,13 +473,65 @@ function mediaPos() {
   return m.dur ? Math.min(p, m.dur) : p;
 }
 
+const NOTE = svg('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>');
+
+function makeCover() {
+  const c = el('div', 'cover');
+  c.innerHTML = NOTE;
+  return c;
+}
+
+/** Copertina del brano (dal PC), o la nota se non c'e'. */
+function setCover(c) {
+  const m = S.media;
+  const id = m && m.art ? m.art : '';
+  if (c._id === id) return;
+  c._id = id;
+  if (id) {
+    c.style.backgroundImage = `url("/art?k=${encodeURIComponent(key)}&v=${id}")`;
+    c.innerHTML = '';
+  } else {
+    c.style.backgroundImage = '';
+    c.innerHTML = NOTE;
+  }
+}
+
+/** Riquadro compatto del brano in riproduzione (pagine dei lettori). */
+function buildStrip() {
+  const v = {};
+  const st = el('div', 'card strip');
+  v.cover = makeCover();
+  const si = el('div', 'si');
+  v.ttl = el('div', 'st');
+  v.sub = el('div', 'ss');
+  const prog = el('div', 'prog');
+  v.pos = el('span');
+  const bar = el('div', 'bar');
+  v.bar = el('i');
+  bar.appendChild(v.bar);
+  v.dur = el('span');
+  prog.append(v.pos, bar, v.dur);
+  si.append(v.ttl, v.sub, prog);
+  st.append(v.cover, si);
+  (S.views.strip = S.views.strip || []).push(v);
+  return st;
+}
+
 function updateMedia() {
+  for (const v of S.views.strip || []) {
+    const m = S.media;
+    setCover(v.cover);
+    v.ttl.textContent = m ? m.title || m.app : 'Nessuna riproduzione';
+    v.sub.textContent = m ? [m.artist, m.album].filter(Boolean).join(' · ') : '';
+    updateMediaPos(v);
+  }
   for (const v of S.views.media || []) {
     const m = S.media;
     v.app.textContent = m ? m.app || 'In riproduzione' : 'Nessuna riproduzione';
     v.ttl.textContent = m ? m.title || '' : '';
     v.art.textContent = m ? [m.artist, m.album].filter(Boolean).join(' · ') : '';
     v.play.innerHTML = m && m.playing ? ICONS.pause : ICONS.play;
+    setCover(v.cover);
     updateMediaPos(v);
     const vol = S.volume;
     if (Date.now() - S.dragVol > 1500) {
@@ -860,6 +924,7 @@ document.addEventListener('visibilitychange', () => {
 function tick() {
   updateClock();
   for (const v of S.views.media || []) updateMediaPos(v);
+  for (const v of S.views.strip || []) updateMediaPos(v);
 }
 setInterval(tick, 1000);
 setInterval(() => { if (S.notifs.length) updateNotifs(); }, 60000);

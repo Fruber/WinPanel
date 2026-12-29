@@ -42,7 +42,7 @@ public sealed class Agent
         _config = cfg;
         _runner = new ActionRunner(Media);
         Link = new PanelLink(() => _config);
-        Web = new WebPanel(() => _config);
+        Web = new WebPanel(() => _config) { ArtProvider = () => Media.Art };
         Web.Pressed += OnPressed;
         Web.Command += (c, v) => OnCommand(c, v, true);
         Web.NotificationDismissed += OnDismiss;
@@ -325,7 +325,7 @@ public sealed class Agent
         : new JsonObject
         {
             ["t"] = "media", ["title"] = Trim(m.Title, 94), ["artist"] = Trim(m.Artist, 62), ["album"] = Trim(m.Album, 62),
-            ["app"] = Trim(m.App, 30), ["playing"] = m.Playing, ["pos"] = m.Pos, ["dur"] = m.Dur,
+            ["app"] = Trim(m.App, 30), ["playing"] = m.Playing, ["pos"] = m.Pos, ["dur"] = m.Dur, ["art"] = m.ArtId,
         };
 
     async Task PushStats()

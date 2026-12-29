@@ -73,7 +73,22 @@ body.light .btn.down { filter: brightness(.85); }
 
 /* ---------------- multimedia ---------------- */
 .media { display: flex; flex-direction: column; gap: var(--gap); height: 100%; }
-.media .card.now { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1.2vmin; min-height: 0; }
+.media .card.now { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 2vmin; min-height: 0; }
+.media .top { display: flex; align-items: center; gap: clamp(14px, 3.5vmin, 36px); min-height: 0; }
+.media .top .cover { width: clamp(96px, 34vmin, 320px); }
+.media .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1.2vmin; }
+.cover { aspect-ratio: 1; flex: none; border-radius: calc(var(--radius) * .8); background: var(--surface2) center / cover no-repeat;
+  display: grid; place-items: center; color: var(--muted); font-size: 2.2em; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+.cover svg { width: 40%; height: 40%; }
+/* pagine dei lettori: brano in riproduzione sopra i pulsanti */
+.mpage { display: grid; grid-template-rows: clamp(78px, 24%, 150px) minmax(0, 1fr); gap: var(--gap); height: 100%; }
+.mpage > .grid { height: 100%; min-height: 0; }
+.strip { display: flex; align-items: center; gap: clamp(12px, 2.5vmin, 22px); padding: clamp(8px, 1.6vmin, 14px); min-height: 0; overflow: hidden; }
+.strip .cover { height: 100%; width: auto; box-shadow: none; }
+.strip .si { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .6vmin; }
+.strip .st { font-weight: 700; font-size: clamp(15px, 3vmin, 26px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.strip .ss { color: var(--primary); font-size: clamp(12px, 2.2vmin, 18px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.strip .prog { margin-top: .4vmin; }
 .media .app { font-size: clamp(12px, 2.2vmin, 18px); color: var(--muted); }
 .media .ttl { font-size: clamp(20px, 5vmin, 46px); font-weight: 700; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .media .art { font-size: clamp(15px, 3vmin, 28px); color: var(--primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

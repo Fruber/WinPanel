@@ -174,6 +174,9 @@ public static class WindowTools
         }
     }
 
+    /// <summary>Argomenti di un collegamento .lnk.</summary>
+    public static string ShortcutArgs(string lnk) => ResolveLnk(lnk).Args;
+
     static bool Is(string a, params string[] names) => names.Any(n => a.Equals(n, StringComparison.OrdinalIgnoreCase));
     static bool Has(string a, params string[] parts) => parts.Any(n => a.Contains(n, StringComparison.OrdinalIgnoreCase));
 
