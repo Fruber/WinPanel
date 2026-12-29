@@ -721,7 +721,10 @@ function fillPageList() {
 function updateInfo() {
   const host = S.cfg ? S.cfg.host : '';
   $('#info').textContent = (S.connected ? `Collegato a ${host || 'PC'}` : 'Non collegato') +
-    ` · ${location.host}. Per un'app a tutto schermo aggiungi questa pagina alla schermata Home dal menu del browser.`;
+    ` · ${location.host}. ` + (window.isSecureContext
+      ? "Per averla come app usa «Installa app» o «Aggiungi a schermata Home» dal menu del browser."
+      : "Il browser non la considera sicura (HTTP): per «Installa app» in Chrome abilita questo indirizzo in " +
+        "chrome://flags › «Insecure origins treated as secure».");
 }
 
 $('#themeSel').onchange = (e) => { prefs.theme = e.target.value; savePrefs(); applyTheme(); };
@@ -795,6 +798,10 @@ addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') nextPage();
   else if (e.key === 'ArrowLeft') prevPage();
 });
+
+// service worker: rende la webapp installabile (solo in un contesto sicuro: HTTPS, localhost o indirizzo
+// abilitato in chrome://flags)
+if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
 keepAwake();
 updateClock();

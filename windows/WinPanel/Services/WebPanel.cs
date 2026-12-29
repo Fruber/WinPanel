@@ -307,7 +307,8 @@ public sealed class WebPanel
                 var t = Themes.Get(_cfg().Theme);
                 var m = new JsonObject
                 {
-                    ["name"] = "WinPanel", ["short_name"] = "WinPanel", ["start_url"] = "/", ["scope"] = "/",
+                    ["id"] = "/", ["name"] = "WinPanel", ["short_name"] = "WinPanel", ["start_url"] = "/", ["scope"] = "/",
+                    ["description"] = "Pannello di comandi per il PC",
                     ["display"] = "fullscreen", ["display_override"] = new JsonArray("fullscreen", "standalone"),
                     ["orientation"] = "any", ["background_color"] = Hex(t.Bg), ["theme_color"] = Hex(t.Bg),
                     ["icons"] = new JsonArray(
@@ -325,7 +326,7 @@ public sealed class WebPanel
                 ".html" => "text/html; charset=utf-8", ".js" => "text/javascript; charset=utf-8",
                 ".css" => "text/css; charset=utf-8", ".svg" => "image/svg+xml", _ => "application/octet-stream",
             };
-            await Respond(stream, 200, type, data, "Cache-Control: no-cache");
+            await Respond(stream, 200, type, data, file == "sw.js" ? "Cache-Control: no-cache\r\nService-Worker-Allowed: /" : "Cache-Control: no-cache");
         }
         catch { }
         finally
