@@ -42,6 +42,7 @@ public partial class MainWindow : Window
         foreach (var (v, l) in DimOptions) DimBox.Items.Add(new ComboBoxItem { Content = l, Tag = v });
         StateBox.ItemsSource = StateOptions.Select(s => new ComboBoxItem { Content = s.Label, Tag = s.Key }).ToList();
         BuildSwatches();
+        AutoPageBox.IsChecked = App.Agent.Config.AutoPageSwitch;
 
         App.Agent.Link.StateChanged += () => Dispatcher.BeginInvoke(UpdateStatus);
         App.Agent.Link.Progress += (p, text) => Dispatcher.BeginInvoke(() => ShowProgress(p, text));
@@ -842,10 +843,21 @@ public partial class MainWindow : Window
         finally { SaveBtn.IsEnabled = true; }
     }
 
+    /// <summary>Si applica subito (non serve "Salva"): e' un'impostazione dell'app, non delle pagine.</summary>
+    void AutoPage_Click(object sender, RoutedEventArgs e)
+    {
+        bool on = AutoPageBox.IsChecked == true;
+        if (App.Agent.Config.AutoPageSwitch == on) return;
+        App.Agent.Config.AutoPageSwitch = on;
+        _cfg.AutoPageSwitch = on;
+        App.Agent.Config.Save();
+    }
+
     void Device_Click(object sender, RoutedEventArgs e)
     {
         var d = new DeviceWindow(_cfg) { Owner = this };
         d.ShowDialog();
+        AutoPageBox.IsChecked = App.Agent.Config.AutoPageSwitch;
         if (d.ConfigChanged) SetDirty();
     }
 

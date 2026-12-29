@@ -93,6 +93,7 @@ public sealed class Agent
         cfg.WebEnabled = _config.WebEnabled;
         cfg.WebPort = _config.WebPort;
         cfg.WebKey = _config.WebKey;
+        cfg.AutoPageSwitch = _config.AutoPageSwitch;   // si cambia dalla barra in alto o dalla finestra del pannello
         _config = cfg;
         cfg.Save();
         lock (_sentState) _sentState.Clear();

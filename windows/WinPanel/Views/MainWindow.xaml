@@ -22,6 +22,9 @@
                         <TextBlock x:Name="StatusText" Text="Ricerca del pannello..." VerticalAlignment="Center"/>
                     </StackPanel>
                 </Border>
+                <CheckBox x:Name="AutoPageBox" DockPanel.Dock="Left" Margin="18,0,0,0" VerticalAlignment="Center"
+                          Content="Cambio pagina automatico" Checked="AutoPage_Click" Unchecked="AutoPage_Click"
+                          ToolTip="Il pannello (e il pannello web) mostra la pagina del programma in primo piano"/>
                 <Button Content="Esci" DockPanel.Dock="Right" Click="Exit_Click" Style="{StaticResource Danger}" Margin="6,0,0,0"
                         VerticalAlignment="Center" ToolTip="Chiude WinPanel (il pannello smette di funzionare)"/>
                 <Button Content="Log" DockPanel.Dock="Right" Click="Log_Click" VerticalAlignment="Center"/>
