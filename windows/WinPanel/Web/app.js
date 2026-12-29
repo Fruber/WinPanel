@@ -174,11 +174,26 @@ function applyTheme() {
   $('meta[name=theme-color]').setAttribute('content', t.bg);
 }
 
+/** Griglia dei temi: il primo segue il tema scelto sul PC, gli altri valgono solo per questo dispositivo. */
 function fillThemeSelect() {
-  const s = $('#themeSel');
-  s.length = 1;
-  for (const t of Object.values(S.themes)) s.add(new Option(t.name, t.id));
-  s.value = S.themes[prefs.theme] ? prefs.theme : '';
+  const g = $('#themeGrid');
+  g.textContent = '';
+  const pc = S.cfg && S.themes[S.cfg.theme];
+  const cur = S.themes[prefs.theme] ? prefs.theme : '';
+  const tile = (t, id, label, note) => {
+    const b = el('button', 'th' + (id === cur ? ' cur' : ''));
+    b.style.background = `linear-gradient(90deg, ${t.bg}, ${t.surface2})`;
+    b.style.color = t.text;
+    const d1 = el('i'); d1.style.background = t.primary;
+    const d2 = el('i'); d2.style.background = t.accent;
+    b.append(d1, d2);
+    if (note) b.appendChild(el('small', null, note));
+    b.appendChild(document.createTextNode(label));
+    b.onclick = () => { prefs.theme = id; savePrefs(); applyTheme(); fillThemeSelect(); };
+    g.appendChild(b);
+  };
+  if (pc) tile(pc, '', pc.name, 'Come sul PC');
+  for (const t of Object.values(S.themes)) tile(t, t.id, t.name);
 }
 
 function contrast(hex) {
@@ -704,18 +719,24 @@ function updateClaude() {
 
 // ------------------------------------------------------------------ menu, salvaschermo, toast
 
-function openDrawer() { fillPageList(); updateInfo(); $('#drawer').classList.remove('hidden'); }
+function openDrawer() { closePicker(); fillThemeSelect(); updateInfo(); $('#drawer').classList.remove('hidden'); }
 function closeDrawer() { $('#drawer').classList.add('hidden'); }
 $('#menuBtn').onclick = openDrawer;
-$('#title').onclick = openDrawer;
+
+// tendina delle pagine sotto il titolo
+function openPicker() { fillPageList(); $('#picker').classList.remove('hidden'); const c = $('#pickerList .cur'); if (c) c.scrollIntoView({ block: 'center' }); }
+function closePicker() { $('#picker').classList.add('hidden'); }
+$('#title').onclick = () => ($('#picker').classList.contains('hidden') ? openPicker() : closePicker());
+$('#picker').addEventListener('click', (e) => { if (e.target.id === 'picker') closePicker(); });
 $('#drawer').addEventListener('click', (e) => { if (e.target.id === 'drawer' || e.target.closest('[data-close]')) closeDrawer(); });
 
 function fillPageList() {
-  const l = $('#pageList');
+  const l = $('#pickerList');
   l.textContent = '';
   S.pages.forEach((p, i) => {
-    const b = el('button', i === S.cur ? 'cur' : '', p.name);
-    b.onclick = () => { showIndex(i, i > S.cur ? 1 : -1); closeDrawer(); };
+    const b = el('button', i === S.cur ? 'cur' : '');
+    b.append(el('i'), document.createTextNode(p.name));
+    b.onclick = () => { closePicker(); showIndex(i, i > S.cur ? 1 : -1); };
     l.appendChild(b);
   });
 }
@@ -729,7 +750,6 @@ function updateInfo() {
         "chrome://flags › «Insecure origins treated as secure».");
 }
 
-$('#themeSel').onchange = (e) => { prefs.theme = e.target.value; savePrefs(); applyTheme(); };
 for (const [id, k] of [['optVibe', 'vibe'], ['optFull', 'autoFull']]) {
   const c = $('#' + id);
   c.checked = !!prefs[k];

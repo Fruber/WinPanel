@@ -34,12 +34,10 @@
 
 <div id="drawer" class="sheet hidden">
   <div class="sheetBody">
-    <div class="sheetHead"><b>Pagine</b><button class="close" data-close>✕</button></div>
-    <div id="pageList"></div>
-    <div class="sheetHead"><b>Impostazioni di questo dispositivo</b></div>
-    <label class="row">Tema
-      <select id="themeSel"><option value="">Come sul PC</option></select>
-    </label>
+    <div class="sheetHead"><b>Impostazioni</b><button class="close" data-close>✕</button></div>
+    <div class="secTitle">TEMA</div>
+    <div id="themeGrid"></div>
+    <div class="secTitle">QUESTO DISPOSITIVO</div>
     <label class="row"><span>Vibrazione alla pressione</span><input type="checkbox" id="optVibe"></label>
     <label class="row"><span>Schermo intero automatico (al primo tocco)</span><input type="checkbox" id="optFull"></label>
     <div class="btnRow">
@@ -50,6 +48,8 @@
     <p class="hint" id="info"></p>
   </div>
 </div>
+
+<div id="picker" class="hidden"><div id="pickerList"></div></div>
 
 <div id="login" class="overlay hidden">
   <div class="card">
