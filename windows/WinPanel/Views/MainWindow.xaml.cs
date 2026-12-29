@@ -43,6 +43,7 @@ public partial class MainWindow : Window
         StateBox.ItemsSource = StateOptions.Select(s => new ComboBoxItem { Content = s.Label, Tag = s.Key }).ToList();
         BuildSwatches();
         AutoPageBox.IsChecked = App.Agent.Config.AutoPageSwitch;
+        UpdateAutoPageTip();
 
         App.Agent.Link.StateChanged += () => Dispatcher.BeginInvoke(UpdateStatus);
         App.Agent.Link.Progress += (p, text) => Dispatcher.BeginInvoke(() => ShowProgress(p, text));
@@ -847,11 +848,16 @@ public partial class MainWindow : Window
     void AutoPage_Click(object sender, RoutedEventArgs e)
     {
         bool on = AutoPageBox.IsChecked == true;
+        UpdateAutoPageTip();
         if (App.Agent.Config.AutoPageSwitch == on) return;
         App.Agent.Config.AutoPageSwitch = on;
         _cfg.AutoPageSwitch = on;
         App.Agent.Config.Save();
     }
+
+    void UpdateAutoPageTip() => AutoPageBox.ToolTip = AutoPageBox.IsChecked == true
+        ? "Cambio pagina automatico: attivo (il pannello mostra la pagina del programma in primo piano)"
+        : "Cambio pagina automatico: spento";
 
     void Device_Click(object sender, RoutedEventArgs e)
     {

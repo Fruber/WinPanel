@@ -15,16 +15,35 @@
             <DockPanel Margin="16,0" LastChildFill="False">
                 <Image Source="/Assets/app.ico" Width="28" Height="28" DockPanel.Dock="Left" Margin="0,0,10,0"/>
                 <TextBlock Text="WinPanel" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center" DockPanel.Dock="Left"/>
-                <Border x:Name="StatusPill" DockPanel.Dock="Left" Margin="22,0,0,0" VerticalAlignment="Center"
+                <!-- cambio pagina automatico: icona accesa (colore d'accento) o spenta -->
+                <ToggleButton x:Name="AutoPageBox" DockPanel.Dock="Left" Margin="14,0,0,0" VerticalAlignment="Center"
+                              Checked="AutoPage_Click" Unchecked="AutoPage_Click" Cursor="Hand"
+                              AutomationProperties.Name="Cambio pagina automatico">
+                    <ToggleButton.Template>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border x:Name="b" Width="34" Height="34" CornerRadius="17" Background="Transparent">
+                                <TextBlock x:Name="g" Text="&#xE8AB;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="g" Property="Foreground" Value="{StaticResource Accent}"/>
+                                    <Setter TargetName="b" Property="Background" Value="{StaticResource Panel2}"/>
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="b" Property="Background" Value="{StaticResource Panel2}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </ToggleButton.Template>
+                </ToggleButton>
+                <Border x:Name="StatusPill" DockPanel.Dock="Left" Margin="10,0,0,0" VerticalAlignment="Center"
                         Background="{StaticResource Panel2}" CornerRadius="14" Padding="12,5">
                     <StackPanel Orientation="Horizontal">
                         <Ellipse x:Name="StatusDot" Width="9" Height="9" Fill="{StaticResource Muted}" Margin="0,0,8,0"/>
                         <TextBlock x:Name="StatusText" Text="Ricerca del pannello..." VerticalAlignment="Center"/>
                     </StackPanel>
                 </Border>
-                <CheckBox x:Name="AutoPageBox" DockPanel.Dock="Left" Margin="18,0,0,0" VerticalAlignment="Center"
-                          Content="Cambio pagina automatico" Checked="AutoPage_Click" Unchecked="AutoPage_Click"
-                          ToolTip="Il pannello (e il pannello web) mostra la pagina del programma in primo piano"/>
                 <Button Content="Esci" DockPanel.Dock="Right" Click="Exit_Click" Style="{StaticResource Danger}" Margin="6,0,0,0"
                         VerticalAlignment="Center" ToolTip="Chiude WinPanel (il pannello smette di funzionare)"/>
                 <Button Content="Log" DockPanel.Dock="Right" Click="Log_Click" VerticalAlignment="Center"/>

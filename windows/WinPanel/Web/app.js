@@ -730,7 +730,7 @@ function updateInfo() {
 }
 
 $('#themeSel').onchange = (e) => { prefs.theme = e.target.value; savePrefs(); applyTheme(); };
-for (const [id, k] of [['optFollow', 'follow'], ['optVibe', 'vibe'], ['optFull', 'autoFull']]) {
+for (const [id, k] of [['optVibe', 'vibe'], ['optFull', 'autoFull']]) {
   const c = $('#' + id);
   c.checked = !!prefs[k];
   c.onchange = () => { prefs[k] = c.checked; savePrefs(); };
@@ -753,6 +753,20 @@ $('#fullTop').onclick = () => {
   else { autoFullOff = false; goFull(false); }
 };
 document.addEventListener('fullscreenchange', updateFullIcon);
+
+// cambio pagina automatico (segue il programma in primo piano sul PC), per questo dispositivo
+function updateFollowIcon() {
+  const b = $('#followTop');
+  b.classList.toggle('on', !!prefs.follow);
+  b.title = prefs.follow ? 'Cambio pagina automatico: attivo' : 'Cambio pagina automatico: spento';
+  b.setAttribute('aria-pressed', prefs.follow ? 'true' : 'false');
+}
+$('#followTop').onclick = () => {
+  prefs.follow = !prefs.follow;
+  savePrefs();
+  updateFollowIcon();
+  toast(prefs.follow ? 'Cambio pagina automatico attivo' : 'Cambio pagina automatico spento');
+};
 $('#saverBtn').onclick = () => { closeDrawer(); showSaver(); };
 $('#forgetBtn').onclick = () => {
   localStorage.removeItem('wp.key');
@@ -852,5 +866,6 @@ if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWor
 
 keepAwake();
 updateFullIcon();
+updateFollowIcon();
 updateClock();
 connect();
