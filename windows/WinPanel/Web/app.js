@@ -684,6 +684,7 @@ function updateClaude() {
   const [color, txt, icon] = map[st] || ['var(--muted)', 'Inattivo', ICONS.pause];
   for (const v of S.views.claude || []) {
     v.dot.style.background = color;
+    v.dot.style.color = color;   // alone dello stesso colore (currentColor)
     v.dot.classList.toggle('pulse', st === 'working' || st === 'waiting');
     v.state.textContent = txt;
     v.state.style.color = color;
@@ -733,7 +734,21 @@ for (const [id, k] of [['optFollow', 'follow'], ['optVibe', 'vibe'], ['optFull',
   c.checked = !!prefs[k];
   c.onchange = () => { prefs[k] = c.checked; savePrefs(); };
 }
-$('#fullBtn').onclick = () => { goFull(true); closeDrawer(); };
+// icona nella barra in alto: entra/esce dallo schermo intero
+const FULL_IN = '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
+const FULL_OUT = '<svg viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>';
+function updateFullIcon() {
+  const b = $('#fullTop');
+  if (!document.documentElement.requestFullscreen || launchedFull()) { b.classList.add('hidden'); return; }
+  const on = !!document.fullscreenElement;
+  b.innerHTML = on ? FULL_OUT : FULL_IN;
+  b.title = on ? 'Esci dallo schermo intero' : 'Schermo intero';
+}
+$('#fullTop').onclick = () => {
+  if (document.fullscreenElement) goFull(true);
+  else { autoFullOff = false; goFull(false); }
+};
+document.addEventListener('fullscreenchange', updateFullIcon);
 $('#saverBtn').onclick = () => { closeDrawer(); showSaver(); };
 $('#forgetBtn').onclick = () => {
   localStorage.removeItem('wp.key');
@@ -755,7 +770,8 @@ function goFull(force) {
 }
 // tutto schermo al primo tocco (e di nuovo dopo esserne usciti), se il browser non l'ha gia' aperta cosi'
 const launchedFull = () => matchMedia('(display-mode: fullscreen)').matches;
-addEventListener('pointerdown', () => {
+addEventListener('pointerdown', (e) => {
+  if (e.target.closest && e.target.closest('#fullTop')) return;   // l'icona lo gestisce da se'
   if (prefs.autoFull && !autoFullOff && !document.fullscreenElement && !launchedFull()) goFull(false);
 }, { capture: true });
 
@@ -831,5 +847,6 @@ addEventListener('keydown', (e) => {
 if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
 keepAwake();
+updateFullIcon();
 updateClock();
 connect();
