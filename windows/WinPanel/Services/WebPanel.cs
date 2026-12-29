@@ -327,7 +327,8 @@ public sealed class WebPanel
                 {
                     ["id"] = "/", ["name"] = "WinPanel", ["short_name"] = "WinPanel", ["start_url"] = "/", ["scope"] = "/",
                     ["description"] = "Pannello di comandi per il PC",
-                    ["display"] = "fullscreen", ["display_override"] = new JsonArray("fullscreen", "standalone"),
+                    // standalone: il tutto schermo lo gestisce la pagina (icona nella barra), cosi' se ne puo' anche uscire
+                    ["display"] = "standalone",
                     ["orientation"] = "any", ["background_color"] = Hex(t.Bg), ["theme_color"] = Hex(t.Bg),
                     ["icons"] = new JsonArray(
                         new JsonObject { ["src"] = "/app-192.png", ["sizes"] = "192x192", ["type"] = "image/png" },

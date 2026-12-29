@@ -739,13 +739,16 @@ const FULL_IN = '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M
 const FULL_OUT = '<svg viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>';
 function updateFullIcon() {
   const b = $('#fullTop');
-  if (!document.documentElement.requestFullscreen || launchedFull()) { b.classList.add('hidden'); return; }
-  const on = !!document.fullscreenElement;
+  if (!document.documentElement.requestFullscreen) { b.classList.add('hidden'); return; }
+  const on = !!document.fullscreenElement || launchedFull();
   b.innerHTML = on ? FULL_OUT : FULL_IN;
+  b.classList.toggle('exit', on);
   b.title = on ? 'Esci dallo schermo intero' : 'Schermo intero';
+  b.setAttribute('aria-label', b.title);
 }
 $('#fullTop').onclick = () => {
   if (document.fullscreenElement) goFull(true);
+  else if (launchedFull()) toast("Aperta a tutto schermo dal sistema: chiudila o reinstallala per la modalità con l'icona");
   else { autoFullOff = false; goFull(false); }
 };
 document.addEventListener('fullscreenchange', updateFullIcon);
