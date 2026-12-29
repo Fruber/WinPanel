@@ -73,7 +73,7 @@ static void send_press(btn_t *b, bool lng)
     cJSON_AddStringToObject(o, "page", b->page);
     if (lng) cJSON_AddBoolToObject(o, "long", true);
     link_send_json(o);
-    if (!link_host()[0]) ui_toast("PC non collegato");
+    if (!link_host()[0]) ui_toast(TR("PC non collegato", "PC not connected"));
 }
 
 static void btn_cb(lv_event_t *e)

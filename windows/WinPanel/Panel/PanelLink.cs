@@ -37,6 +37,8 @@ public sealed class PanelLink
     public PanelInfo? Info { get; private set; }
     public string Channel => _t == null ? "" : $"{ChannelName(_t.Kind)} ({_t.Description})";
     public bool IsConnected => State is LinkState.Connected or LinkState.Syncing;
+    /// <summary>Porta COM del collegamento USB attuale ("" se non e' USB).</summary>
+    public string UsbPort => _t?.Kind == "usb" ? _t.Description : "";
 
     public event Action? StateChanged;
     public event Action? Connected;                          // dopo hello e sincronizzazione
@@ -112,8 +114,8 @@ public sealed class PanelLink
                     continue;
                 }
                 _t = t;
-                Log.Write($"Collegato al pannello {Info?.Name} via {Channel}, firmware {Info?.Fw}" +
-                          (Info?.Reset is "panic" or "int_wdt" or "task_wdt" or "wdt" or "brownout" ? $" (ultimo riavvio: {Info.Reset}!)" : ""));
+                Log.Write(Loc.T($"Collegato al pannello {Info?.Name} via {Channel}, firmware {Info?.Fw}", $"Connected to panel {Info?.Name} via {Channel}, firmware {Info?.Fw}") +
+                          (Info?.Reset is "panic" or "int_wdt" or "task_wdt" or "wdt" or "brownout" ? Loc.T($" (ultimo riavvio: {Info.Reset}!)", $" (last restart: {Info.Reset}!)") : ""));
                 SetState(LinkState.Connected);
                 await SyncAsync(false);
                 Connected?.Invoke();
@@ -124,14 +126,14 @@ public sealed class PanelLink
                     await Task.Delay(5000, ct);
                     if ((DateTime.UtcNow - _lastRx).TotalSeconds > 15)
                     {
-                        Log.Write("Pannello non risponde: riconnessione");
+                        Log.Write(Loc.T("Pannello non risponde: riconnessione", "Panel not responding: reconnecting"));
                         break;
                     }
                     try { await SendAsync(new JsonObject { ["t"] = "ping" }); } catch { break; }
                 }
             }
             catch (OperationCanceledException) { break; }
-            catch (Exception ex) { Log.Write($"Collegamento: {ex.Message}"); }
+            catch (Exception ex) { Log.Write(Loc.T($"Collegamento: {ex.Message}", $"Connection: {ex.Message}")); }
             _t?.Dispose();
             _t = null;
             Info = null;
@@ -205,7 +207,7 @@ public sealed class PanelLink
         }
         catch (Exception ex)
         {
-            Log.Write($"Tentativo {t?.Kind} {t?.Description}: {ex.Message}");
+            Log.Write(Loc.T($"Tentativo {t?.Kind} {t?.Description}: {ex.Message}", $"Attempt {t?.Kind} {t?.Description}: {ex.Message}"));
             if (t != null)
             {
                 t.LineReceived -= OnLine;
@@ -270,7 +272,7 @@ public sealed class PanelLink
                 case "log": Log.Write("[pannello] " + Str(o, "m")); break;
             }
         }
-        catch (Exception ex) { Log.Write($"Messaggio {t}: {ex.Message}"); }
+        catch (Exception ex) { Log.Write(Loc.T($"Messaggio {t}: {ex.Message}", $"Message {t}: {ex.Message}")); }
     }
 
     public async Task SendAsync(JsonObject msg)
@@ -289,7 +291,7 @@ public sealed class PanelLink
         if (await Task.WhenAny(tcs.Task, Task.Delay(timeoutMs)) != tcs.Task)
         {
             _waits.TryRemove(op, out _);
-            throw new TimeoutException($"il pannello non ha confermato '{op}'");
+            throw new TimeoutException(Loc.T($"il pannello non ha confermato '{op}'", $"the panel did not confirm '{op}'"));
         }
         var r = await tcs.Task;
         if (!(r["ok"]?.GetValue<bool>() ?? false)) throw new Exception($"{op}: {Str(r, "err")}");
@@ -322,12 +324,12 @@ public sealed class PanelLink
                 Progress?.Invoke(100, "Invio configurazione...");
                 await RequestAsync(new JsonObject { ["t"] = "cfg", ["hash"] = hash, ["data"] = layout }, "cfg", 30000);
                 Info.CfgHash = hash;
-                Log.Write($"Configurazione inviata ({json.Length} byte)");
+                Log.Write(Loc.T($"Configurazione inviata ({json.Length} byte)", $"Configuration sent ({json.Length} bytes)"));
             }
         }
         catch (Exception ex)
         {
-            Log.Write($"Sincronizzazione non riuscita: {ex.Message}");
+            Log.Write(Loc.T($"Sincronizzazione non riuscita: {ex.Message}", $"Sync failed: {ex.Message}"));
         }
         finally
         {
@@ -366,7 +368,7 @@ public sealed class PanelLink
 
     async Task SendIcons(List<PanelIcon> icons, string hash)
     {
-        Log.Write($"Invio di {icons.Count} icone via {Channel}");
+        Log.Write(Loc.T($"Invio di {icons.Count} icone via {Channel}", $"Sending {icons.Count} icons via {Channel}"));
         int chunk = _t?.Kind == "ble" ? 1536 : 3072;
         await RequestAsync(new JsonObject { ["t"] = "icons_begin", ["hash"] = hash, ["count"] = icons.Count }, "icons_begin", 20000);
         int done = 0;
@@ -417,7 +419,7 @@ public sealed class PanelLink
         return new JsonObject
         {
             ["theme"] = cfg.Theme, ["brightness"] = cfg.Brightness, ["dim_after"] = cfg.DimAfter,
-            ["dim_level"] = cfg.DimLevel, ["pages"] = pages,
+            ["dim_level"] = cfg.DimLevel, ["lang"] = Loc.Lang, ["pages"] = pages,
         };
     }
 
@@ -426,6 +428,7 @@ public sealed class PanelLink
     public Task SendSettingsAsync(AppConfig c) => SendAsync(new JsonObject
     {
         ["t"] = "set", ["theme"] = c.Theme, ["brightness"] = c.Brightness, ["dim_after"] = c.DimAfter, ["dim_level"] = c.DimLevel,
+        ["lang"] = Loc.Lang,
     });
 
     public async Task SetWifiAsync(string ssid, string pass) =>

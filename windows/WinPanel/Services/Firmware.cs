@@ -1,4 +1,5 @@
 using System;
+using WinPanel.Model;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -26,8 +27,8 @@ public sealed class FirmwareImage
     public static FirmwareImage Load(string path)
     {
         var data = File.ReadAllBytes(path);
-        if (data.Length < 32 + 256 || data[0] != 0xE9) throw new InvalidDataException("non è un firmware ESP32");
-        if (BitConverter.ToUInt32(data, 32) != AppDescMagic) throw new InvalidDataException("descrizione dell'applicazione assente");
+        if (data.Length < 32 + 256 || data[0] != 0xE9) throw new InvalidDataException(Loc.T("non è un firmware ESP32", "not an ESP32 firmware"));
+        if (BitConverter.ToUInt32(data, 32) != AppDescMagic) throw new InvalidDataException(Loc.T("descrizione dell'applicazione assente", "application description missing"));
         string Str(int off, int len) => Encoding.ASCII.GetString(data, off, len).Split('\0')[0];
         var dir = System.IO.Path.GetDirectoryName(path)!;
         return new FirmwareImage
@@ -103,14 +104,27 @@ public static class Flasher
     public static async Task<bool> EraseAndFlashAsync(string port, FirmwareImage fw, Action<string> output)
     {
         var tool = FindEsptool() ?? throw new FileNotFoundException(
-            "esptool non trovato: usa il pacchetto completo di WinPanel (con la cartella esptool), installa ESP-IDF o metti esptool.exe nel PATH");
-        if (fw.FlashArgsDir == null) throw new FileNotFoundException("flash_args non trovato accanto a " + fw.Path);
-        output($"Cancellazione della flash su {port}...");
+            Loc.T("esptool non trovato: usa il pacchetto completo di WinPanel (con la cartella esptool), installa ESP-IDF o metti esptool.exe nel PATH", "esptool not found: use the full WinPanel package (with the esptool folder), install ESP-IDF or put esptool.exe in the PATH"));
+        if (fw.FlashArgsDir == null) throw new FileNotFoundException(Loc.T("flash_args non trovato accanto a ", "flash_args not found next to ") + fw.Path);
+        output(Loc.T($"Cancellazione della flash su {port}...", $"Erasing the flash on {port}..."));
         if (await Run(tool, $"--chip esp32s3 -p {port} erase-flash", fw.FlashArgsDir, output) != 0) return false;
-        output("Scrittura di bootloader, partizioni e firmware...");
+        output(Loc.T("Scrittura di bootloader, partizioni e firmware...", "Writing bootloader, partitions and firmware..."));
         return await Run(tool, $"--chip esp32s3 -p {port} -b 460800 --before default-reset --after hard-reset write-flash \"@flash_args\"",
             fw.FlashArgsDir, output) == 0;
     }
+
+    /// <summary>Scrive bootloader, partizioni e firmware senza cancellare la flash (come "idf.py flash"): impostazioni,
+    /// WiFi, pagine e icone restano. Serve per i pannelli che non si possono aggiornare via OTA (1.1.5).</summary>
+    public static async Task<bool> FlashKeepDataAsync(string port, FirmwareImage fw, Action<string> output)
+    {
+        var tool = FindEsptool() ?? throw new FileNotFoundException("esptool");
+        if (fw.FlashArgsDir == null) throw new FileNotFoundException("flash_args");
+        output(Loc.T("Scrittura di bootloader, partizioni e firmware...", "Writing bootloader, partitions and firmware..."));
+        return await Run(tool, $"--chip esp32s3 -p {port} -b 460800 --before default-reset --after hard-reset write-flash \"@flash_args\"",
+            fw.FlashArgsDir, output) == 0;
+    }
+
+    public static bool CanFlash(FirmwareImage fw) => fw.FlashArgsDir != null && FindEsptool() != null;
 
     static async Task<int> Run((string Exe, string Prefix) tool, string args, string dir, Action<string> output)
     {

@@ -50,7 +50,7 @@ lv_obj_t *page_media_create(lv_obj_t *parent)
     lv_obj_set_size(card, 356, CONTENT_H - 12);
     lv_obj_set_style_pad_all(card, 16, 0);
 
-    m_app = ui_label(card, "Nessuna riproduzione", &wd_font_14, T->muted);
+    m_app = ui_label(card, TR("Nessuna riproduzione", "Nothing playing"), &wd_font_14, T->muted);
     lv_obj_set_pos(m_app, 0, 0);
     m_title = ui_label(card, "", &wd_font_28, T->text);
     lv_obj_set_width(m_title, 324);
@@ -140,11 +140,11 @@ void page_media_update(const wd_media_t *m)
     m_playing = m->playing;
     if (!m_title) return;
     if (m->valid) {
-        lv_label_set_text(m_app, m->app[0] ? m->app : "Multimedia");
+        lv_label_set_text(m_app, m->app[0] ? m->app : TR("Multimedia", "Media"));
         lv_label_set_text(m_title, m->title[0] ? m->title : "—");
         lv_label_set_text(m_artist, m->artist);
     } else {
-        lv_label_set_text(m_app, "Nessuna riproduzione");
+        lv_label_set_text(m_app, TR("Nessuna riproduzione", "Nothing playing"));
         lv_label_set_text(m_title, "");
         lv_label_set_text(m_artist, "");
     }
@@ -182,7 +182,8 @@ void page_media_reset(void)
 #define HIST 40
 static lv_obj_t *s_arc[4], *s_arc_val[4], *s_chart, *s_net, *s_ram, *s_up, *s_host;
 static lv_chart_series_t *s_ser_cpu, *s_ser_ram;
-static const char *ARC_NAMES[4] = {"CPU", "RAM", "GPU", "Disco"};
+static const char *ARC_NAMES_IT[4] = {"CPU", "RAM", "GPU", "Disco"};
+static const char *ARC_NAMES_EN[4] = {"CPU", "RAM", "GPU", "Disk"};
 
 static void fmt_rate(char *buf, size_t n, double bps)
 {
@@ -215,7 +216,7 @@ lv_obj_t *page_stats_create(lv_obj_t *parent)
         lv_obj_set_style_arc_color(s_arc[i], C(cols[i]), LV_PART_INDICATOR);
         s_arc_val[i] = ui_label(s_arc[i], "--", &wd_font_20, T->text);
         lv_obj_center(s_arc_val[i]);
-        lv_obj_t *n = ui_label(c, ARC_NAMES[i], &wd_font_14, T->muted);
+        lv_obj_t *n = ui_label(c, TR(ARC_NAMES_IT, ARC_NAMES_EN)[i], &wd_font_14, T->muted);
         lv_obj_align(n, LV_ALIGN_BOTTOM_MID, 0, -6);
     }
 
@@ -249,7 +250,7 @@ lv_obj_t *page_stats_create(lv_obj_t *parent)
     lv_obj_set_style_pad_all(ic, 10, 0);
     lv_obj_set_flex_flow(ic, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_style_pad_row(ic, 4, 0);
-    s_host = ui_label(ic, "PC non collegato", &wd_font_16, T->text);
+    s_host = ui_label(ic, TR("PC non collegato", "PC not connected"), &wd_font_16, T->text);
     lv_obj_set_width(s_host, 154);
     lv_label_set_long_mode(s_host, LV_LABEL_LONG_MODE_DOTS);
     s_net = ui_label(ic, "", &wd_font_14, T->muted);
@@ -282,8 +283,10 @@ void page_stats_update(const wd_stats_t *s)
         lv_label_set_text_fmt(s_ram, "RAM %d.%d / %d GB", s->ram_used / 1024, (s->ram_used % 1024) * 10 / 1024,
                               (s->ram_total + 512) / 1024);
     long u = s->uptime;
-    if (s->cpu_temp > 0) lv_label_set_text_fmt(s_up, "Acceso da %ldg %ldh %ldm\nCPU %d °C", u / 86400, (u / 3600) % 24, (u / 60) % 60, s->cpu_temp);
-    else lv_label_set_text_fmt(s_up, "Acceso da %ldg %ldh %ldm", u / 86400, (u / 3600) % 24, (u / 60) % 60);
+    char up_s[48];
+    snprintf(up_s, sizeof(up_s), TR("Acceso da %ldg %ldh %ldm", "Up %ldd %ldh %ldm"), u / 86400, (u / 3600) % 24, (u / 60) % 60);
+    if (s->cpu_temp > 0) lv_label_set_text_fmt(s_up, "%s\nCPU %d °C", up_s, s->cpu_temp);
+    else lv_label_set_text(s_up, up_s);
 }
 
 void page_stats_reset(void)
@@ -320,7 +323,7 @@ lv_obj_t *page_notif_create(lv_obj_t *parent)
     lv_obj_set_style_bg_opa(clr, LV_OPA_COVER, 0);
     lv_obj_set_style_bg_color(clr, C(T->surface2), 0);
     lv_obj_set_style_bg_color(clr, C(T->err), LV_STATE_PRESSED);
-    lv_obj_t *cl = ui_label(clr, LV_SYMBOL_TRASH "  Cancella tutte", &wd_font_14, T->text);
+    lv_obj_t *cl = ui_label(clr, TR(LV_SYMBOL_TRASH "  Cancella tutte", LV_SYMBOL_TRASH "  Clear all"), &wd_font_14, T->text);
     lv_obj_center(cl);
     lv_obj_align(clr, LV_ALIGN_TOP_RIGHT, -8, 2);
     lv_obj_add_event_cb(clr, clear_all_cb, LV_EVENT_CLICKED, NULL);
@@ -344,9 +347,9 @@ void page_notif_refresh(void)
     if (!n_list) return;
     lv_obj_clean(n_list);
     int n = notif_count();
-    if (n == 0) lv_label_set_text(n_count, "Nessuna notifica");
-    else if (n == 1) lv_label_set_text(n_count, "1 notifica");
-    else lv_label_set_text_fmt(n_count, "%d notifiche", n);
+    if (n == 0) lv_label_set_text(n_count, TR("Nessuna notifica", "No notifications"));
+    else if (n == 1) lv_label_set_text(n_count, TR("1 notifica", "1 notification"));
+    else lv_label_set_text_fmt(n_count, TR("%d notifiche", "%d notifications"), n);
     if (n == 0) {
         lv_obj_t *e = ui_label(n_list, LV_SYMBOL_BELL, &lv_font_montserrat_48, T->surface2);
         lv_obj_set_width(e, lv_pct(100));
@@ -371,7 +374,7 @@ void page_notif_refresh(void)
         lv_obj_set_flex_flow(c, LV_FLEX_FLOW_COLUMN);
         lv_obj_set_style_pad_row(c, 2, 0);
         lv_obj_add_event_cb(c, notif_click_cb, LV_EVENT_CLICKED, (void *)nt->id);
-        lv_obj_t *head = ui_label(c, nt->app[0] ? nt->app : "Notifica", &wd_font_14, T->primary);
+        lv_obj_t *head = ui_label(c, nt->app[0] ? nt->app : TR("Notifica", "Notification"), &wd_font_14, T->primary);
         if (have_now && nt->ts > 0) {
             struct tm tm;
             clock_local_at(nt->ts, &tm);
@@ -400,9 +403,6 @@ void page_notif_reset(void) { n_list = n_count = NULL; }
 /* =============================== OROLOGIO =============================== */
 
 static lv_obj_t *k_time, *k_date, *k_info, *k_sec;
-static const char *DAYS[] = {"Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"};
-static const char *MONTHS[] = {"gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
-                               "agosto", "settembre", "ottobre", "novembre", "dicembre"};
 
 lv_obj_t *page_clock_create(lv_obj_t *parent)
 {
@@ -439,11 +439,13 @@ void page_clock_tick(void)
     struct tm tm;
     if (clock_local(&tm)) {
         lv_label_set_text_fmt(k_time, "%02d:%02d", tm.tm_hour, tm.tm_min);
-        lv_label_set_text_fmt(k_date, "%s %d %s %d", DAYS[tm.tm_wday], tm.tm_mday, MONTHS[tm.tm_mon], tm.tm_year + 1900);
+        char date[56];
+        ui_fmt_date(date, sizeof(date), &tm, true);
+        lv_label_set_text(k_date, date);
         lv_bar_set_value(k_sec, tm.tm_sec, LV_ANIM_OFF);
     } else {
         lv_label_set_text(k_time, "--:--");
-        lv_label_set_text(k_date, "In attesa del PC...");
+        lv_label_set_text(k_date, TR("In attesa del PC...", "Waiting for the PC..."));
     }
     if (g_media.valid && g_media.playing)
         lv_label_set_text_fmt(k_info, LV_SYMBOL_AUDIO "  %s%s%s", g_media.title, g_media.artist[0] ? " - " : "", g_media.artist);

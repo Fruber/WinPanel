@@ -1,4 +1,5 @@
 using System;
+using WinPanel.Model;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -33,7 +34,7 @@ public static class ClaudeIntegration
         var text = File.ReadAllText(SettingsPath);
         return string.IsNullOrWhiteSpace(text) ? new JsonObject()
             : JsonNode.Parse(text, documentOptions: new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true }) as JsonObject
-              ?? throw new InvalidDataException("settings.json non è un oggetto JSON");
+              ?? throw new InvalidDataException(Loc.T("settings.json non è un oggetto JSON", "settings.json is not a JSON object"));
     }
 
     static void Save(JsonObject o)
@@ -78,12 +79,14 @@ public static class ClaudeIntegration
         if (o["statusLine"] == null)
         {
             o["statusLine"] = new JsonObject { ["type"] = "command", ["command"] = StatusCommand(port) };
-            sl = "status line aggiunta (limiti del piano, modello e contesto)";
+            sl = Loc.T("status line aggiunta (limiti del piano, modello e contesto)", "status line added (plan limits, model and context)");
         }
-        else sl = "status line già presente e lasciata com'è: i limiti del piano non saranno disponibili";
+        else sl = Loc.T("status line già presente e lasciata com'è: i limiti del piano non saranno disponibili", "status line already present and left as it is: plan limits will not be available");
         Save(o);
-        return $"Hook aggiunti per {Events.Length} eventi; {sl}. Copia di sicurezza: settings.json.winpanel-backup. " +
-               "Vale per le nuove sessioni di Claude Code (o dopo /hooks).";
+        return Loc.T($"Hook aggiunti per {Events.Length} eventi; {sl}. Copia di sicurezza: settings.json.winpanel-backup. " +
+                     "Vale per le nuove sessioni di Claude Code (o dopo /hooks).",
+                     $"Hooks added for {Events.Length} events; {sl}. Backup: settings.json.winpanel-backup. " +
+                     "Applies to new Claude Code sessions (or after /hooks).");
     }
 
     public static string Uninstall()
@@ -91,7 +94,7 @@ public static class ClaudeIntegration
         var o = Load();
         RemoveOurs(o);
         Save(o);
-        return "Integrazione rimossa da settings.json (copia di sicurezza: settings.json.winpanel-backup).";
+        return Loc.T("Integrazione rimossa da settings.json (copia di sicurezza: settings.json.winpanel-backup).", "Integration removed from settings.json (backup: settings.json.winpanel-backup).");
     }
 
     static void RemoveOurs(JsonObject o)

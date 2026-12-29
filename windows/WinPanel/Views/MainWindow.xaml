@@ -1,6 +1,7 @@
 <Window x:Class="WinPanel.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:m="clr-namespace:WinPanel.Model"
         Title="WinPanel" Width="1320" Height="820" MinWidth="1100" MinHeight="680"
         Background="{StaticResource Bg}" WindowStartupLocation="CenterScreen"
         Icon="/Assets/app.ico" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13">
@@ -18,7 +19,7 @@
                 <!-- cambio pagina automatico: icona accesa (colore d'accento) o spenta -->
                 <ToggleButton x:Name="AutoPageBox" DockPanel.Dock="Left" Margin="14,0,0,0" VerticalAlignment="Center"
                               Checked="AutoPage_Click" Unchecked="AutoPage_Click" Cursor="Hand"
-                              AutomationProperties.Name="Cambio pagina automatico">
+                              AutomationProperties.Name="{m:T It='Cambio pagina automatico', En='Automatic page switch'}">
                     <ToggleButton.Template>
                         <ControlTemplate TargetType="ToggleButton">
                             <Border x:Name="b" Width="34" Height="34" CornerRadius="17" Background="Transparent">
@@ -41,15 +42,15 @@
                         Background="{StaticResource Panel2}" CornerRadius="14" Padding="12,5">
                     <StackPanel Orientation="Horizontal">
                         <Ellipse x:Name="StatusDot" Width="9" Height="9" Fill="{StaticResource Muted}" Margin="0,0,8,0"/>
-                        <TextBlock x:Name="StatusText" Text="Ricerca del pannello..." VerticalAlignment="Center"/>
+                        <TextBlock x:Name="StatusText" Text="{m:T It='Ricerca del pannello...', En='Looking for the panel...'}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Border>
-                <Button Content="Esci" DockPanel.Dock="Right" Click="Exit_Click" Style="{StaticResource Danger}" Margin="6,0,0,0"
-                        VerticalAlignment="Center" ToolTip="Chiude WinPanel (il pannello smette di funzionare)"/>
+                <Button Content="{m:T It='Esci', En='Exit'}" DockPanel.Dock="Right" Click="Exit_Click" Style="{StaticResource Danger}" Margin="6,0,0,0"
+                        VerticalAlignment="Center" ToolTip="{m:T It='Chiude WinPanel (il pannello smette di funzionare)', En='Closes WinPanel (the panel stops working)'}"/>
                 <Button Content="Log" DockPanel.Dock="Right" Click="Log_Click" VerticalAlignment="Center"/>
-                <Button Content="Pannello e connessione" DockPanel.Dock="Right" Click="Device_Click" VerticalAlignment="Center"/>
-                <Button Content="Importa / esporta" DockPanel.Dock="Right" Click="ImportExport_Click" VerticalAlignment="Center"/>
-                <Button x:Name="SaveBtn" Content="Salva e invia al pannello" DockPanel.Dock="Right" Click="Save_Click"
+                <Button Content="{m:T It='Pannello e connessione', En='Panel and connection'}" DockPanel.Dock="Right" Click="Device_Click" VerticalAlignment="Center"/>
+                <Button Content="{m:T It='Importa / esporta', En='Import / export'}" DockPanel.Dock="Right" Click="ImportExport_Click" VerticalAlignment="Center"/>
+                <Button x:Name="SaveBtn" Content="{m:T It='Salva e invia al pannello', En='Save and send to panel'}" DockPanel.Dock="Right" Click="Save_Click"
                         Style="{StaticResource Primary}" VerticalAlignment="Center" Margin="0,0,14,0"/>
                 <TextBlock x:Name="DirtyText" DockPanel.Dock="Right" Text="" Foreground="{StaticResource Warn}"
                            VerticalAlignment="Center" Margin="0,0,10,0"/>
@@ -66,32 +67,32 @@
             <!-- pagine -->
             <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
                 <DockPanel Margin="14">
-                    <TextBlock Text="Pagine" Style="{StaticResource Header}" DockPanel.Dock="Top"/>
+                    <TextBlock Text="{m:T It='Pagine', En='Pages'}" Style="{StaticResource Header}" DockPanel.Dock="Top"/>
                     <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                        <Button Content="+ Aggiungi" Click="AddPage_Click" Margin="0,0,6,6"/>
-                        <Button Style="{StaticResource Icon}" Content="&#xE70E;" ToolTip="Sposta su" Click="PageUp_Click" Margin="0,0,6,6"/>
-                        <Button Style="{StaticResource Icon}" Content="&#xE70D;" ToolTip="Sposta giù" Click="PageDown_Click" Margin="0,0,6,6"/>
-                        <Button Style="{StaticResource Icon}" Content="&#xE8C8;" ToolTip="Duplica" Click="PageDup_Click" Margin="0,0,6,6"/>
-                        <Button Style="{StaticResource Icon}" Content="&#xE74D;" ToolTip="Elimina" Click="PageDel_Click" Margin="0,0,0,6"/>
+                        <Button Content="{m:T It='+ Aggiungi', En='+ Add'}" Click="AddPage_Click" Margin="0,0,6,6"/>
+                        <Button Style="{StaticResource Icon}" Content="&#xE70E;" ToolTip="{m:T It='Sposta su', En='Move up'}" Click="PageUp_Click" Margin="0,0,6,6"/>
+                        <Button Style="{StaticResource Icon}" Content="&#xE70D;" ToolTip="{m:T It='Sposta giù', En='Move down'}" Click="PageDown_Click" Margin="0,0,6,6"/>
+                        <Button Style="{StaticResource Icon}" Content="&#xE8C8;" ToolTip="{m:T It='Duplica', En='Duplicate'}" Click="PageDup_Click" Margin="0,0,6,6"/>
+                        <Button Style="{StaticResource Icon}" Content="&#xE74D;" ToolTip="{m:T It='Elimina', En='Delete'}" Click="PageDel_Click" Margin="0,0,0,6"/>
                     </WrapPanel>
                     <StackPanel DockPanel.Dock="Bottom" x:Name="PageProps">
-                        <TextBlock Text="NOME DELLA PAGINA" Style="{StaticResource Caption}"/>
+                        <TextBlock Text="{m:T It='NOME DELLA PAGINA', En='PAGE NAME'}" Style="{StaticResource Caption}"/>
                         <TextBox x:Name="PageName" TextChanged="PageName_Changed"/>
                         <StackPanel x:Name="GridProps">
-                            <TextBlock Text="GRIGLIA (COLONNE × RIGHE)" Style="{StaticResource Caption}"/>
+                            <TextBlock Text="{m:T It='GRIGLIA (COLONNE × RIGHE)', En='GRID (COLUMNS × ROWS)'}" Style="{StaticResource Caption}"/>
                             <StackPanel Orientation="Horizontal">
                                 <ComboBox x:Name="ColsBox" Width="70" SelectionChanged="GridSize_Changed"/>
                                 <TextBlock Text="×" Margin="8,0" VerticalAlignment="Center"/>
                                 <ComboBox x:Name="RowsBox" Width="70" SelectionChanged="GridSize_Changed"/>
                             </StackPanel>
                         </StackPanel>
-                        <TextBlock Text="MOSTRA AUTOMATICAMENTE CON" Style="{StaticResource Caption}"/>
+                        <TextBlock Text="{m:T It='MOSTRA AUTOMATICAMENTE CON', En='SHOW AUTOMATICALLY WITH'}" Style="{StaticResource Caption}"/>
                         <TextBox x:Name="AutoApps" TextChanged="AutoApps_Changed"
-                                 ToolTip="Nomi dei processi separati da virgola (es. chrome, photoshop), oppure title:testo per riconoscere la finestra dal titolo (es. title:YouTube Music). Quando sono in primo piano il pannello mostra questa pagina."/>
-                        <CheckBox x:Name="DisabledPage" Content="Disabilita scheda" Checked="DisabledPage_Changed" Unchecked="DisabledPage_Changed"
-                                  ToolTip="La scheda resta qui con i suoi pulsanti ma non viene inviata al pannello"/>
-                        <CheckBox x:Name="DefaultPage" Content="Pagina principale" Checked="DefaultPage_Changed" Unchecked="DefaultPage_Changed"
-                                  ToolTip="Pagina a cui tornare quando il programma in primo piano non ha una pagina associata"/>
+                                 ToolTip="{m:T It='Nomi dei processi separati da virgola (es. chrome, photoshop), oppure title:testo per riconoscere la finestra dal titolo (es. title:YouTube Music). Quando sono in primo piano il pannello mostra questa pagina.', En='Process names separated by commas (e.g. chrome, photoshop), or title:text to recognize the window by its title (e.g. title:YouTube Music). When one of them is in the foreground the panel shows this page.'}"/>
+                        <CheckBox x:Name="DisabledPage" Content="{m:T It='Disabilita scheda', En='Disable page'}" Checked="DisabledPage_Changed" Unchecked="DisabledPage_Changed"
+                                  ToolTip="{m:T It='La scheda resta qui con i suoi pulsanti ma non viene inviata al pannello', En='The page stays here with its buttons but is not sent to the panel'}"/>
+                        <CheckBox x:Name="DefaultPage" Content="{m:T It='Pagina principale', En='Main page'}" Checked="DefaultPage_Changed" Unchecked="DefaultPage_Changed"
+                                  ToolTip="{m:T It='Pagina a cui tornare quando il programma in primo piano non ha una pagina associata', En='Page to go back to when the foreground program has no page of its own'}"/>
                     </StackPanel>
                     <ListBox x:Name="PagesList" SelectionChanged="PagesList_SelectionChanged" Margin="0,0,0,8">
                         <ListBox.ItemTemplate>
@@ -118,17 +119,17 @@
             <!-- anteprima -->
             <DockPanel Grid.Column="1" Margin="20,16">
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
-                    <TextBlock Text="Tema" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{StaticResource Muted}"/>
+                    <TextBlock Text="{m:T It='Tema', En='Theme'}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{StaticResource Muted}"/>
                     <ComboBox x:Name="ThemeBox" Width="150" SelectionChanged="ThemeBox_Changed"/>
-                    <TextBlock Text="Luminosità" VerticalAlignment="Center" Margin="20,0,8,0" Foreground="{StaticResource Muted}"/>
+                    <TextBlock Text="{m:T It='Luminosità', En='Brightness'}" VerticalAlignment="Center" Margin="20,0,8,0" Foreground="{StaticResource Muted}"/>
                     <Slider x:Name="BrightSlider" Width="130" Minimum="5" Maximum="100" VerticalAlignment="Center"
                             ValueChanged="Bright_Changed" IsMoveToPointEnabled="True"/>
                     <TextBlock x:Name="BrightText" Width="40" VerticalAlignment="Center" Margin="6,0,0,0"/>
-                    <TextBlock Text="Salvaschermo" VerticalAlignment="Center" Margin="12,0,8,0" Foreground="{StaticResource Muted}"/>
+                    <TextBlock Text="{m:T It='Salvaschermo', En='Screen saver'}" VerticalAlignment="Center" Margin="12,0,8,0" Foreground="{StaticResource Muted}"/>
                     <ComboBox x:Name="DimBox" Width="90" SelectionChanged="Dim_Changed"/>
                 </StackPanel>
                 <TextBlock DockPanel.Dock="Bottom" x:Name="Hint" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,12,0,0"
-                           Text="Clic su una cella per modificarla, trascina un pulsante per spostarlo o scambiarlo. Le modifiche vanno inviate con «Salva e invia al pannello»."/>
+                           Text="{m:T It='Clic su una cella per modificarla, trascina un pulsante per spostarlo o scambiarlo. Le modifiche vanno inviate con «Salva e invia al pannello».', En='Click a cell to edit it, drag a button to move or swap it. Changes are sent with “Save and send to panel”.'}"/>
                 <Viewbox Stretch="Uniform" StretchDirection="Both" MaxWidth="960">
                     <Border x:Name="PanelFrame" Width="504" Height="344" CornerRadius="18" Background="#05070D" Padding="12">
                         <Border.Effect>
@@ -143,55 +144,55 @@
             <Border Grid.Column="2" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="16" x:Name="ButtonProps">
-                        <TextBlock x:Name="PropsTitle" Text="Pulsante" Style="{StaticResource Header}"/>
+                        <TextBlock x:Name="PropsTitle" Text="{m:T It='Pulsante', En='Button'}" Style="{StaticResource Header}"/>
                         <TextBlock x:Name="NoSelection" Foreground="{StaticResource Muted}" TextWrapping="Wrap"
-                                   Text="Seleziona una cella della griglia per creare o modificare un pulsante."/>
+                                   Text="{m:T It='Seleziona una cella della griglia per creare o modificare un pulsante.', En='Select a grid cell to create or edit a button.'}"/>
                         <StackPanel x:Name="BtnEditor">
-                            <TextBlock Text="ETICHETTA" Style="{StaticResource Caption}"/>
+                            <TextBlock Text="{m:T It='ETICHETTA', En='LABEL'}" Style="{StaticResource Caption}"/>
                             <TextBox x:Name="BtnLabel" TextChanged="BtnLabel_Changed"/>
 
-                            <TextBlock Text="ICONA" Style="{StaticResource Caption}"/>
+                            <TextBlock Text="{m:T It='ICONA', En='ICON'}" Style="{StaticResource Caption}"/>
                             <StackPanel Orientation="Horizontal">
                                 <Border Width="52" Height="52" CornerRadius="10" Background="{StaticResource Bg}" Margin="0,0,10,0">
                                     <Image x:Name="BtnIconPreview" Width="40" Height="40"/>
                                 </Border>
                                 <StackPanel VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal">
-                                        <Button Content="Glifo..." Click="PickGlyph_Click"/>
-                                        <Button Content="Da file..." Click="PickFile_Click"/>
-                                        <Button Content="Nessuna" Click="NoIcon_Click"/>
+                                        <Button Content="{m:T It='Glifo...', En='Glyph...'}" Click="PickGlyph_Click"/>
+                                        <Button Content="{m:T It='Da file...', En='From file...'}" Click="PickFile_Click"/>
+                                        <Button Content="{m:T It='Nessuna', En='None'}" Click="NoIcon_Click"/>
                                     </StackPanel>
-                                    <CheckBox x:Name="FullColor" Content="Colori originali" Margin="0,6,0,0" Click="FullColor_Click"/>
+                                    <CheckBox x:Name="FullColor" Content="{m:T It='Colori originali', En='Original colors'}" Margin="0,6,0,0" Click="FullColor_Click"/>
                                 </StackPanel>
                             </StackPanel>
 
-                            <TextBlock Text="COLORE" Style="{StaticResource Caption}"/>
+                            <TextBlock Text="{m:T It='COLORE', En='COLOR'}" Style="{StaticResource Caption}"/>
                             <WrapPanel x:Name="Swatches"/>
 
-                            <TextBlock Text="DIMENSIONE (CELLE)" Style="{StaticResource Caption}"/>
+                            <TextBlock Text="{m:T It='DIMENSIONE (CELLE)', En='SIZE (CELLS)'}" Style="{StaticResource Caption}"/>
                             <StackPanel Orientation="Horizontal">
                                 <ComboBox x:Name="SpanW" Width="60" SelectionChanged="Span_Changed"/>
                                 <TextBlock Text="×" Margin="8,0" VerticalAlignment="Center"/>
                                 <ComboBox x:Name="SpanH" Width="60" SelectionChanged="Span_Changed"/>
                             </StackPanel>
 
-                            <TextBlock Text="AZIONE SUL PANNELLO" Style="{StaticResource Caption}"/>
+                            <TextBlock Text="{m:T It='AZIONE SUL PANNELLO', En='ACTION ON THE PANEL'}" Style="{StaticResource Caption}"/>
                             <ComboBox x:Name="LocalBox" SelectionChanged="LocalBox_Changed"
-                                      ToolTip="Se impostata, il pulsante agisce sul pannello (cambio pagina, luminosità...) invece che sul PC"/>
+                                      ToolTip="{m:T It='Se impostata, il pulsante agisce sul pannello (cambio pagina, luminosità...) invece che sul PC', En='If set, the button acts on the panel (page change, brightness...) instead of the PC'}"/>
 
                             <StackPanel x:Name="PcActions">
-                                <TextBlock Text="AZIONE SUL PC" Style="{StaticResource Caption}"/>
+                                <TextBlock Text="{m:T It='AZIONE SUL PC', En='ACTION ON THE PC'}" Style="{StaticResource Caption}"/>
                                 <ContentControl x:Name="ActionHost"/>
-                                <TextBlock Text="PRESSIONE LUNGA" Style="{StaticResource Caption}"/>
+                                <TextBlock Text="{m:T It='PRESSIONE LUNGA', En='LONG PRESS'}" Style="{StaticResource Caption}"/>
                                 <ContentControl x:Name="LongActionHost"/>
-                                <TextBlock Text="INDICATORE DI STATO" Style="{StaticResource Caption}"/>
+                                <TextBlock Text="{m:T It='INDICATORE DI STATO', En='STATUS INDICATOR'}" Style="{StaticResource Caption}"/>
                                 <ComboBox x:Name="StateBox" SelectionChanged="StateBox_Changed"/>
                             </StackPanel>
 
                             <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
-                                <Button Content="Prova ora" Click="Test_Click" ToolTip="Esegue l'azione su questo PC"/>
-                                <Button Content="Duplica" Click="BtnDup_Click"/>
-                                <Button Content="Elimina" Click="BtnDel_Click" Style="{StaticResource Danger}"/>
+                                <Button Content="{m:T It='Prova ora', En='Try now'}" Click="Test_Click" ToolTip="{m:T It='Esegue l\'azione su questo PC', En='Runs the action on this PC'}"/>
+                                <Button Content="{m:T It='Duplica', En='Duplicate'}" Click="BtnDup_Click"/>
+                                <Button Content="{m:T It='Elimina', En='Delete'}" Click="BtnDel_Click" Style="{StaticResource Danger}"/>
                             </StackPanel>
                         </StackPanel>
                     </StackPanel>

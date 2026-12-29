@@ -59,14 +59,14 @@ public sealed class ActionDef
     [JsonIgnore]
     public string Summary => Type switch
     {
-        ActionType.None => "Nessuna azione",
-        ActionType.Hotkey => $"Tasti: {Keys}",
-        ActionType.Text => $"Testo: {Text}",
-        ActionType.Launch => $"Avvia: {System.IO.Path.GetFileName(Path)}",
-        ActionType.Url => $"Apri: {Path}",
-        ActionType.Folder => $"Cartella: {Path}",
-        ActionType.Command => $"Comando: {Path}",
-        ActionType.Macro => $"Macro ({Text.Split('\n', StringSplitOptions.RemoveEmptyEntries).Length} passi)",
+        ActionType.None => Loc.T("Nessuna azione", "No action"),
+        ActionType.Hotkey => Loc.T("Tasti: ", "Keys: ") + Keys,
+        ActionType.Text => Loc.T("Testo: ", "Text: ") + Text,
+        ActionType.Launch => Loc.T("Avvia: ", "Launch: ") + System.IO.Path.GetFileName(Path),
+        ActionType.Url => Loc.T("Apri: ", "Open: ") + Path,
+        ActionType.Folder => Loc.T("Cartella: ", "Folder: ") + Path,
+        ActionType.Command => Loc.T("Comando: ", "Command: ") + Path,
+        ActionType.Macro => $"Macro ({Text.Split('\n', StringSplitOptions.RemoveEmptyEntries).Length} {Loc.T("passi", "steps")})",
         _ => $"{Type}: {Keys}",
     };
 }
@@ -140,20 +140,23 @@ public sealed class PageDef
     public List<string> AutoApps { get; set; } = new();
 
     [JsonIgnore]
-    public string TypeLabel => (Disabled ? "Disabilitata · " : "") + Type switch
+    public string TypeLabel => (Disabled ? Loc.T("Disabilitata · ", "Disabled · ") : "") + Type switch
     {
-        "grid" => $"Pulsanti {Cols}×{Rows}",
+        "grid" => $"{Loc.T("Pulsanti", "Buttons")} {Cols}×{Rows}",
         "media" => "Media",
-        "stats" => "Stato PC",
-        "notifications" => "Notifiche",
-        "clock" => "Orologio",
-        "claude" => $"Claude Code, {Buttons.Count} pulsanti",
+        "stats" => Loc.T("Stato PC", "PC Status"),
+        "notifications" => Loc.T("Notifiche", "Notifications"),
+        "clock" => Loc.T("Orologio", "Clock"),
+        "claude" => $"Claude Code, {Buttons.Count} {Loc.T("pulsanti", "buttons")}",
         _ => Type,
     };
 }
 
 public sealed class AppConfig
 {
+    /// <summary>Lingua dell'interfaccia, del pannello e del pannello web: "" automatica (italiano se Windows e' in
+    /// italiano, altrimenti inglese), "it", "en".</summary>
+    public string Language { get; set; } = "";
     public string Theme { get; set; } = "midnight";
     public int Brightness { get; set; } = 80;
     public int DimAfter { get; set; } = 120;
@@ -227,6 +230,7 @@ public sealed class AppConfig
             if (File.Exists(FilePath))
             {
                 var c = JsonSerializer.Deserialize<AppConfig>(File.ReadAllText(FilePath), Opts);
+                if (c != null) Loc.Init(c.Language);   // prima delle pagine aggiunte dalle migrazioni, che sono tradotte
                 if (c != null && c.Pages.Count > 0)
                 {
                     foreach (var p in c.Pages.Where(p => p.Type == "media" && p.Name == "In riproduzione")) p.Name = "Multimedia";

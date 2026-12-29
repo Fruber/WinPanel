@@ -52,7 +52,8 @@ static void dimlevel_cb(lv_event_t *e)
 }
 
 static const uint16_t DIM_VALUES[] = {0, 30, 60, 120, 300, 600};
-static const char *DIM_MAP[] = {"Mai", "30 s", "1 min", "2 min", "5 min", "10 min", ""};
+static const char *DIM_MAP_IT[] = {"Mai", "30 s", "1 min", "2 min", "5 min", "10 min", ""};
+static const char *DIM_MAP_EN[] = {"Never", "30 s", "1 min", "2 min", "5 min", "10 min", ""};
 
 static void dimafter_cb(lv_event_t *e)
 {
@@ -104,29 +105,38 @@ static lv_obj_t *slider_row(lv_obj_t *parent, const char *name, int min, int max
 void settings_refresh(void)
 {
     if (!s_info) return;
-    const char *ws = "spento";
+    const char *ws = TR("spento", "off");
     switch (wifi_tr_state()) {
-    case WIFI_CONNECTING: ws = "connessione..."; break;
-    case WIFI_CONNECTED: ws = "connesso"; break;
-    case WIFI_FAILED: ws = "errore"; break;
+    case WIFI_CONNECTING: ws = TR("connessione...", "connecting..."); break;
+    case WIFI_CONNECTED: ws = TR("connesso", "connected"); break;
+    case WIFI_FAILED: ws = TR("errore", "error"); break;
     default: break;
     }
     char wifi[96];
     if (g_set.ssid[0]) snprintf(wifi, sizeof(wifi), "%s (%s) %s", g_set.ssid, ws, wifi_tr_ip());
-    else snprintf(wifi, sizeof(wifi), "non configurato");
+    else snprintf(wifi, sizeof(wifi), "%s", TR("non configurato", "not configured"));
     const char *host = link_host();
     lv_label_set_text_fmt(s_info,
-                          "Nome:  %s\n"
-                          "Firmware:  %s\n"
-                          "PC:  %s\n"
-                          "USB:  %s\n"
-                          "WiFi:  %s%s\n"
-                          "Bluetooth:  %s\n"
-                          "Icone:  %d\n"
-                          "Memoria libera:  %d KB interna, %d KB PSRAM",
-                          g_set.name, esp_app_get_description()->version, host[0] ? host : "non collegato",
-                          link_active(TR_USB) ? "attiva" : "-", wifi, link_active(TR_TCP) ? " - attiva" : "",
-                          !ble_tr_enabled() ? "spento" : link_active(TR_BLE) ? "attivo" : ble_tr_connected() ? "collegato" : "visibile",
+                          TR("Nome:  %s\n"
+                             "Firmware:  %s\n"
+                             "PC:  %s\n"
+                             "USB:  %s\n"
+                             "WiFi:  %s%s\n"
+                             "Bluetooth:  %s\n"
+                             "Icone:  %d\n"
+                             "Memoria libera:  %d KB interna, %d KB PSRAM",
+                             "Name:  %s\n"
+                             "Firmware:  %s\n"
+                             "PC:  %s\n"
+                             "USB:  %s\n"
+                             "WiFi:  %s%s\n"
+                             "Bluetooth:  %s\n"
+                             "Icons:  %d\n"
+                             "Free memory:  %d KB internal, %d KB PSRAM"),
+                          g_set.name, esp_app_get_description()->version, host[0] ? host : TR("non collegato", "not connected"),
+                          link_active(TR_USB) ? TR("attiva", "active") : "-", wifi, link_active(TR_TCP) ? TR(" - attiva", " - active") : "",
+                          !ble_tr_enabled() ? TR("spento", "off") : link_active(TR_BLE) ? TR("attivo", "active")
+                          : ble_tr_connected() ? TR("collegato", "connected") : TR("visibile", "visible"),
                           store_icons_count(), (int)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024),
                           (int)(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024));
 }
@@ -146,7 +156,7 @@ void settings_open(void)
     lv_obj_add_flag(back, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_set_size(back, 200, TOPBAR_H);
     lv_obj_add_event_cb(back, back_cb, LV_EVENT_CLICKED, NULL);
-    lv_obj_t *bl = ui_label(back, LV_SYMBOL_LEFT "  Impostazioni", &wd_font_20, T->text);
+    lv_obj_t *bl = ui_label(back, TR(LV_SYMBOL_LEFT "  Impostazioni", LV_SYMBOL_LEFT "  Settings"), &wd_font_20, T->text);
     lv_obj_align(bl, LV_ALIGN_LEFT_MID, 12, 0);
 
     lv_obj_t *body = ui_box(s_root);
@@ -161,7 +171,7 @@ void settings_open(void)
     lv_obj_set_style_pad_row(body, 6, 0);
 
     /* temi */
-    lv_obj_t *tc = section(body, "TEMA");
+    lv_obj_t *tc = section(body, TR("TEMA", "THEME"));
     lv_obj_set_flex_flow(tc, LV_FLEX_FLOW_ROW_WRAP);
     lv_obj_set_style_pad_row(tc, 8, 0);
     lv_obj_set_style_pad_column(tc, 8, 0);
@@ -196,14 +206,14 @@ void settings_open(void)
     }
 
     /* schermo */
-    lv_obj_t *sc = section(body, "SCHERMO");
+    lv_obj_t *sc = section(body, TR("SCHERMO", "SCREEN"));
     lv_obj_set_flex_flow(sc, LV_FLEX_FLOW_COLUMN);
-    slider_row(sc, "Luminosità", 5, 100, g_set.brightness, bright_cb, &s_bright_lbl);
-    slider_row(sc, "In attesa", 0, 50, g_set.dim_level, dimlevel_cb, &s_dim_lbl);
-    lv_obj_t *l = ui_label(sc, "Salvaschermo dopo", &wd_font_16, T->text);
+    slider_row(sc, TR("Luminosità", "Brightness"), 5, 100, g_set.brightness, bright_cb, &s_bright_lbl);
+    slider_row(sc, TR("In attesa", "Dimmed"), 0, 50, g_set.dim_level, dimlevel_cb, &s_dim_lbl);
+    lv_obj_t *l = ui_label(sc, TR("Salvaschermo dopo", "Screensaver after"), &wd_font_16, T->text);
     (void)l;
     lv_obj_t *bm = lv_buttonmatrix_create(sc);
-    lv_buttonmatrix_set_map(bm, DIM_MAP);
+    lv_buttonmatrix_set_map(bm, TR(DIM_MAP_IT, DIM_MAP_EN));
     lv_buttonmatrix_set_button_ctrl_all(bm, LV_BUTTONMATRIX_CTRL_CHECKABLE);
     lv_buttonmatrix_set_one_checked(bm, true);
     int sel = 0;
@@ -226,10 +236,11 @@ void settings_open(void)
     lv_obj_add_event_cb(bm, dimafter_cb, LV_EVENT_VALUE_CHANGED, NULL);
 
     /* informazioni */
-    lv_obj_t *ic = section(body, "COLLEGAMENTI");
+    lv_obj_t *ic = section(body, TR("COLLEGAMENTI", "CONNECTIONS"));
     s_info = ui_label(ic, "", &wd_font_14, T->text);
     lv_obj_set_style_text_line_space(s_info, 4, 0);
-    lv_obj_t *hint = ui_label(ic, "WiFi, Bluetooth e nome si configurano dall'app WinPanel sul PC.", &wd_font_14, T->muted);
+    lv_obj_t *hint = ui_label(ic, TR("WiFi, Bluetooth e nome si configurano dall'app WinPanel sul PC.",
+                                      "WiFi, Bluetooth and name are set from the WinPanel app on the PC."), &wd_font_14, T->muted);
     lv_obj_set_width(hint, lv_pct(100));
     lv_label_set_long_mode(hint, LV_LABEL_LONG_MODE_WRAP);
     lv_obj_set_flex_flow(ic, LV_FLEX_FLOW_COLUMN);
@@ -243,9 +254,9 @@ void settings_open(void)
     lv_obj_set_style_bg_opa(rb, LV_OPA_COVER, 0);
     lv_obj_set_style_bg_color(rb, C(T->surface2), 0);
     lv_obj_set_style_bg_color(rb, C(T->err), LV_STATE_PRESSED);
-    lv_obj_t *rl = ui_label(rb, LV_SYMBOL_REFRESH "  Riavvia pannello", &wd_font_16, T->text);
+    lv_obj_t *rl = ui_label(rb, TR(LV_SYMBOL_REFRESH "  Riavvia pannello", LV_SYMBOL_REFRESH "  Restart panel"), &wd_font_16, T->text);
     lv_obj_center(rl);
     lv_obj_add_event_cb(rb, reboot_cb, LV_EVENT_LONG_PRESSED, NULL);
-    lv_obj_t *rh = ui_label(body, "Tieni premuto per riavviare", &wd_font_14, T->muted);
+    lv_obj_t *rh = ui_label(body, TR("Tieni premuto per riavviare", "Hold to restart"), &wd_font_14, T->muted);
     (void)rh;
 }

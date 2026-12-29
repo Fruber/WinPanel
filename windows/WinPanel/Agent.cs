@@ -93,7 +93,8 @@ public sealed class Agent
         cfg.WebEnabled = _config.WebEnabled;
         cfg.WebPort = _config.WebPort;
         cfg.WebKey = _config.WebKey;
-        cfg.AutoPageSwitch = _config.AutoPageSwitch;   // si cambia dalla barra in alto o dalla finestra del pannello
+        cfg.AutoPageSwitch = _config.AutoPageSwitch;
+        cfg.Language = _config.Language;   // si cambia dalla barra in alto o dalla finestra del pannello
         _config = cfg;
         cfg.Save();
         lock (_sentState) _sentState.Clear();
@@ -114,11 +115,11 @@ public sealed class Agent
         var b = _config.FindButton(id);
         if (b == null)
         {
-            Log.Write($"Pulsante sconosciuto: {id} (configurazione da sincronizzare?)");
+            Log.Write(Loc.T($"Pulsante sconosciuto: {id} (configurazione da sincronizzare?)", $"Unknown button: {id} (configuration to sync?)"));
             return;
         }
         var a = isLong && b.LongAction.Type != ActionType.None ? b.LongAction : b.Action;
-        Log.Write($"Pulsante \"{b.Label}\"{(isLong ? " (lungo)" : "")}: {a.Summary}");
+        Log.Write(Loc.T($"Pulsante \"{b.Label}\"{(isLong ? " (lungo)" : "")}: {a.Summary}", $"Button \"{b.Label}\"{(isLong ? " (long)" : "")}: {a.Summary}"));
         _ = _runner.RunAsync(a).ContinueWith(async _ =>
         {
             await Task.Delay(700);
@@ -184,7 +185,7 @@ public sealed class Agent
             lock (_recent) recent = _recent.ToList();
             foreach (var n in recent) await send(NotificationMessage(n));
         }
-        catch (Exception ex) { Log.Write($"Pannello web, invio iniziale: {ex.Message}"); }
+        catch (Exception ex) { Log.Write(Loc.T($"Pannello web, invio iniziale: {ex.Message}", $"Web panel, initial send: {ex.Message}")); }
     }
 
     void OnCommand(string cmd, int? v, bool fromWeb)
@@ -226,13 +227,15 @@ public sealed class Agent
             await PushStats();
             await PushState(true);
             await Link.SendAsync(Claude.Snapshot());
+            // lingua (e tema) anche se la configurazione non e' cambiata: un pannello appena aggiornato non la conosce
+            await Link.SendSettingsAsync(_config);
             List<PanelNotification> recent;
             lock (_recent) recent = _recent.ToList();
             foreach (var n in recent) await Link.SendAsync(NotificationMessage(n));
             _lastFg = "";
             await CheckFirmwareAsync();
         }
-        catch (Exception ex) { Log.Write($"Invio iniziale: {ex.Message}"); }
+        catch (Exception ex) { Log.Write(Loc.T($"Invio iniziale: {ex.Message}", $"Initial send: {ex.Message}")); }
     }
 
     // ------------------------------------------------------------------ notifiche e API locale
@@ -438,13 +441,21 @@ public sealed class Agent
         if (!_fwTried.Add($"{info.Id}:{fw.Version}")) return;
         if (info.Via == "ble")
         {
-            Log.Write($"Firmware {fw.Version} disponibile (pannello {info.Fw}): collega il pannello via USB o WiFi per aggiornarlo");
-            UserNotice?.Invoke("Aggiornamento del pannello", $"È disponibile il firmware {fw.Version} (il pannello ha {info.Fw}). " +
-                                                            "Collegalo via USB o WiFi per l'aggiornamento automatico.");
+            Log.Write(Loc.T($"Firmware {fw.Version} disponibile (pannello {info.Fw}): collega il pannello via USB o WiFi per aggiornarlo", $"Firmware {fw.Version} available (panel {info.Fw}): connect the panel over USB or WiFi to update it"));
+            UserNotice?.Invoke(Loc.T("Aggiornamento del pannello", "Panel update"),
+                Loc.T($"È disponibile il firmware {fw.Version} (il pannello ha {info.Fw}). Collegalo via USB o WiFi per l'aggiornamento automatico.",
+                      $"Firmware {fw.Version} is available (the panel has {info.Fw}). Connect it over USB or WiFi for the automatic update."));
             return;
         }
-        Log.Write($"Aggiornamento automatico del pannello {info.Name}: {info.Fw} -> {fw.Version} via {Link.Channel}");
-        UserNotice?.Invoke("Aggiornamento del pannello", $"Aggiornamento di {info.Name} da {info.Fw} a {fw.Version} in corso...");
+        // la 1.1.5 si riavvia durante l'OTA (watchdog mentre cancella la flash): via USB si scrive con esptool
+        if (info.Fw == "1.1.5")
+        {
+            await UpdateOldFirmwareAsync(info, fw);
+            return;
+        }
+        Log.Write(Loc.T($"Aggiornamento automatico del pannello {info.Name}: {info.Fw} -> {fw.Version} via {Link.Channel}", $"Automatic update of panel {info.Name}: {info.Fw} -> {fw.Version} via {Link.Channel}"));
+        UserNotice?.Invoke(Loc.T("Aggiornamento del pannello", "Panel update"),
+            Loc.T($"Aggiornamento di {info.Name} da {info.Fw} a {fw.Version} in corso...", $"Updating {info.Name} from {info.Fw} to {fw.Version}..."));
         int last = -1;
         try
         {
@@ -452,16 +463,46 @@ public sealed class Agent
             {
                 if (p / 25 == last) return;
                 last = p / 25;
-                Log.Write($"Aggiornamento del firmware: {p}%");
+                Log.Write(Loc.T($"Aggiornamento del firmware: {p}%", $"Firmware update: {p}%"));
             }));
-            Log.Write("Firmware inviato: il pannello si riavvia");
-            UserNotice?.Invoke("Aggiornamento del pannello", $"{info.Name} aggiornato a {fw.Version}: si sta riavviando.");
+            Log.Write(Loc.T("Firmware inviato: il pannello si riavvia", "Firmware sent: the panel is restarting"));
+            UserNotice?.Invoke(Loc.T("Aggiornamento del pannello", "Panel update"),
+                Loc.T($"{info.Name} aggiornato a {fw.Version}: si sta riavviando.", $"{info.Name} updated to {fw.Version}: it is restarting."));
         }
         catch (Exception ex)
         {
-            Log.Write($"Aggiornamento automatico non riuscito: {ex.Message}");
-            UserNotice?.Invoke("Aggiornamento del pannello", $"Aggiornamento non riuscito: {ex.Message}");
+            Log.Write(Loc.T($"Aggiornamento automatico non riuscito: {ex.Message}", $"Automatic update failed: {ex.Message}"));
+            UserNotice?.Invoke(Loc.T("Aggiornamento del pannello", "Panel update"), Loc.T($"Aggiornamento non riuscito: {ex.Message}", $"Update failed: {ex.Message}"));
         }
+    }
+
+    /// <summary>Firmware 1.1.5: aggiornamento via USB con esptool, senza cancellare impostazioni, pagine e icone.</summary>
+    async Task UpdateOldFirmwareAsync(PanelInfo info, FirmwareImage fw)
+    {
+        var port = Link.UsbPort;
+        if (port == "" || !Flasher.CanFlash(fw))
+        {
+            Log.Write(Loc.T($"Il firmware {info.Fw} del pannello non si aggiorna via OTA: collegalo via USB per aggiornarlo a {fw.Version}",
+                            $"Panel firmware {info.Fw} cannot be updated over OTA: connect it over USB to update it to {fw.Version}"));
+            UserNotice?.Invoke(Loc.T("Aggiornamento del pannello", "Panel update"),
+                Loc.T($"Per aggiornare {info.Name} a {fw.Version} collegalo via USB.", $"To update {info.Name} to {fw.Version} connect it over USB."));
+            return;
+        }
+        Log.Write(Loc.T($"Aggiornamento del pannello {info.Name} via USB ({port}): {info.Fw} -> {fw.Version}",
+                        $"Updating panel {info.Name} over USB ({port}): {info.Fw} -> {fw.Version}"));
+        UserNotice?.Invoke(Loc.T("Aggiornamento del pannello", "Panel update"),
+            Loc.T($"Aggiornamento di {info.Name} da {info.Fw} a {fw.Version} in corso...", $"Updating {info.Name} from {info.Fw} to {fw.Version}..."));
+        bool ok = false;
+        try
+        {
+            await Link.SuspendAsync();
+            ok = await Flasher.FlashKeepDataAsync(port, fw, line => { if (line.StartsWith("Wrote") || line.Contains("error", StringComparison.OrdinalIgnoreCase)) Log.Write("esptool: " + line); });
+        }
+        catch (Exception ex) { Log.Write("esptool: " + ex.Message); }
+        finally { Link.Resume(); }
+        UserNotice?.Invoke(Loc.T("Aggiornamento del pannello", "Panel update"), ok
+            ? Loc.T($"{info.Name} aggiornato a {fw.Version}: si sta riavviando.", $"{info.Name} updated to {fw.Version}: it is restarting.")
+            : Loc.T("Aggiornamento non riuscito (vedi il log).", "Update failed (see the log)."));
     }
 
     // ------------------------------------------------------------------ Claude Code
@@ -479,7 +520,7 @@ public sealed class Agent
     {
         if (_config.ClaudeNotify)
             _ = SendNotification(new PanelNotification("claude", "Claude Code" + (project != "" ? " · " + project : ""),
-                "Aspetta una tua risposta", message, DateTimeOffset.Now.ToUnixTimeSeconds()));
+                Loc.T("Aspetta una tua risposta", "Waiting for your answer"), message, DateTimeOffset.Now.ToUnixTimeSeconds()));
         var page = _config.PanelPages.FirstOrDefault(p => p.Type == "claude");
         if (_config.ClaudeAutoPage && page != null)
             _ = Out(new JsonObject { ["t"] = "page", ["id"] = page.Id });

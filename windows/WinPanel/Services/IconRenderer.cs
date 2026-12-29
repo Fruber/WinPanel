@@ -42,7 +42,7 @@ public static class IconRenderer
         }
         catch (Exception ex)
         {
-            Log.Write($"Icona {icon.Key}: {ex.Message}");
+            Log.Write(Loc.T($"Icona {icon.Key}: {ex.Message}", $"Icon {icon.Key}: {ex.Message}"));
             return null;
         }
     }
@@ -198,7 +198,7 @@ public static class IconRenderer
         }
         catch (Exception ex)
         {
-            Log.Write($"Icona web {icon.Key}: {ex.Message}");
+            Log.Write(Loc.T($"Icona web {icon.Key}: {ex.Message}", $"Web icon {icon.Key}: {ex.Message}"));
             return null;
         }
     }

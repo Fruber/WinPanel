@@ -58,14 +58,14 @@ public static class FirewallRule
             await p.WaitForExitAsync();
             if (await ExistsAsync(port))
             {
-                Log.Write($"Firewall: porta {port} aperta per le reti private");
-                return $"Porta {port} aperta nel firewall di Windows (solo reti private).";
+                Log.Write(Loc.T($"Firewall: porta {port} aperta per le reti private", $"Firewall: port {port} opened for private networks"));
+                return Loc.T($"Porta {port} aperta nel firewall di Windows (solo reti private).", $"Port {port} opened in Windows Firewall (private networks only).");
             }
-            return "La regola del firewall non risulta creata.";
+            return Loc.T("La regola del firewall non risulta creata.", "The firewall rule was not created.");
         }
         catch (Win32Exception)
         {
-            return "Richiesta di amministratore annullata: la porta non è stata aperta nel firewall.";
+            return Loc.T("Richiesta di amministratore annullata: la porta non è stata aperta nel firewall.", "Administrator request cancelled: the port was not opened in the firewall.");
         }
         catch (Exception ex) { return "Firewall: " + ex.Message; }
     }

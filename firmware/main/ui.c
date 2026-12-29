@@ -270,9 +270,26 @@ void ui_progress(const char *text, int percent)
 
 static lv_obj_t *s_saver_time, *s_saver_date, *s_saver_media;
 
-static const char *DAYS[] = {"Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"};
-static const char *MONTHS[] = {"gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
-                               "agosto", "settembre", "ottobre", "novembre", "dicembre"};
+static const char *DAYS_IT[] = {"Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"};
+static const char *DAYS_EN[] = {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"};
+static const char *MONTHS_IT[] = {"gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
+                                  "agosto", "settembre", "ottobre", "novembre", "dicembre"};
+static const char *MONTHS_EN[] = {"January", "February", "March", "April", "May", "June", "July",
+                                  "August", "September", "October", "November", "December"};
+
+const char *ui_day_name(int wday) { return (ui_lang_it() ? DAYS_IT : DAYS_EN)[((wday % 7) + 7) % 7]; }
+
+void ui_fmt_date(char *buf, size_t n, const struct tm *tm, bool year)
+{
+    int m = tm->tm_mon < 0 || tm->tm_mon > 11 ? 0 : tm->tm_mon;
+    if (ui_lang_it()) {
+        if (year) snprintf(buf, n, "%s %d %s %d", ui_day_name(tm->tm_wday), tm->tm_mday, MONTHS_IT[m], tm->tm_year + 1900);
+        else snprintf(buf, n, "%s %d %s", ui_day_name(tm->tm_wday), tm->tm_mday, MONTHS_IT[m]);
+    } else {
+        if (year) snprintf(buf, n, "%s, %s %d, %d", ui_day_name(tm->tm_wday), MONTHS_EN[m], tm->tm_mday, tm->tm_year + 1900);
+        else snprintf(buf, n, "%s, %s %d", ui_day_name(tm->tm_wday), MONTHS_EN[m], tm->tm_mday);
+    }
+}
 
 static void saver_update(void)
 {
@@ -280,10 +297,12 @@ static void saver_update(void)
     struct tm tm;
     if (clock_local(&tm)) {
         lv_label_set_text_fmt(s_saver_time, "%02d:%02d", tm.tm_hour, tm.tm_min);
-        lv_label_set_text_fmt(s_saver_date, "%s %d %s", DAYS[tm.tm_wday], tm.tm_mday, MONTHS[tm.tm_mon]);
+        char date[48];
+        ui_fmt_date(date, sizeof(date), &tm, false);
+        lv_label_set_text(s_saver_date, date);
     } else {
         lv_label_set_text(s_saver_time, "--:--");
-        lv_label_set_text(s_saver_date, link_host()[0] ? "" : "PC non collegato");
+        lv_label_set_text(s_saver_date, link_host()[0] ? "" : TR("PC non collegato", "PC not connected"));
     }
     if (g_media.valid && g_media.playing) {
         lv_label_set_text_fmt(s_saver_media, LV_SYMBOL_AUDIO "  %s%s%s", g_media.title, g_media.artist[0] ? " - " : "",
@@ -640,7 +659,7 @@ void ui_local_action(const char *a)
         store_save_settings();
         proto_send_settings();
         char t[32];
-        snprintf(t, sizeof(t), "Luminosità %d%%", g_set.brightness);
+        snprintf(t, sizeof(t), TR("Luminosità %d%%", "Brightness %d%%"), g_set.brightness);
         ui_toast(t);
     } else if (!strcmp(a, "theme_next")) {
         int i = (theme_index(g_set.theme) + 1) % WD_THEME_COUNT;
@@ -657,7 +676,8 @@ void ui_local_action(const char *a)
     }
 }
 
-static const char *DEFAULT_LAYOUT =
+/* layout predefinito (nessuna configurazione dal PC), in italiano e in inglese */
+static const char *DEFAULT_LAYOUT_IT =
     "{\"pages\":["
     "{\"id\":\"clock\",\"name\":\"Orologio\",\"type\":\"clock\"},"
     "{\"id\":\"home\",\"name\":\"Pannello\",\"type\":\"grid\",\"cols\":3,\"rows\":2,\"buttons\":["
@@ -671,9 +691,36 @@ static const char *DEFAULT_LAYOUT =
     "{\"id\":\"stats\",\"name\":\"Stato PC\",\"type\":\"stats\"},"
     "{\"id\":\"notif\",\"name\":\"Notifiche\",\"type\":\"notifications\"}]}";
 
+static const char *DEFAULT_LAYOUT_EN =
+    "{\"pages\":["
+    "{\"id\":\"clock\",\"name\":\"Clock\",\"type\":\"clock\"},"
+    "{\"id\":\"home\",\"name\":\"Panel\",\"type\":\"grid\",\"cols\":3,\"rows\":2,\"buttons\":["
+    "{\"id\":\"l1\",\"pos\":0,\"label\":\"Settings\",\"sym\":\"settings\",\"local\":\"settings\"},"
+    "{\"id\":\"l2\",\"pos\":1,\"label\":\"Theme\",\"sym\":\"image\",\"local\":\"theme_next\"},"
+    "{\"id\":\"l3\",\"pos\":2,\"label\":\"Screensaver\",\"sym\":\"eye_close\",\"local\":\"saver\"},"
+    "{\"id\":\"l4\",\"pos\":3,\"label\":\"Brightness -\",\"sym\":\"minus\",\"local\":\"brightness_down\"},"
+    "{\"id\":\"l5\",\"pos\":4,\"label\":\"Brightness +\",\"sym\":\"plus\",\"local\":\"brightness_up\"},"
+    "{\"id\":\"l6\",\"pos\":5,\"label\":\"Notifications\",\"sym\":\"bell\",\"local\":\"page:notif\"}]},"
+    "{\"id\":\"media\",\"name\":\"Media\",\"type\":\"media\"},"
+    "{\"id\":\"stats\",\"name\":\"PC Stats\",\"type\":\"stats\"},"
+    "{\"id\":\"notif\",\"name\":\"Notifications\",\"type\":\"notifications\"}]}";
+
+/* true se il layout in uso e' quello predefinito: si rigenera quando cambia la lingua */
+static bool s_default_layout;
+static char s_built_lang[4];
+
+static void load_default_layout(void)
+{
+    if (s_layout) cJSON_Delete(s_layout);
+    s_layout = cJSON_Parse(TR(DEFAULT_LAYOUT_IT, DEFAULT_LAYOUT_EN));
+    s_default_layout = true;
+}
+
 void ui_rebuild(void)
 {
     T = theme_get(g_set.theme);
+    if (s_default_layout && strcmp(s_built_lang, g_set.lang) != 0) load_default_layout();
+    strlcpy(s_built_lang, g_set.lang, sizeof(s_built_lang));
     picker_close();
     if (settings_is_open()) settings_close();
     page_grid_reset();
@@ -735,6 +782,7 @@ void ui_set_layout(cJSON *layout)
 {
     if (s_layout) cJSON_Delete(s_layout);
     s_layout = layout;
+    s_default_layout = false;
     ui_rebuild();
 }
 
@@ -755,7 +803,7 @@ static void rebuild_async(void *arg)
 void ui_apply_settings(void)
 {
     if (!s_dimmed) board_set_backlight(g_set.brightness);
-    if (T != theme_get(g_set.theme)) lv_async_call(rebuild_async, NULL);
+    if (T != theme_get(g_set.theme) || strcmp(s_built_lang, g_set.lang) != 0) lv_async_call(rebuild_async, NULL);
     else if (settings_is_open()) settings_refresh();
 }
 
@@ -788,7 +836,7 @@ void ui_init(void)
     }
     if (!s_layout) {
         ESP_LOGI(TAG, "nessun layout salvato: uso quello predefinito");
-        s_layout = cJSON_Parse(DEFAULT_LAYOUT);
+        load_default_layout();
     }
     board_set_backlight(g_set.brightness);
     ui_rebuild();

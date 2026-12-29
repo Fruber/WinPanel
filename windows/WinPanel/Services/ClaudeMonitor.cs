@@ -56,7 +56,7 @@ public sealed class ClaudeMonitor
                 if (!_sessions.TryGetValue(sid, out var s))
                 {
                     _sessions[sid] = s = new Session { Id = sid };
-                    Log.Write($"Claude Code: sessione {sid[..Math.Min(8, sid.Length)]} in {S(o, "cwd")} ({ev})");
+                    Log.Write(Loc.T($"Claude Code: sessione {sid[..Math.Min(8, sid.Length)]} in {S(o, "cwd")} ({ev})", $"Claude Code: session {sid[..Math.Min(8, sid.Length)]} in {S(o, "cwd")} ({ev})"));
                 }
                 var cwd = S(o, "cwd");
                 // il progetto e' la cartella di avvio della sessione (poi la cartella corrente puo' cambiare)
@@ -68,14 +68,14 @@ public sealed class ClaudeMonitor
                     _ctx = (int)Math.Round(hp);
                 switch (ev)
                 {
-                    case "SessionStart": s.State = "idle"; s.Detail = ""; s.Activity = "Sessione avviata"; break;
+                    case "SessionStart": s.State = "idle"; s.Detail = ""; s.Activity = Loc.T("Sessione avviata", "Session started"); break;
                     case "UserPromptSubmit":
                         s.State = "working";
-                        s.Detail = "«" + Trim(S(o, "prompt").Replace('\n', ' '), 106) + "»";
-                        s.Activity = "Sta pensando...";
+                        s.Detail = (Loc.It ? "«" : "“") + Trim(S(o, "prompt").Replace('\n', ' '), 106) + (Loc.It ? "»" : "”");
+                        s.Activity = Loc.T("Sta pensando...", "Thinking...");
                         break;
                     case "PreToolUse": s.State = "working"; s.Activity = ToolDetail(o); break;
-                    case "PostToolUse": s.State = "working"; s.Activity = "Sta pensando..."; break;
+                    case "PostToolUse": s.State = "working"; s.Activity = Loc.T("Sta pensando...", "Thinking..."); break;
                     case "Notification":
                         var type = S(o, "notification_type");
                         if (type is "permission_prompt" or "idle_prompt" or "")
@@ -88,7 +88,7 @@ public sealed class ClaudeMonitor
                     case "Stop":
                         s.State = "done";
                         var last = S(o, "last_assistant_message");
-                        s.Activity = last != "" ? Trim(last.Replace('\n', ' '), 110) : "Risposta completata";
+                        s.Activity = last != "" ? Trim(last.Replace('\n', ' '), 110) : Loc.T("Risposta completata", "Answer completed");
                         break;
                 }
             }
@@ -103,15 +103,15 @@ public sealed class ClaudeMonitor
         var input = o["tool_input"] as JsonObject;
         var (verb, arg) = tool switch
         {
-            "Bash" or "PowerShell" => ("Esegue", S(input, "command")),
-            "Read" => ("Legge", Path.GetFileName(S(input, "file_path"))),
-            "Write" => ("Scrive", Path.GetFileName(S(input, "file_path"))),
-            "Edit" or "NotebookEdit" => ("Modifica", Path.GetFileName(S(input, "file_path"))),
-            "Grep" => ("Cerca nel codice", S(input, "pattern")),
-            "Glob" => ("Cerca file", S(input, "pattern")),
-            "WebFetch" => ("Legge la pagina", S(input, "url")),
-            "WebSearch" => ("Cerca sul web", S(input, "query")),
-            "Agent" or "Task" => ("Agente", S(input, "description")),
+            "Bash" or "PowerShell" => (Loc.T("Esegue", "Running"), S(input, "command")),
+            "Read" => (Loc.T("Legge", "Reading"), Path.GetFileName(S(input, "file_path"))),
+            "Write" => (Loc.T("Scrive", "Writing"), Path.GetFileName(S(input, "file_path"))),
+            "Edit" or "NotebookEdit" => (Loc.T("Modifica", "Editing"), Path.GetFileName(S(input, "file_path"))),
+            "Grep" => (Loc.T("Cerca nel codice", "Searching code"), S(input, "pattern")),
+            "Glob" => (Loc.T("Cerca file", "Finding files"), S(input, "pattern")),
+            "WebFetch" => (Loc.T("Legge la pagina", "Reading page"), S(input, "url")),
+            "WebSearch" => (Loc.T("Cerca sul web", "Searching the web"), S(input, "query")),
+            "Agent" or "Task" => (Loc.T("Agente", "Agent"), S(input, "description")),
             _ => (tool, ""),
         };
         return Trim(arg == "" ? verb : $"{verb}: {arg.Replace('\n', ' ')}", 110);
@@ -128,8 +128,8 @@ public sealed class ClaudeMonitor
         if (!_statusSeen)
         {
             _statusSeen = true;
-            Log.Write(o["rate_limits"] != null ? "Claude Code: status line collegata, limiti del piano ricevuti"
-                                               : "Claude Code: status line collegata (limiti non ancora disponibili)");
+            Log.Write(o["rate_limits"] != null ? Loc.T("Claude Code: status line collegata, limiti del piano ricevuti", "Claude Code: status line connected, plan limits received")
+                                               : Loc.T("Claude Code: status line collegata (limiti non ancora disponibili)", "Claude Code: status line connected (limits not yet available)"));
         }
         lock (_lock)
         {
@@ -201,7 +201,7 @@ public sealed class ClaudeMonitor
                 }
             }
         }
-        catch (Exception ex) { Log.Write($"Consumo Claude Code: {ex.Message}"); }
+        catch (Exception ex) { Log.Write(Loc.T($"Consumo Claude Code: {ex.Message}", $"Claude Code usage: {ex.Message}")); }
         bool ch;
         lock (_lock)
         {

@@ -23,6 +23,13 @@ extern const int WD_THEME_COUNT;
 const wd_theme_t *theme_get(const char *id);
 int theme_index(const char *id);
 
+/* lingua dell'interfaccia (g_set.lang, decisa dal PC): TR("italiano", "English") */
+static inline bool ui_lang_it(void) { return g_set.lang[0] == 'i' && g_set.lang[1] == 't'; }
+#define TR(it, en) (ui_lang_it() ? (it) : (en))
+const char *ui_day_name(int wday);     /* 0 = domenica */
+/* data completa nella lingua corrente ("Lunedì 29 dicembre" / "Monday, December 29"), con l'anno se richiesto */
+void ui_fmt_date(char *buf, size_t n, const struct tm *tm, bool year);
+
 /* tema corrente */
 extern const wd_theme_t *T;
 static inline lv_color_t C(uint32_t hex) { return lv_color_hex(hex); }

@@ -32,7 +32,7 @@ public sealed class MediaWatcher
             _ = Poll();
             await RefreshAsync();
         }
-        catch (Exception ex) { Log.Write($"Controlli multimediali non disponibili: {ex.Message}"); }
+        catch (Exception ex) { Log.Write(Loc.T($"Controlli multimediali non disponibili: {ex.Message}", $"Media controls not available: {ex.Message}")); }
     }
 
     async Task Poll()
@@ -80,9 +80,9 @@ public sealed class MediaWatcher
             if (id.Length > 10 && id.Length < 32)
                 foreach (var kv in _webApps)
                     if (kv.Key.Length > id.Length && kv.Key.StartsWith(id[..10]) && kv.Key.EndsWith(id[10..])) return kv.Value;
-            if (_logged.Add(id)) Log.Write($"App web non trovata nei collegamenti del menu Start: {id}");
+            if (_logged.Add(id)) Log.Write(Loc.T($"App web non trovata nei collegamenti del menu Start: {id}", $"Web app not found among Start menu shortcuts: {id}"));
         }
-        return id is "cinhimbnkkaeohfgghhklpknlkffjgod" or "cinhimbnkkghhklpknlkffjgod" ? "YouTube Music" : $"App di {browser}";
+        return id is "cinhimbnkkaeohfgghhklpknlkffjgod" or "cinhimbnkkghhklpknlkffjgod" ? "YouTube Music" : Loc.T($"App di {browser}", $"{browser} app");
     }
 
     static string AppName(string aumid)

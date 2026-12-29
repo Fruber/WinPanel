@@ -43,6 +43,7 @@ static void load_settings(void)
     nvs_handle_t h;
     if (nvs_open("wd", NVS_READONLY, &h) == ESP_OK) {
         get_str(h, "theme", g_set.theme, sizeof(g_set.theme), "midnight");
+        get_str(h, "lang", g_set.lang, sizeof(g_set.lang), "en");
         get_str(h, "name", g_set.name, sizeof(g_set.name), defname);
         get_str(h, "ssid", g_set.ssid, sizeof(g_set.ssid), "");
         get_str(h, "pass", g_set.pass, sizeof(g_set.pass), "");
@@ -54,6 +55,7 @@ static void load_settings(void)
         nvs_close(h);
     } else {
         strlcpy(g_set.theme, "midnight", sizeof(g_set.theme));
+        strlcpy(g_set.lang, "en", sizeof(g_set.lang));
         strlcpy(g_set.name, defname, sizeof(g_set.name));
     }
     /* il progetto si chiamava WinDisplay: il nome predefinito salvato si aggiorna */
@@ -71,6 +73,7 @@ void store_save_settings(void)
     nvs_handle_t h;
     if (nvs_open("wd", NVS_READWRITE, &h) != ESP_OK) return;
     nvs_set_str(h, "theme", g_set.theme);
+    nvs_set_str(h, "lang", g_set.lang);
     nvs_set_str(h, "name", g_set.name);
     nvs_set_str(h, "ssid", g_set.ssid);
     nvs_set_str(h, "pass", g_set.pass);
@@ -322,7 +325,9 @@ bool ota_begin(size_t size, const char **err)
     s_ota = 0;
     s_ota_part = esp_ota_get_next_update_partition(NULL);
     if (!s_ota_part || size == 0 || size > s_ota_part->size) { *err = "size"; return false; }
-    if (esp_ota_begin(s_ota_part, size, &s_ota) != ESP_OK) { *err = "begin"; s_ota = 0; return false; }
+    /* cancellazione un settore alla volta durante la scrittura: cancellare tutta l'immagine qui (1,7 MB, molti
+     * secondi a flash bloccata) fa scattare il watchdog e riavvia il pannello a meta' aggiornamento */
+    if (esp_ota_begin(s_ota_part, OTA_WITH_SEQUENTIAL_WRITES, &s_ota) != ESP_OK) { *err = "begin"; s_ota = 0; return false; }
     s_ota_size = size;
     s_ota_done = 0;
     return true;

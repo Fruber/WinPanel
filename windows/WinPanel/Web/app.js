@@ -37,6 +37,42 @@ if (key) {
   history.replaceState(null, '', location.pathname);
 } else key = localStorage.getItem('wp.key') || '';
 
+// ------------------------------------------------------------------ lingua (italiano / inglese)
+
+// prima del cfg: l'ultima lingua ricevuta dal PC, altrimenti quella del browser; poi quella dell'app sul PC (cfg.lang)
+const normLang = (l) => (String(l || '').toLowerCase().startsWith('it') ? 'it' : 'en');
+let LANG = normLang(localStorage.getItem('wp.lang') || navigator.language);
+const T = (it, en) => (LANG === 'it' ? it : en);
+
+/** Testi fissi di index.html: data-i18n (testo), data-i18n-html, data-i18n-title, data-i18n-aria, data-i18n-ph
+ * contengono l'inglese; l'italiano originale viene conservato al primo passaggio. */
+const I18N_ATTRS = [['i18n', 'text'], ['i18nHtml', 'html'], ['i18nTitle', 'title'], ['i18nAria', 'aria-label'], ['i18nPh', 'placeholder']];
+function applyLang() {
+  document.documentElement.lang = LANG;
+  for (const [k, what] of I18N_ATTRS) {
+    const attr = 'data-' + k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
+    for (const e of document.querySelectorAll('[' + attr + ']')) {
+      const itKey = k + 'It';
+      const get = () => (what === 'text' ? e.textContent : what === 'html' ? e.innerHTML : e.getAttribute(what) || '');
+      if (e.dataset[itKey] == null) e.dataset[itKey] = get();
+      const v = LANG === 'it' ? e.dataset[itKey] : e.dataset[k];
+      if (what === 'text') e.textContent = v;
+      else if (what === 'html') e.innerHTML = v;
+      else e.setAttribute(what, v);
+    }
+  }
+}
+
+function setLang(l) {
+  l = normLang(l);
+  localStorage.setItem('wp.lang', l);
+  if (l === LANG) return false;
+  LANG = l;
+  applyLang();
+  updateFullIcon(); updateFollowIcon(); updateInfo(); updateClock();
+  return true;
+}
+
 // ------------------------------------------------------------------ stato
 
 const S = {
@@ -52,7 +88,7 @@ async function connect() {
   if (!key) return showLogin();
   try {
     const r = await fetch('/api/check?k=' + encodeURIComponent(key), { cache: 'no-store' });
-    if (r.status === 403) return showLogin('Codice non valido');
+    if (r.status === 403) return showLogin(T('Codice non valido', 'Invalid code'));
   } catch (e) { return retry(); }
   const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?k=${encodeURIComponent(key)}`);
   S.ws = ws;
@@ -77,7 +113,7 @@ function setConn() {
 
 function send(o) {
   if (S.ws && S.ws.readyState === 1) { S.ws.send(JSON.stringify(o)); return true; }
-  toast('PC non collegato');
+  toast(T('PC non collegato', 'PC not connected'));
   return false;
 }
 
@@ -102,6 +138,7 @@ function handle(m) {
   switch (m.t) {
     case 'cfg':
       S.cfg = m;
+      if (m.lang) setLang(m.lang);   // le pagine vengono comunque ricostruite qui sotto
       S.themes = {};
       for (const t of m.themes || []) S.themes[t.id] = t;
       applyTheme();
@@ -192,7 +229,7 @@ function fillThemeSelect() {
     b.onclick = () => { prefs.theme = id; savePrefs(); applyTheme(); fillThemeSelect(); };
     g.appendChild(b);
   };
-  if (pc) tile(pc, '', pc.name, 'Come sul PC');
+  if (pc) tile(pc, '', pc.name, T('Come sul PC', 'Same as PC'));
   for (const t of Object.values(S.themes)) tile(t, t.id, t.name);
 }
 
@@ -398,10 +435,10 @@ function localAction(a) {
     const curId = prefs.theme || (S.cfg && S.cfg.theme);
     prefs.theme = ids[(ids.indexOf(curId) + 1) % ids.length];
     savePrefs(); applyTheme(); fillThemeSelect();
-    toast('Tema ' + S.themes[prefs.theme].name);
+    toast(T('Tema ', 'Theme ') + S.themes[prefs.theme].name);
   } else if (a === 'settings') openDrawer();
   else if (a === 'saver') showSaver();
-  else if (a.startsWith('brightness')) toast('Regola la luminosità dalle impostazioni del dispositivo');
+  else if (a.startsWith('brightness')) toast(T('Regola la luminosità dalle impostazioni del dispositivo', "Adjust the brightness from the device's settings"));
 }
 
 // ------------------------------------------------------------------ multimedia
@@ -521,13 +558,13 @@ function updateMedia() {
   for (const v of S.views.strip || []) {
     const m = S.media;
     setCover(v.cover);
-    v.ttl.textContent = m ? m.title || m.app : 'Nessuna riproduzione';
+    v.ttl.textContent = m ? m.title || m.app : T('Nessuna riproduzione', 'Nothing playing');
     v.sub.textContent = m ? [m.artist, m.album].filter(Boolean).join(' · ') : '';
     updateMediaPos(v);
   }
   for (const v of S.views.media || []) {
     const m = S.media;
-    v.app.textContent = m ? m.app || 'In riproduzione' : 'Nessuna riproduzione';
+    v.app.textContent = m ? m.app || T('In riproduzione', 'Now playing') : T('Nessuna riproduzione', 'Nothing playing');
     v.ttl.textContent = m ? m.title || '' : '';
     v.art.textContent = m ? [m.artist, m.album].filter(Boolean).join(' · ') : '';
     v.play.innerHTML = m && m.playing ? ICONS.pause : ICONS.play;
@@ -555,7 +592,7 @@ function updateMediaPos(v) {
 
 // ------------------------------------------------------------------ stato del PC
 
-const RINGS = [['cpu', 'CPU'], ['ram', 'RAM'], ['gpu', 'GPU'], ['disk', 'Disco']];
+const RINGS = [['cpu', 'CPU'], ['ram', 'RAM'], ['gpu', 'GPU'], ['disk', () => T('Disco', 'Disk')]];
 
 function buildStats(sec) {
   const v = { rings: {} };
@@ -566,7 +603,7 @@ function buildStats(sec) {
     const g = el('div', 'g');
     const b = el('b', null, '--');
     g.appendChild(b);
-    c.append(g, el('span', null, name));
+    c.append(g, el('span', null, typeof name === 'function' ? name() : name));
     rings.appendChild(c);
     v.rings[k] = { g, b };
   }
@@ -597,7 +634,7 @@ const fmtRate = (b) => (b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB/s' : b >= 1e3 ? M
 
 function fmtUptime(s) {
   const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
-  return d ? `${d} g ${h} h` : h ? `${h} h ${m} min` : `${m} min`;
+  return d ? `${d} ${T('g', 'd')} ${h} h` : h ? `${h} h ${m} min` : `${m} min`;
 }
 
 function updateStats() {
@@ -618,7 +655,7 @@ function updateStats() {
     v.host.textContent = s.host || 'PC';
     v.net.textContent = `↑ ${fmtRate(s.up)}   ↓ ${fmtRate(s.down)}`;
     v.ram.textContent = `RAM ${(s.ram_used / 1024).toFixed(1)} / ${(s.ram_total / 1024).toFixed(1)} GB`;
-    v.up.textContent = 'Acceso da ' + fmtUptime(s.uptime || 0);
+    v.up.textContent = T('Acceso da ', 'Up for ') + fmtUptime(s.uptime || 0);
   }
 }
 
@@ -630,7 +667,7 @@ function buildNotifs(sec) {
   const head = el('div', 'nhead');
   v.count = el('span');
   const clr = el('button');
-  clr.innerHTML = ICONS.trash + ' Cancella tutte';
+  clr.innerHTML = ICONS.trash + ' ' + T('Cancella tutte', 'Clear all');
   clr.onclick = () => { S.notifs = []; updateNotifs(); send({ t: 'notify_dismiss' }); };
   head.append(v.count, clr);
   v.list = el('div', 'notifs');
@@ -642,20 +679,20 @@ function buildNotifs(sec) {
 
 function ago(ts) {
   const s = Math.max(0, (Date.now() + S.offset) / 1000 - ts);
-  if (s < 60) return 'ora';
-  if (s < 3600) return Math.floor(s / 60) + ' min fa';
-  if (s < 86400) return Math.floor(s / 3600) + ' h fa';
-  return Math.floor(s / 86400) + ' g fa';
+  if (s < 60) return T('ora', 'now');
+  if (s < 3600) return Math.floor(s / 60) + T(' min fa', ' min ago');
+  if (s < 86400) return Math.floor(s / 3600) + T(' h fa', ' h ago');
+  return Math.floor(s / 86400) + T(' g fa', ' d ago');
 }
 
 function updateNotifs() {
   for (const v of S.views.notifs || []) {
     const n = S.notifs.length;
-    v.count.textContent = n ? `${n} ${n === 1 ? 'notifica' : 'notifiche'}` : '';
+    v.count.textContent = n ? `${n} ${n === 1 ? T('notifica', 'notification') : T('notifiche', 'notifications')}` : '';
     v.list.textContent = '';
     if (!n) {
       const e = el('div', 'empty');
-      e.innerHTML = ICONS.bell + 'Nessuna notifica';
+      e.innerHTML = ICONS.bell + T('Nessuna notifica', 'No notifications');
       v.list.appendChild(e);
       continue;
     }
@@ -663,7 +700,7 @@ function updateNotifs() {
       const c = el('button', 'card notif');
       c.style.textAlign = 'left';
       const h = el('div', 'h');
-      h.append(el('span', null, it.app || 'Notifica'), el('span', null, ago(it.ts)));
+      h.append(el('span', null, it.app || T('Notifica', 'Notification')), el('span', null, ago(it.ts)));
       c.appendChild(h);
       if (it.title) c.appendChild(el('div', 't', it.title));
       if (it.body) c.appendChild(el('div', 'b', it.body));
@@ -681,6 +718,8 @@ function updateNotifs() {
 
 const DAYS = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'];
 const MONTHS = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+const DAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /** Ora del PC (con il suo fuso, se noto). */
 function pcNow() {
@@ -714,7 +753,7 @@ function updateClock() {
   const hm = `${String(t.h).padStart(2, '0')}:${String(t.m).padStart(2, '0')}`;
   $('#topClock').textContent = hm;
   $('#saverTime').textContent = hm;
-  const date = `${DAYS[t.wd]} ${t.day} ${MONTHS[t.mon]} ${t.y}`;
+  const date = T(`${DAYS[t.wd]} ${t.day} ${MONTHS[t.mon]} ${t.y}`, `${DAYS_EN[t.wd]}, ${MONTHS_EN[t.mon]} ${t.day}, ${t.y}`);
   $('#saverDate').textContent = date;
   for (const v of S.views.clock || []) {
     v.time.textContent = hm;
@@ -757,26 +796,26 @@ function updateClaude() {
   const c = S.claude, valid = !!c;
   const st = valid ? c.state : 'idle';
   const map = {
-    working: ['var(--primary)', 'Al lavoro', ICONS.play],
-    waiting: ['var(--warn)', 'Aspetta te', ICONS.bell],
-    done: ['var(--ok)', 'Ha finito', ICONS.ok],
+    working: ['var(--primary)', T('Al lavoro', 'Working'), ICONS.play],
+    waiting: ['var(--warn)', T('Aspetta te', 'Waiting for you'), ICONS.bell],
+    done: ['var(--ok)', T('Ha finito', 'Done'), ICONS.ok],
   };
-  const [color, txt, icon] = map[st] || ['var(--muted)', 'Inattivo', ICONS.pause];
+  const [color, txt, icon] = map[st] || ['var(--muted)', T('Inattivo', 'Idle'), ICONS.pause];
   for (const v of S.views.claude || []) {
     v.dot.style.background = color;
     v.dot.style.color = color;   // alone dello stesso colore (currentColor)
     v.dot.classList.toggle('pulse', st === 'working' || st === 'waiting');
     v.state.textContent = txt;
     v.state.style.color = color;
-    v.project.textContent = valid && c.project ? c.project : 'Nessuna sessione';
-    v.detail.textContent = valid ? c.detail || '' : "Installa l'integrazione dall'app WinPanel";
-    v.more.textContent = valid && c.sessions > 1 ? `${c.sessions} sessioni aperte` : '';
+    v.project.textContent = valid && c.project ? c.project : T('Nessuna sessione', 'No session');
+    v.detail.textContent = valid ? c.detail || '' : T("Installa l'integrazione dall'app WinPanel", 'Install the integration from the WinPanel app');
+    v.more.textContent = valid && c.sessions > 1 ? `${c.sessions} ${T('sessioni aperte', 'open sessions')}` : '';
     v.actIcon.innerHTML = icon;
     v.actIcon.style.color = color;
-    v.act.textContent = valid && c.activity ? c.activity : 'Nessuna attività';
+    v.act.textContent = valid && c.activity ? c.activity : T('Nessuna attività', 'No activity');
     v.info.textContent = valid
-      ? [`Token oggi ${fmtTok(c.tokens_today)}`, `ultime 5 ore ${fmtTok(c.tokens_5h)}`,
-        c.ctx >= 0 ? `contesto ${c.ctx}%` : '', c.model || ''].filter(Boolean).join('  ·  ')
+      ? [`${T('Token oggi', 'Tokens today')} ${fmtTok(c.tokens_today)}`, `${T('ultime 5 ore', 'last 5 hours')} ${fmtTok(c.tokens_5h)}`,
+        c.ctx >= 0 ? `${T('contesto', 'context')} ${c.ctx}%` : '', c.model || ''].filter(Boolean).join('  ·  ')
       : '';
   }
 }
@@ -807,11 +846,14 @@ function fillPageList() {
 
 function updateInfo() {
   const host = S.cfg ? S.cfg.host : '';
-  $('#info').textContent = (S.connected ? `Collegato a ${host || 'PC'}` : 'Non collegato') +
+  $('#info').textContent = (S.connected ? `${T('Collegato a', 'Connected to')} ${host || 'PC'}` : T('Non collegato', 'Not connected')) +
     ` · ${location.host}. ` + (window.isSecureContext
-      ? "Per averla come app usa «Installa app» o «Aggiungi a schermata Home» dal menu del browser."
-      : "Il browser non la considera sicura (HTTP): per «Installa app» in Chrome abilita questo indirizzo in " +
-        "chrome://flags › «Insecure origins treated as secure».");
+      ? T("Per averla come app usa «Installa app» o «Aggiungi a schermata Home» dal menu del browser.",
+        'To use it as an app, choose "Install app" or "Add to Home screen" from the browser menu.')
+      : T("Il browser non la considera sicura (HTTP): per «Installa app» in Chrome abilita questo indirizzo in " +
+        "chrome://flags › «Insecure origins treated as secure».",
+        'The browser does not consider it secure (HTTP): to get "Install app" in Chrome, enable this address in ' +
+        'chrome://flags › "Insecure origins treated as secure".'));
 }
 
 for (const [id, k] of [['optVibe', 'vibe'], ['optFull', 'autoFull']]) {
@@ -828,12 +870,13 @@ function updateFullIcon() {
   const on = !!document.fullscreenElement || launchedFull();
   b.innerHTML = on ? FULL_OUT : FULL_IN;
   b.classList.toggle('exit', on);
-  b.title = on ? 'Esci dallo schermo intero' : 'Schermo intero';
+  b.title = on ? T('Esci dallo schermo intero', 'Exit full screen') : T('Schermo intero', 'Full screen');
   b.setAttribute('aria-label', b.title);
 }
 $('#fullTop').onclick = () => {
   if (document.fullscreenElement) goFull(true);
-  else if (launchedFull()) toast("Aperta a tutto schermo dal sistema: chiudila o reinstallala per la modalità con l'icona");
+  else if (launchedFull()) toast(T("Aperta a tutto schermo dal sistema: chiudila o reinstallala per la modalità con l'icona",
+    'Opened full screen by the system: close or reinstall it to use the icon mode'));
   else { autoFullOff = false; goFull(false); }
 };
 document.addEventListener('fullscreenchange', updateFullIcon);
@@ -842,14 +885,14 @@ document.addEventListener('fullscreenchange', updateFullIcon);
 function updateFollowIcon() {
   const b = $('#followTop');
   b.classList.toggle('on', !!prefs.follow);
-  b.title = prefs.follow ? 'Cambio pagina automatico: attivo' : 'Cambio pagina automatico: spento';
+  b.title = prefs.follow ? T('Cambio pagina automatico: attivo', 'Automatic page switching: on') : T('Cambio pagina automatico: spento', 'Automatic page switching: off');
   b.setAttribute('aria-pressed', prefs.follow ? 'true' : 'false');
 }
 $('#followTop').onclick = () => {
   prefs.follow = !prefs.follow;
   savePrefs();
   updateFollowIcon();
-  toast(prefs.follow ? 'Cambio pagina automatico attivo' : 'Cambio pagina automatico spento');
+  toast(prefs.follow ? T('Cambio pagina automatico attivo', 'Automatic page switching on') : T('Cambio pagina automatico spento', 'Automatic page switching off'));
 };
 $('#saverBtn').onclick = () => { closeDrawer(); showSaver(); };
 $('#forgetBtn').onclick = () => {
@@ -949,6 +992,7 @@ addEventListener('keydown', (e) => {
 // abilitato in chrome://flags)
 if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
+applyLang();
 keepAwake();
 updateFullIcon();
 updateFollowIcon();

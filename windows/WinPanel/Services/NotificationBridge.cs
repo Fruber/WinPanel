@@ -26,7 +26,7 @@ public sealed class NotificationBridge
     public event Action<string>? Removed;
     /// <summary>Richieste HTTP diverse da /notify: /page?id=..., /state?id=...&amp;on=true</summary>
     public event Action<string, Dictionary<string, string>>? HttpCommand;
-    public string ListenerStatus { get; private set; } = "non avviato";
+    public string ListenerStatus { get; private set; } = Loc.T("non avviato", "not started");
     /// <summary>POST /claude dagli hook HTTP di Claude Code (corpo JSON dell'evento).</summary>
     public event Action<string>? ClaudeHook;
     /// <summary>POST /claude/statusline dalla status line: restituisce il testo da mostrare.</summary>
@@ -37,7 +37,7 @@ public sealed class NotificationBridge
         StartHttp(httpPort);
         if (!readWindowsNotifications)
         {
-            ListenerStatus = "disattivata";
+            ListenerStatus = Loc.T("disattivata", "off");
             return;
         }
         try
@@ -46,25 +46,25 @@ public sealed class NotificationBridge
             var access = await _listener.RequestAccessAsync();
             ListenerStatus = access switch
             {
-                UserNotificationListenerAccessStatus.Allowed => "attivo",
-                UserNotificationListenerAccessStatus.Denied => "negato (Impostazioni > Privacy > Notifiche)",
-                _ => "non concesso",
+                UserNotificationListenerAccessStatus.Allowed => Loc.T("attivo", "on"),
+                UserNotificationListenerAccessStatus.Denied => Loc.T("negato (Impostazioni > Privacy > Notifiche)", "denied (Settings > Privacy > Notifications)"),
+                _ => Loc.T("non concesso", "not granted"),
             };
             if (access != UserNotificationListenerAccessStatus.Allowed)
             {
-                Log.Write($"Lettura notifiche di Windows: {ListenerStatus}");
+                Log.Write(Loc.T($"Lettura notifiche di Windows: {ListenerStatus}", $"Reading Windows notifications: {ListenerStatus}"));
                 _listener = null;
                 return;
             }
             // segna come gia' viste quelle presenti all'avvio
             foreach (var n in await _listener.GetNotificationsAsync(NotificationKinds.Toast)) _seen.Add(n.Id);
             _ = Poll();
-            Log.Write("Lettura notifiche di Windows attiva");
+            Log.Write(Loc.T("Lettura notifiche di Windows attiva", "Reading Windows notifications: on"));
         }
         catch (Exception ex)
         {
-            ListenerStatus = "non disponibile";
-            Log.Write($"Lettura notifiche di Windows non disponibile ({ex.Message}). Resta attiva l'API locale.");
+            ListenerStatus = Loc.T("non disponibile", "not available");
+            Log.Write(Loc.T($"Lettura notifiche di Windows non disponibile ({ex.Message}). Resta attiva l'API locale.", $"Reading Windows notifications not available ({ex.Message}). The local API stays on."));
             _listener = null;
         }
     }
@@ -130,9 +130,9 @@ public sealed class NotificationBridge
             _http.Prefixes.Add($"http://127.0.0.1:{port}/");
             _http.Start();
             _ = HttpLoop();
-            Log.Write($"API locale su http://localhost:{port}/notify");
+            Log.Write(Loc.T($"API locale su http://localhost:{port}/notify", $"Local API on http://localhost:{port}/notify"));
         }
-        catch (Exception ex) { Log.Write($"API locale non avviata: {ex.Message}"); }
+        catch (Exception ex) { Log.Write(Loc.T($"API locale non avviata: {ex.Message}", $"Local API not started: {ex.Message}")); }
     }
 
     async Task HttpLoop()

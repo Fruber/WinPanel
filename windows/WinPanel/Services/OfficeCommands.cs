@@ -69,7 +69,7 @@ public static class OfficeCommands
         dynamic? a = GetApplication(app);
         if (a == null)
         {
-            Log.Write($"{app}: nessun documento in primo piano");
+            Log.Write(Loc.T($"{app}: nessun documento in primo piano", $"{app}: no document in the foreground"));
             return;
         }
         try
@@ -102,12 +102,12 @@ public static class OfficeCommands
         }
         catch (COMException ex) when ((uint)ex.HResult is 0x80010001 or 0x8001010A)
         {
-            Log.Write($"{app} è occupato (una cella in modifica o una finestra di dialogo aperta?)");
+            Log.Write(Loc.T($"{app} è occupato (una cella in modifica o una finestra di dialogo aperta?)", $"{app} is busy (a cell being edited or a dialog open?)"));
         }
         catch (Exception ex)
         {
             // es. comando non disponibile nella situazione corrente
-            Log.Write($"{app}: «{cmd}» non eseguito ({ex.Message})");
+            Log.Write(Loc.T($"{app}: «{cmd}» non eseguito ({ex.Message})", $"{app}: “{cmd}” not run ({ex.Message})"));
         }
         finally
         {
@@ -120,7 +120,7 @@ public static class OfficeCommands
     {
         if ((int)a.SlideShowWindows.Count == 0)
         {
-            Log.Write("PowerPoint: nessuna presentazione in corso");
+            Log.Write(Loc.T("PowerPoint: nessuna presentazione in corso", "PowerPoint: no slide show running"));
             return;
         }
         dynamic view = a.SlideShowWindows[1].View;

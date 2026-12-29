@@ -39,6 +39,8 @@ public partial class App : Application
             return;
         }
 
+        // riavvio (cambio lingua): l'istanza precedente si sta chiudendo e libera porte e mutex
+        if (e.Args.Contains("--restarted")) Thread.Sleep(1500);
         _mutex = new Mutex(true, "WinPanel.SingleInstance", out bool first);
         _showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, "WinPanel.Show");
         if (!first)
@@ -55,7 +57,7 @@ public partial class App : Application
 
         DispatcherUnhandledException += (_, ex) =>
         {
-            Log.Write($"Errore: {ex.Exception}");
+            Log.Write(Loc.T($"Errore: {ex.Exception}", $"Error: {ex.Exception}"));
             MessageBox.Show(ex.Exception.Message, "WinPanel", MessageBoxButton.OK, MessageBoxImage.Error);
             ex.Handled = true;
         };
@@ -97,11 +99,11 @@ public partial class App : Application
         catch { icon = SystemIcons.Application; }
         _tray = new Forms.NotifyIcon { Icon = icon, Visible = true, Text = "WinPanel" };
         var menu = new Forms.ContextMenuStrip();
-        menu.Items.Add("Apri editor", null, (_, _) => ShowEditor());
-        menu.Items.Add("Sincronizza pannello", null, (_, _) => _ = Agent.Link.SyncAsync(true));
-        menu.Items.Add("Riconnetti", null, (_, _) => Agent.Link.Reconnect());
+        menu.Items.Add(Loc.T("Apri editor", "Open editor"), null, (_, _) => ShowEditor());
+        menu.Items.Add(Loc.T("Sincronizza pannello", "Sync panel"), null, (_, _) => _ = Agent.Link.SyncAsync(true));
+        menu.Items.Add(Loc.T("Riconnetti", "Reconnect"), null, (_, _) => Agent.Link.Reconnect());
         menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add("Esci", null, (_, _) => ExitApp());
+        menu.Items.Add(Loc.T("Esci", "Exit"), null, (_, _) => ExitApp());
         _tray.ContextMenuStrip = menu;
         _tray.DoubleClick += (_, _) => ShowEditor();
         UpdateTray();
@@ -114,8 +116,8 @@ public partial class App : Application
         var text = l.State switch
         {
             LinkState.Connected or LinkState.Syncing => $"WinPanel - {l.Info?.Name} via {l.Channel}",
-            LinkState.Searching => "WinPanel - ricerca del pannello...",
-            _ => "WinPanel - pannello non collegato",
+            LinkState.Searching => Loc.T("WinPanel - ricerca del pannello...", "WinPanel - looking for the panel..."),
+            _ => Loc.T("WinPanel - pannello non collegato", "WinPanel - panel not connected"),
         };
         _tray.Text = text.Length > 63 ? text[..63] : text;
     }
@@ -130,6 +132,17 @@ public partial class App : Application
         _win.Show();
         if (_win.WindowState == WindowState.Minimized) _win.WindowState = WindowState.Normal;
         _win.Activate();
+    }
+
+    /// <summary>Chiude e riapre WinPanel (per esempio dopo il cambio di lingua).</summary>
+    public static void Restart()
+    {
+        var app = (App)Current;
+        app._mutex?.ReleaseMutex();
+        app._mutex?.Dispose();
+        app._mutex = null;
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!, "--restarted") { UseShellExecute = false });
+        app.ExitApp();
     }
 
     public void ExitApp()

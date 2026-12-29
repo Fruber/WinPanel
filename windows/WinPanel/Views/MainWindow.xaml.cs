@@ -61,12 +61,12 @@ public partial class MainWindow : Window
 
     static AppConfig Clone(AppConfig c) => AppConfig.Import(c.Export())!;
 
-    static readonly (int V, string L)[] DimOptions = { (0, "Mai"), (30, "30 s"), (60, "1 min"), (120, "2 min"), (300, "5 min"), (600, "10 min") };
+    static readonly (int V, string L)[] DimOptions = { (0, Loc.T("Mai", "Never")), (30, "30 s"), (60, "1 min"), (120, "2 min"), (300, "5 min"), (600, "10 min") };
 
     static readonly (string Key, string Label)[] StateOptions =
     {
-        ("", "Nessuno"), ("running", "Programma aperto (azione Avvia)"), ("mute", "Audio muto"),
-        ("micmute", "Microfono muto"), ("volume", "Mostra il livello del volume"),
+        ("", Loc.T("Nessuno", "None")), ("running", Loc.T("Programma aperto (azione Avvia)", "Program open (Launch action)")), ("mute", Loc.T("Audio muto", "Audio muted")),
+        ("micmute", Loc.T("Microfono muto", "Microphone muted")), ("volume", Loc.T("Mostra il livello del volume", "Show the volume level")),
     };
 
     // ------------------------------------------------------------------ stato del collegamento
@@ -77,9 +77,9 @@ public partial class MainWindow : Window
         var (text, brush) = l.State switch
         {
             LinkState.Connected => ($"{l.Info?.Name} · {l.Channel} · firmware {l.Info?.Fw}", "Ok"),
-            LinkState.Syncing => ($"Sincronizzazione con {l.Info?.Name}...", "Warn"),
-            LinkState.Searching => ("Ricerca del pannello (USB, WiFi, Bluetooth)...", "Muted"),
-            _ => ("Pannello non collegato", "Err"),
+            LinkState.Syncing => (Loc.T($"Sincronizzazione con {l.Info?.Name}...", $"Syncing with {l.Info?.Name}..."), "Warn"),
+            LinkState.Searching => (Loc.T("Ricerca del pannello (USB, WiFi, Bluetooth)...", "Looking for the panel (USB, WiFi, Bluetooth)..."), "Muted"),
+            _ => (Loc.T("Pannello non collegato", "Panel not connected"), "Err"),
         };
         StatusText.Text = text;
         StatusDot.Fill = (Brush)FindResource(brush);
@@ -105,7 +105,7 @@ public partial class MainWindow : Window
     void SetDirty(bool d = true)
     {
         _dirty = d;
-        DirtyText.Text = d ? "Modifiche non inviate" : "";
+        DirtyText.Text = d ? Loc.T("Modifiche non inviate", "Unsent changes") : "";
     }
 
     // ------------------------------------------------------------------ caricamento
@@ -183,7 +183,7 @@ public partial class MainWindow : Window
                 Width = 480, Height = 30, Background = new SolidColorBrush(Color.FromArgb(220, 120, 30, 30)),
                 Child = new TextBlock
                 {
-                    Text = "Scheda disabilitata: non viene inviata al pannello", Foreground = Brushes.White, FontSize = 13,
+                    Text = Loc.T("Scheda disabilitata: non viene inviata al pannello", "Page disabled: it is not sent to the panel"), Foreground = Brushes.White, FontSize = 13,
                     HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
                 },
             };
@@ -234,10 +234,10 @@ public partial class MainWindow : Window
         {
             var (title, desc) = _page.Type switch
             {
-                "media" => ("Multimedia", "Titolo e artista del brano, play/pausa, precedente, successivo, volume, muto e microfono. Funziona con Spotify, browser e lettori di Windows."),
-                "stats" => ("Stato del PC", "Uso di CPU, RAM, GPU e disco, grafico CPU/RAM, velocità di rete, tempo di accensione."),
-                "notifications" => ("Notifiche", "Notifiche di Windows (se consentito) e quelle inviate da script con l'API locale. Tocca per eliminarle."),
-                "clock" => ("Orologio", "Ora grande, data e brano in riproduzione o uso di CPU e RAM."),
+                "media" => (Loc.T("Multimedia", "Media"), Loc.T("Titolo e artista del brano, play/pausa, precedente, successivo, volume, muto e microfono. Funziona con Spotify, browser e lettori di Windows.", "Song title and artist, play/pause, previous, next, volume, mute and microphone. Works with Spotify, browsers and Windows players.")),
+                "stats" => (Loc.T("Stato del PC", "PC status"), Loc.T("Uso di CPU, RAM, GPU e disco, grafico CPU/RAM, velocità di rete, tempo di accensione.", "CPU, RAM, GPU and disk usage, CPU/RAM chart, network speed, uptime.")),
+                "notifications" => (Loc.T("Notifiche", "Notifications"), Loc.T("Notifiche di Windows (se consentito) e quelle inviate da script con l'API locale. Tocca per eliminarle.", "Windows notifications (if allowed) and those sent by scripts through the local API. Tap to dismiss them.")),
+                "clock" => (Loc.T("Orologio", "Clock"), Loc.T("Ora grande, data e brano in riproduzione o uso di CPU e RAM.", "Big time, date and the song playing or CPU and RAM usage.")),
                 _ => (_page.Type, ""),
             };
             var card = new Border
@@ -250,7 +250,7 @@ public partial class MainWindow : Window
                     {
                         new TextBlock { Text = title, FontSize = 22, Foreground = B(th.Text), FontWeight = FontWeights.SemiBold },
                         new TextBlock { Text = desc, FontSize = 13, Foreground = B(th.Muted), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) },
-                        new TextBlock { Text = "Pagina integrata: non ha pulsanti da configurare.", FontSize = 11, Foreground = B(th.Primary), Margin = new Thickness(0, 14, 0, 0) },
+                        new TextBlock { Text = Loc.T("Pagina integrata: non ha pulsanti da configurare.", "Built-in page: it has no buttons to configure."), FontSize = 11, Foreground = B(th.Primary), Margin = new Thickness(0, 14, 0, 0) },
                     },
                 },
             };
@@ -301,20 +301,20 @@ public partial class MainWindow : Window
             {
                 new StackPanel { Orientation = Orientation.Horizontal, Children = {
                     new Ellipse { Width = 12, Height = 12, Fill = B(th.Primary), Margin = new Thickness(0, 0, 8, 0) },
-                    new TextBlock { Text = "Al lavoro", FontSize = 17, Foreground = B(th.Primary) } } },
+                    new TextBlock { Text = Loc.T("Al lavoro", "Working"), FontSize = 17, Foreground = B(th.Primary) } } },
                 new TextBlock { Text = "WinPanel", FontSize = 14, Foreground = B(th.Text), Margin = new Thickness(0, 6, 0, 0) },
-                new TextBlock { Text = "«Aggiungi la pagina Claude»", FontSize = 12, Foreground = B(th.Muted), Margin = new Thickness(0, 4, 0, 0) },
+                new TextBlock { Text = Loc.T("«Aggiungi la pagina Claude»", "“Add the Claude page”"), FontSize = 12, Foreground = B(th.Muted), Margin = new Thickness(0, 4, 0, 0) },
             },
         });
         var act = new Border
         {
             Width = 464, Height = 36, CornerRadius = new CornerRadius(th.Radius), Background = B(th.Surface), Padding = new Thickness(12, 0, 12, 0),
-            Child = new TextBlock { Text = "▶  Esegue: idf.py build", FontSize = 13.5, Foreground = B(th.Text), VerticalAlignment = VerticalAlignment.Center },
+            Child = new TextBlock { Text = Loc.T("▶  Esegue: idf.py build", "▶  Running: idf.py build"), FontSize = 13.5, Foreground = B(th.Text), VerticalAlignment = VerticalAlignment.Center },
         };
         Canvas.SetLeft(act, 8);
         Canvas.SetTop(act, TopBar + 132);
         Screen.Children.Add(act);
-        AddText("Token oggi 1.2M  ·  ultime 5 ore 380k  ·  contesto 45%  ·  opus-5-5", 10, TopBar + 174, 11.5, B(th.Muted));
+        AddText(Loc.T("Token oggi 1.2M  ·  ultime 5 ore 380k  ·  contesto 45%  ·  opus-5-5", "Tokens today 1.2M  ·  last 5 hours 380k  ·  context 45%  ·  opus-5-5"), 10, TopBar + 174, 11.5, B(th.Muted));
     }
 
     static UIElement Pos(UIElement e, double x, double y)
@@ -370,7 +370,7 @@ public partial class MainWindow : Window
         var grid = new Grid();
         grid.Children.Add(stack);
         if (b.StateSource != "")
-            grid.Children.Add(new Ellipse { Width = 8, Height = 8, Fill = B(th.Ok), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(5), Opacity = 0.7, ToolTip = "Indicatore di stato" });
+            grid.Children.Add(new Ellipse { Width = 8, Height = 8, Fill = B(th.Ok), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(5), Opacity = 0.7, ToolTip = Loc.T("Indicatore di stato", "Status indicator") });
         if (b.Local != "")
             grid.Children.Add(new TextBlock { Text = "\uE7F4", FontFamily = IconRenderer.IconFont, FontSize = 9, Foreground = fg, Opacity = 0.6, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(5), ToolTip = "Azione sul pannello" });
 
@@ -378,7 +378,7 @@ public partial class MainWindow : Window
         {
             CornerRadius = new CornerRadius(th.Radius), Background = bg, Child = grid, Cursor = Cursors.Hand, Tag = b.Pos, AllowDrop = true,
             BorderThickness = new Thickness(th.Border), BorderBrush = th.Border > 0 ? new SolidColorBrush(Color.FromArgb(110, 255, 255, 255)) : null,
-            ToolTip = b.Local != "" ? $"Pannello: {b.Local}" : b.Action.Summary,
+            ToolTip = b.Local != "" ? Loc.T($"Pannello: {b.Local}", $"Panel: {b.Local}") : b.Action.Summary,
         };
         if (b.Pos == _cell)
         {
@@ -456,7 +456,7 @@ public partial class MainWindow : Window
         if (!cell) { _loading = false; return; }
 
         var b = _btn ?? new ButtonDef();
-        PropsTitle.Text = _btn == null ? $"Nuovo pulsante (cella {_cell + 1})" : $"Pulsante «{b.Label}»";
+        PropsTitle.Text = _btn == null ? Loc.T($"Nuovo pulsante (cella {_cell + 1})", $"New button (cell {_cell + 1})") : Loc.T($"Pulsante «{b.Label}»", $"Button “{b.Label}”");
         BtnLabel.Text = b.Label;
         BtnIconPreview.Source = b.Icon.Key == "" ? null : (_iconCache.TryGetValue(b.Icon.Key, out var im) ? im : IconRenderer.Preview(b.Icon));
         FullColor.Visibility = b.Icon.Kind == IconKind.File ? Visibility.Visible : Visibility.Collapsed;
@@ -467,12 +467,12 @@ public partial class MainWindow : Window
             s.BorderBrush = (string)s.Tag == b.Color ? Brushes.White : Brushes.Transparent;
 
         LocalBox.Items.Clear();
-        LocalBox.Items.Add(new ComboBoxItem { Content = "Nessuna (esegue l'azione sul PC)", Tag = "" });
-        foreach (var (k, l) in new[] { ("page_next", "Pagina successiva"), ("page_prev", "Pagina precedente"), ("brightness_up", "Luminosità +"),
-                     ("brightness_down", "Luminosità -"), ("theme_next", "Tema successivo"), ("settings", "Impostazioni del pannello"), ("saver", "Salvaschermo") })
+        LocalBox.Items.Add(new ComboBoxItem { Content = Loc.T("Nessuna (esegue l'azione sul PC)", "None (runs the action on the PC)"), Tag = "" });
+        foreach (var (k, l) in new[] { ("page_next", Loc.T("Pagina successiva", "Next page")), ("page_prev", Loc.T("Pagina precedente", "Previous page")), ("brightness_up", Loc.T("Luminosità +", "Brightness +")),
+                     ("brightness_down", Loc.T("Luminosità -", "Brightness -")), ("theme_next", Loc.T("Tema successivo", "Next theme")), ("settings", Loc.T("Impostazioni del pannello", "Panel settings")), ("saver", Loc.T("Salvaschermo", "Screen saver")) })
             LocalBox.Items.Add(new ComboBoxItem { Content = l, Tag = k });
         foreach (var p in _cfg.Pages)
-            LocalBox.Items.Add(new ComboBoxItem { Content = $"Vai alla pagina «{p.Name}»", Tag = "page:" + p.Id });
+            LocalBox.Items.Add(new ComboBoxItem { Content = Loc.T($"Vai alla pagina «{p.Name}»", $"Go to page “{p.Name}”"), Tag = "page:" + p.Id });
         LocalBox.SelectedItem = LocalBox.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == b.Local) ?? LocalBox.Items[0];
         PcActions.Visibility = b.Local == "" ? Visibility.Visible : Visibility.Collapsed;
 
@@ -498,7 +498,7 @@ public partial class MainWindow : Window
         _page!.Buttons.Add(b);
         _btn = b;
         _pending = null;
-        PropsTitle.Text = $"Pulsante «{b.Label}»";
+        PropsTitle.Text = Loc.T($"Pulsante «{b.Label}»", $"Button “{b.Label}”");
         return b;
     }
 
@@ -580,7 +580,7 @@ public partial class MainWindow : Window
                 Width = 24, Height = 24, CornerRadius = new CornerRadius(12), Margin = new Thickness(0, 0, 6, 6),
                 BorderThickness = new Thickness(2), Cursor = Cursors.Hand, Tag = c,
                 Background = c == "" ? (Brush)FindResource("Panel2") : B(c),
-                ToolTip = c == "" ? "Colore del tema" : c,
+                ToolTip = c == "" ? Loc.T("Colore del tema", "Theme color") : c,
                 Child = c == "" ? new TextBlock { Text = "T", FontSize = 11, Foreground = (Brush)FindResource("Muted"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } : null,
             };
             sw.MouseLeftButtonDown += (s, e) =>
@@ -591,7 +591,7 @@ public partial class MainWindow : Window
             };
             Swatches.Children.Add(sw);
         }
-        var custom = new Button { Content = "Altro...", Padding = new Thickness(8, 2, 8, 2), Height = 24, VerticalAlignment = VerticalAlignment.Top };
+        var custom = new Button { Content = Loc.T("Altro...", "More..."), Padding = new Thickness(8, 2, 8, 2), Height = 24, VerticalAlignment = VerticalAlignment.Top };
         custom.Click += (_, _) =>
         {
             using var cd = new System.Windows.Forms.ColorDialog { FullOpen = true };
@@ -633,7 +633,7 @@ public partial class MainWindow : Window
         if (b == null) return;
         if (b.Local != "")
         {
-            MessageBox.Show(this, "Questo pulsante agisce sul pannello: si prova toccandolo sul pannello.", "WinPanel");
+            MessageBox.Show(this, Loc.T("Questo pulsante agisce sul pannello: si prova toccandolo sul pannello.", "This button acts on the panel: try it by tapping it on the panel."), "WinPanel");
             return;
         }
         // si lascia il tempo di tornare alla finestra giusta per le scorciatoie
@@ -650,7 +650,7 @@ public partial class MainWindow : Window
         if (_btn == null || _page == null) return;
         var used = _page.Buttons.SelectMany(b => Enumerable.Range(0, b.H).SelectMany(y => Enumerable.Range(0, b.W).Select(x => b.Pos + y * _page.Cols + x))).ToHashSet();
         int free = Enumerable.Range(0, _page.Cols * _page.Rows).FirstOrDefault(p => !used.Contains(p), -1);
-        if (free < 0) { MessageBox.Show(this, "Non ci sono celle libere in questa pagina.", "WinPanel"); return; }
+        if (free < 0) { MessageBox.Show(this, Loc.T("Non ci sono celle libere in questa pagina.", "There are no free cells on this page."), "WinPanel"); return; }
         var c = _btn.Clone();
         c.Id = Util.NewId("b");
         c.Pos = free;
@@ -682,14 +682,14 @@ public partial class MainWindow : Window
     void AddPage_Click(object sender, RoutedEventArgs e)
     {
         var menu = new ContextMenu();
-        foreach (var (type, label) in new[] { ("grid", "Pagina di pulsanti"), ("media", "Multimedia"), ("stats", "Stato del PC"),
-                     ("notifications", "Notifiche"), ("clock", "Orologio"), ("claude", "Claude") })
+        foreach (var (type, label) in new[] { ("grid", Loc.T("Pagina di pulsanti", "Button page")), ("media", Loc.T("Multimedia", "Media")), ("stats", Loc.T("Stato del PC", "PC status")),
+                     ("notifications", Loc.T("Notifiche", "Notifications")), ("clock", Loc.T("Orologio", "Clock")), ("claude", "Claude") })
         {
             var mi = new MenuItem { Header = label };
             mi.Click += (_, _) =>
             {
                 var p = type == "claude" ? Defaults.ClaudePage()
-                    : new PageDef { Type = type, Name = type == "grid" ? $"Pagina {_cfg.Pages.Count + 1}" : label };
+                    : new PageDef { Type = type, Name = type == "grid" ? Loc.T($"Pagina {_cfg.Pages.Count + 1}", $"Page {_cfg.Pages.Count + 1}") : label };
                 if (type != "grid") p.Id = type + "_" + Util.NewId("");
                 _cfg.Pages.Add(p);
                 _page = p;
@@ -722,7 +722,7 @@ public partial class MainWindow : Window
         var json = System.Text.Json.JsonSerializer.Serialize(_page);
         var p = System.Text.Json.JsonSerializer.Deserialize<PageDef>(json)!;
         p.Id = Util.NewId("p");
-        p.Name += " (copia)";
+        p.Name += Loc.T(" (copia)", " (copy)");
         foreach (var b in p.Buttons) b.Id = Util.NewId("b");
         _cfg.Pages.Insert(_cfg.Pages.IndexOf(_page) + 1, p);
         _page = p;
@@ -733,7 +733,7 @@ public partial class MainWindow : Window
     void PageDel_Click(object sender, RoutedEventArgs e)
     {
         if (_page == null || _cfg.Pages.Count <= 1) return;
-        if (MessageBox.Show(this, $"Eliminare la pagina «{_page.Name}»?", "WinPanel", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+        if (MessageBox.Show(this, Loc.T($"Eliminare la pagina «{_page.Name}»?", $"Delete the page “{_page.Name}”?"), "WinPanel", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             return;
         _cfg.Pages.Remove(_page);
         _page = null;
@@ -755,7 +755,7 @@ public partial class MainWindow : Window
         int nc = (int)ColsBox.SelectedItem, nr = (int)RowsBox.SelectedItem;
         // si mantengono riga e colonna dei pulsanti; quelli che escono dalla griglia vengono eliminati
         var lost = _page.Buttons.Where(b => b.Pos % _page.Cols >= nc || b.Pos / _page.Cols >= nr).ToList();
-        if (lost.Count > 0 && MessageBox.Show(this, $"{lost.Count} pulsanti escono dalla griglia e verranno eliminati. Continuare?",
+        if (lost.Count > 0 && MessageBox.Show(this, Loc.T($"{lost.Count} pulsanti escono dalla griglia e verranno eliminati. Continuare?", $"{lost.Count} buttons fall outside the grid and will be deleted. Continue?"),
                 "WinPanel", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
         {
             _loading = true;
@@ -835,7 +835,7 @@ public partial class MainWindow : Window
             await App.Agent.ApplyConfigAsync(Clone(_cfg));
             SetDirty(false);
             if (!App.Agent.Link.IsConnected)
-                DirtyText.Text = "Salvato (verrà inviato quando il pannello si collega)";
+                DirtyText.Text = Loc.T("Salvato (verrà inviato quando il pannello si collega)", "Saved (it will be sent when the panel connects)");
         }
         catch (Exception ex)
         {
@@ -856,8 +856,8 @@ public partial class MainWindow : Window
     }
 
     void UpdateAutoPageTip() => AutoPageBox.ToolTip = AutoPageBox.IsChecked == true
-        ? "Cambio pagina automatico: attivo (il pannello mostra la pagina del programma in primo piano)"
-        : "Cambio pagina automatico: spento";
+        ? Loc.T("Cambio pagina automatico: attivo (il pannello mostra la pagina del programma in primo piano)", "Automatic page switch: on (the panel shows the page of the program in the foreground)")
+        : Loc.T("Cambio pagina automatico: spento", "Automatic page switch: off");
 
     void Device_Click(object sender, RoutedEventArgs e)
     {
@@ -871,7 +871,7 @@ public partial class MainWindow : Window
 
     void Exit_Click(object sender, RoutedEventArgs e)
     {
-        if (_dirty && MessageBox.Show(this, "Ci sono modifiche non inviate. Uscire comunque?", "WinPanel",
+        if (_dirty && MessageBox.Show(this, Loc.T("Ci sono modifiche non inviate. Uscire comunque?", "There are unsent changes. Exit anyway?"), "WinPanel",
                 MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
         ((App)Application.Current).ExitApp();
@@ -880,32 +880,32 @@ public partial class MainWindow : Window
     void ImportExport_Click(object sender, RoutedEventArgs e)
     {
         var menu = new ContextMenu();
-        var exp = new MenuItem { Header = "Esporta configurazione..." };
+        var exp = new MenuItem { Header = Loc.T("Esporta configurazione...", "Export configuration...") };
         exp.Click += (_, _) =>
         {
-            var d = new SaveFileDialog { Filter = "Configurazione WinPanel|*.json", FileName = "winpanel.json" };
+            var d = new SaveFileDialog { Filter = Loc.T("Configurazione WinPanel|*.json", "WinPanel configuration|*.json"), FileName = "winpanel.json" };
             if (d.ShowDialog() == true) File.WriteAllText(d.FileName, _cfg.Export());
         };
-        var imp = new MenuItem { Header = "Importa configurazione..." };
+        var imp = new MenuItem { Header = Loc.T("Importa configurazione...", "Import configuration...") };
         imp.Click += (_, _) =>
         {
-            var d = new OpenFileDialog { Filter = "Configurazione WinPanel|*.json" };
+            var d = new OpenFileDialog { Filter = Loc.T("Configurazione WinPanel|*.json", "WinPanel configuration|*.json") };
             if (d.ShowDialog() != true) return;
             try
             {
-                var c = AppConfig.Import(File.ReadAllText(d.FileName)) ?? throw new Exception("file vuoto");
+                var c = AppConfig.Import(File.ReadAllText(d.FileName)) ?? throw new Exception(Loc.T("file vuoto", "empty file"));
                 _cfg = c;
                 _page = null;
                 _iconCache.Clear();
                 LoadAll();
                 SetDirty();
             }
-            catch (Exception ex) { MessageBox.Show(this, $"File non valido: {ex.Message}", "WinPanel"); }
+            catch (Exception ex) { MessageBox.Show(this, Loc.T($"File non valido: {ex.Message}", $"Invalid file: {ex.Message}"), "WinPanel"); }
         };
-        var reset = new MenuItem { Header = "Ripristina le pagine predefinite" };
+        var reset = new MenuItem { Header = Loc.T("Ripristina le pagine predefinite", "Restore the default pages") };
         reset.Click += (_, _) =>
         {
-            if (MessageBox.Show(this, "Sostituire tutte le pagine con quelle predefinite?", "WinPanel", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+            if (MessageBox.Show(this, Loc.T("Sostituire tutte le pagine con quelle predefinite?", "Replace all pages with the default ones?"), "WinPanel", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
             var d = Defaults.Create();
             _cfg.Pages = d.Pages;
             _cfg.DefaultPageId = d.DefaultPageId;

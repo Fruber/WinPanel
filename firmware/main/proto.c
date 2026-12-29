@@ -104,6 +104,11 @@ static bool apply_settings(cJSON *o)
         strlcpy(g_set.theme, th, sizeof(g_set.theme));
         ch = true;
     }
+    const char *lang = jstr(o, "lang", NULL);
+    if (lang && (!strcmp(lang, "it") || !strcmp(lang, "en")) && strcmp(lang, g_set.lang) != 0) {
+        strlcpy(g_set.lang, lang, sizeof(g_set.lang));
+        ch = true;
+    }
     double v;
     if ((v = jnum(o, "brightness", -1)) >= 0) {
         int b = v < 5 ? 5 : v > 100 ? 100 : (int)v;
@@ -189,7 +194,7 @@ void proto_handle(tr_id_t tr, char *line)
              * l'interfaccia senza: con il lock LVGL non disegna nel frattempo */
             ok = store_icons_begin(jstr(msg, "hash", ""), s_icons_total);
             ui_icons_suspend();
-            ui_progress("Ricezione icone...", 0);
+            ui_progress(TR("Ricezione icone...", "Receiving icons..."), 0);
             UI_UNLOCK();
         }
         ack(tr, "icons_begin", ok, ok ? NULL : "begin", NULL);
@@ -205,7 +210,7 @@ void proto_handle(tr_id_t tr, char *line)
         if (ok && off + n >= size) {
             s_icons_done++;
             if (UI_LOCK()) {
-                ui_progress("Ricezione icone...", s_icons_total ? s_icons_done * 100 / s_icons_total : 50);
+                ui_progress(TR("Ricezione icone...", "Receiving icons..."), s_icons_total ? s_icons_done * 100 / s_icons_total : 50);
                 UI_UNLOCK();
             }
         }
@@ -312,7 +317,7 @@ void proto_handle(tr_id_t tr, char *line)
     } else if (!strcmp(t, "ota_begin")) {
         const char *err = NULL;
         bool ok = ota_begin((size_t)jnum(msg, "size", 0), &err);
-        if (ok && UI_LOCK()) { ui_progress("Aggiornamento firmware...", 0); UI_UNLOCK(); }
+        if (ok && UI_LOCK()) { ui_progress(TR("Aggiornamento firmware...", "Updating firmware..."), 0); UI_UNLOCK(); }
         ack(tr, "ota_begin", ok, err, NULL);
     } else if (!strcmp(t, "ota")) {
         const char *err = NULL;
@@ -321,7 +326,7 @@ void proto_handle(tr_id_t tr, char *line)
         bool ok = !err && ota_write(off, s_b64buf, n, &err);
         int total = (int)jnum(msg, "size", 0);
         if (ok && total > 0 && UI_LOCK()) {
-            ui_progress("Aggiornamento firmware...", (int)((off + n) * 100 / total));
+            ui_progress(TR("Aggiornamento firmware...", "Updating firmware..."), (int)((off + n) * 100 / total));
             UI_UNLOCK();
         }
         ack(tr, "ota", ok, err, NULL);
@@ -331,7 +336,7 @@ void proto_handle(tr_id_t tr, char *line)
         bool ok = ota_end(&err);
         ack(tr, "ota_end", ok, err, NULL);
         if (UI_LOCK()) {
-            ui_progress(ok ? "Riavvio..." : NULL, ok ? 100 : -1);
+            ui_progress(ok ? TR("Riavvio...", "Restarting...") : NULL, ok ? 100 : -1);
             UI_UNLOCK();
         }
         if (ok) {
@@ -342,7 +347,7 @@ void proto_handle(tr_id_t tr, char *line)
         ack(tr, "factory_reset", true, NULL, NULL);
         vTaskDelay(pdMS_TO_TICKS(300));   /* il tempo di inviare la conferma */
         if (UI_LOCK()) {
-            ui_progress("Ripristino di fabbrica...", 50);
+            ui_progress(TR("Ripristino di fabbrica...", "Factory reset..."), 50);
             store_factory_reset();
             esp_restart();   /* con il lock ancora preso: LVGL non deve disegnare le icone smappate */
         }

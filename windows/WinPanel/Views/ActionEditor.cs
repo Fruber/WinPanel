@@ -22,11 +22,11 @@ public sealed class ActionEditor : StackPanel
 
     static readonly (ActionType T, string Label)[] Types =
     {
-        (ActionType.None, "Nessuna"), (ActionType.Hotkey, "Combinazione di tasti"), (ActionType.Clipboard, "Modifica (copia, incolla...)"),
-        (ActionType.Launch, "Avvia programma"), (ActionType.Url, "Apri indirizzo web / URI"), (ActionType.Folder, "Apri cartella o file"),
-        (ActionType.Media, "Multimediale"), (ActionType.Volume, "Volume"), (ActionType.Mic, "Microfono"),
-        (ActionType.System, "Sistema"), (ActionType.Window, "Finestre e schede"), (ActionType.Browser, "Browser"), (ActionType.VsCode, "Visual Studio Code"), (ActionType.VisualStudio, "Visual Studio"), (ActionType.NotepadPP, "Notepad++"), (ActionType.Word, "Word"), (ActionType.Excel, "Excel"), (ActionType.Eclipse, "Eclipse / STM32CubeIDE"), (ActionType.Outlook, "Outlook"), (ActionType.Explorer, "Esplora file"), (ActionType.Terminal, "Terminale"), (ActionType.Vlc, "VLC"), (ActionType.Teams, "Microsoft Teams"), (ActionType.Meet, "Google Meet"), (ActionType.PowerPoint, "PowerPoint"), (ActionType.Text, "Digita testo"),
-        (ActionType.Command, "Comando PowerShell"), (ActionType.Macro, "Macro (sequenza)"),
+        (ActionType.None, Loc.T("Nessuna", "None")), (ActionType.Hotkey, Loc.T("Combinazione di tasti", "Key combination")), (ActionType.Clipboard, Loc.T("Modifica (copia, incolla...)", "Edit (copy, paste...)")),
+        (ActionType.Launch, Loc.T("Avvia programma", "Launch program")), (ActionType.Url, Loc.T("Apri indirizzo web / URI", "Open web address / URI")), (ActionType.Folder, Loc.T("Apri cartella o file", "Open folder or file")),
+        (ActionType.Media, Loc.T("Multimediale", "Media")), (ActionType.Volume, "Volume"), (ActionType.Mic, Loc.T("Microfono", "Microphone")),
+        (ActionType.System, Loc.T("Sistema", "System")), (ActionType.Window, Loc.T("Finestre e schede", "Windows and tabs")), (ActionType.Browser, "Browser"), (ActionType.VsCode, "Visual Studio Code"), (ActionType.VisualStudio, "Visual Studio"), (ActionType.NotepadPP, "Notepad++"), (ActionType.Word, "Word"), (ActionType.Excel, "Excel"), (ActionType.Eclipse, "Eclipse / STM32CubeIDE"), (ActionType.Outlook, "Outlook"), (ActionType.Explorer, Loc.T("Esplora file", "File Explorer")), (ActionType.Terminal, Loc.T("Terminale", "Terminal")), (ActionType.Vlc, "VLC"), (ActionType.Teams, "Microsoft Teams"), (ActionType.Meet, "Google Meet"), (ActionType.PowerPoint, "PowerPoint"), (ActionType.Text, Loc.T("Digita testo", "Type text")),
+        (ActionType.Command, Loc.T("Comando PowerShell", "PowerShell command")), (ActionType.Macro, Loc.T("Macro (sequenza)", "Macro (sequence)")),
     };
 
     public ActionEditor(ActionDef a)
@@ -79,14 +79,14 @@ public sealed class ActionEditor : StackPanel
         switch (_a.Type)
         {
             case ActionType.Hotkey:
-                _fields.Children.Add(Caption("TASTI (es. Ctrl+Shift+S, Win+E, Alt+F4)"));
+                _fields.Children.Add(Caption(Loc.T("TASTI (es. Ctrl+Shift+S, Win+E, Alt+F4)", "KEYS (e.g. Ctrl+Shift+S, Win+E, Alt+F4)")));
                 var keys = Box(_a.Keys, v => _a.Keys = v);
                 var rec = new ToggleButton
                 {
-                    Content = "Registra", Margin = new Thickness(6, 0, 0, 0), Padding = new Thickness(10, 4, 10, 4),
+                    Content = Loc.T("Registra", "Record"), Margin = new Thickness(6, 0, 0, 0), Padding = new Thickness(10, 4, 10, 4),
                     Foreground = (System.Windows.Media.Brush)Application.Current.Resources["Fg"],
                     Background = (System.Windows.Media.Brush)Application.Current.Resources["Panel2"],
-                    ToolTip = "Premi la combinazione sulla tastiera mentre è attivo",
+                    ToolTip = Loc.T("Premi la combinazione sulla tastiera mentre è attivo", "Press the combination on the keyboard while active"),
                 };
                 keys.PreviewKeyDown += (s, e) =>
                 {
@@ -114,47 +114,47 @@ public sealed class ActionEditor : StackPanel
                 _fields.Children.Add(row);
                 _fields.Children.Add(new TextBlock
                 {
-                    Text = "Più combinazioni separate da spazio vengono premute in sequenza.",
+                    Text = Loc.T("Più combinazioni separate da spazio vengono premute in sequenza.", "Several combinations separated by spaces are pressed in sequence."),
                     Foreground = (System.Windows.Media.Brush)Application.Current.Resources["Muted"], FontSize = 11,
                     TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0),
                 });
                 break;
 
             case ActionType.Text:
-                _fields.Children.Add(Caption("TESTO DA DIGITARE"));
+                _fields.Children.Add(Caption(Loc.T("TESTO DA DIGITARE", "TEXT TO TYPE")));
                 _fields.Children.Add(Box(_a.Text, v => _a.Text = v, true));
                 break;
 
             case ActionType.Launch:
-                _fields.Children.Add(Caption("PROGRAMMA O FILE"));
+                _fields.Children.Add(Caption(Loc.T("PROGRAMMA O FILE", "PROGRAM OR FILE")));
                 _fields.Children.Add(PathRow(_a.Path, v => _a.Path = v,
-                    "Programmi e collegamenti|*.exe;*.lnk;*.bat;*.cmd;*.ps1;*.msc|Tutti i file|*.*"));
-                _fields.Children.Add(Caption("ARGOMENTI"));
+                    Loc.T("Programmi e collegamenti", "Programs and shortcuts") + "|*.exe;*.lnk;*.bat;*.cmd;*.ps1;*.msc|" + Loc.T("Tutti i file", "All files") + "|*.*"));
+                _fields.Children.Add(Caption(Loc.T("ARGOMENTI", "ARGUMENTS")));
                 _fields.Children.Add(Box(_a.Args, v => _a.Args = v));
-                _fields.Children.Add(Caption("CARTELLA DI LAVORO (FACOLTATIVA)"));
+                _fields.Children.Add(Caption(Loc.T("CARTELLA DI LAVORO (FACOLTATIVA)", "WORKING FOLDER (OPTIONAL)")));
                 _fields.Children.Add(Box(_a.WorkDir, v => _a.WorkDir = v));
-                _fields.Children.Add(Check("Se è già aperto portalo in primo piano", _a.FocusIfRunning, v => _a.FocusIfRunning = v));
-                _fields.Children.Add(Check("Esegui come amministratore", _a.RunAsAdmin, v => _a.RunAsAdmin = v));
+                _fields.Children.Add(Check(Loc.T("Se è già aperto portalo in primo piano", "If already open, bring it to the front"), _a.FocusIfRunning, v => _a.FocusIfRunning = v));
+                _fields.Children.Add(Check(Loc.T("Esegui come amministratore", "Run as administrator"), _a.RunAsAdmin, v => _a.RunAsAdmin = v));
                 break;
 
             case ActionType.Url:
-                _fields.Children.Add(Caption("INDIRIZZO (https://, mailto:, ms-settings:, shell:...)"));
+                _fields.Children.Add(Caption(Loc.T("INDIRIZZO (https://, mailto:, ms-settings:, shell:...)", "ADDRESS (https://, mailto:, ms-settings:, shell:...)")));
                 _fields.Children.Add(Box(_a.Path, v => _a.Path = v));
                 break;
 
             case ActionType.Folder:
-                _fields.Children.Add(Caption("CARTELLA O FILE"));
+                _fields.Children.Add(Caption(Loc.T("CARTELLA O FILE", "FOLDER OR FILE")));
                 _fields.Children.Add(PathRow(_a.Path, v => _a.Path = v, null));
                 break;
 
             case ActionType.Command:
-                _fields.Children.Add(Caption("COMANDO POWERSHELL"));
+                _fields.Children.Add(Caption(Loc.T("COMANDO POWERSHELL", "POWERSHELL COMMAND")));
                 _fields.Children.Add(Box(_a.Path, v => _a.Path = v, true));
-                _fields.Children.Add(Check("Esegui come amministratore", _a.RunAsAdmin, v => _a.RunAsAdmin = v));
+                _fields.Children.Add(Check(Loc.T("Esegui come amministratore", "Run as administrator"), _a.RunAsAdmin, v => _a.RunAsAdmin = v));
                 break;
 
             case ActionType.Macro:
-                _fields.Children.Add(Caption("PASSI"));
+                _fields.Children.Add(Caption(Loc.T("PASSI", "STEPS")));
                 var mb = Box(_a.Text, v => _a.Text = v, true);
                 mb.MinHeight = 110;
                 mb.FontFamily = new System.Windows.Media.FontFamily("Cascadia Mono, Consolas");
@@ -197,7 +197,7 @@ public sealed class ActionEditor : StackPanel
                     BuildValue();
                     Changed?.Invoke();
                 };
-                _fields.Children.Add(Caption("COMANDO"));
+                _fields.Children.Add(Caption(Loc.T("COMANDO", "COMMAND")));
                 _fields.Children.Add(sub);
                 _valueHost = new StackPanel();
                 _fields.Children.Add(_valueHost);
@@ -214,7 +214,7 @@ public sealed class ActionEditor : StackPanel
         _valueHost.Children.Clear();
         if (_a.Type == ActionType.Volume && _a.Keys is "Set" or "Up" or "Down")
         {
-            _valueHost.Children.Add(Caption(_a.Keys == "Set" ? "VOLUME (0-100)" : "PASSO (vuoto = 5)"));
+            _valueHost.Children.Add(Caption(_a.Keys == "Set" ? "VOLUME (0-100)" : Loc.T("PASSO (vuoto = 5)", "STEP (empty = 5)")));
             _valueHost.Children.Add(Box(_a.Value == 0 ? "" : _a.Value.ToString(), v => _a.Value = int.TryParse(v, out var n) ? Math.Clamp(n, 0, 100) : 0));
         }
     }
@@ -222,13 +222,13 @@ public sealed class ActionEditor : StackPanel
     UIElement PathRow(string value, Action<string> set, string? filter)
     {
         var tb = Box(value, set);
-        var browse = new Button { Content = "Sfoglia...", Margin = new Thickness(6, 0, 0, 0) };
+        var browse = new Button { Content = Loc.T("Sfoglia...", "Browse..."), Margin = new Thickness(6, 0, 0, 0) };
         browse.Click += (_, _) =>
         {
             string? chosen = null;
             if (filter == null)
             {
-                var d = new OpenFolderDialog { Title = "Scegli una cartella" };
+                var d = new OpenFolderDialog { Title = Loc.T("Scegli una cartella", "Choose a folder") };
                 if (d.ShowDialog() == true) chosen = d.FolderName;
             }
             else

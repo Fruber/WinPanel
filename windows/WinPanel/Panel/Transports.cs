@@ -66,7 +66,7 @@ public abstract class LineTransport : IDisposable
         try { await WriteAsync(data); }
         catch (Exception ex)
         {
-            Log.Write($"{Kind}: errore di invio ({ex.Message})");
+            Log.Write(Loc.T($"{Kind}: errore di invio ({ex.Message})", $"{Kind}: send error ({ex.Message})"));
             RaiseClosed();
             throw;
         }
@@ -311,7 +311,7 @@ public sealed class BleTransport : LineTransport
     {
         var t = new BleTransport();
         t._dev = await BluetoothLEDevice.FromBluetoothAddressAsync(address)
-                 ?? throw new IOException("dispositivo Bluetooth non trovato");
+                 ?? throw new IOException(Loc.T("dispositivo Bluetooth non trovato", "Bluetooth device not found"));
         t._name = t._dev.Name;
         try
         {
@@ -321,7 +321,7 @@ public sealed class BleTransport : LineTransport
         catch { }
         var sr = await t._dev.GetGattServicesForUuidAsync(ServiceUuid, BluetoothCacheMode.Uncached);
         if (sr.Status != GattCommunicationStatus.Success || sr.Services.Count == 0)
-            throw new IOException($"servizio non trovato ({sr.Status})");
+            throw new IOException(Loc.T($"servizio non trovato ({sr.Status})", $"service not found ({sr.Status})"));
         t._svc = sr.Services[0];
         var cr = await t._svc.GetCharacteristicsAsync(BluetoothCacheMode.Uncached);
         if (cr.Status != GattCommunicationStatus.Success) throw new IOException($"caratteristiche: {cr.Status}");

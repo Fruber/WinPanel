@@ -96,7 +96,7 @@ public static class AudioControl
     {
         bool m = !GetMute(mic);
         SetMute(m, mic);
-        Log.Write(mic ? (m ? "Microfono disattivato" : "Microfono attivato") : (m ? "Audio muto" : "Audio attivo"));
+        Log.Write(mic ? (m ? Loc.T("Microfono disattivato", "Microphone off") : Loc.T("Microfono attivato", "Microphone on")) : (m ? Loc.T("Audio muto", "Audio muted") : Loc.T("Audio attivo", "Audio on")));
         return m;
     }
 }

@@ -18,7 +18,7 @@ public sealed class LogWindow : Window
 
     public LogWindow()
     {
-        Title = "Log di WinPanel";
+        Title = WinPanel.Model.Loc.T("Log di WinPanel", "WinPanel log");
         Width = 900;
         Height = 520;
         Background = (Brush)Application.Current.Resources["Bg"];

@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using WinPanel.Model;
 using WinPanel.Services;
 
 namespace WinPanel.Views;
@@ -16,71 +17,75 @@ public sealed class IconPicker : Window
     public string? Selected { get; private set; }
     public string? SelectedName { get; private set; }
 
+    /// <summary>Voce del catalogo: nome nella lingua in uso; la ricerca trova sia il nome italiano sia quello inglese.</summary>
+    static (string Hex, string Name, string Tags) N(string hex, string it, string en, string tags) =>
+        (hex, Loc.T(it, en), $"{it} {en} {tags}".ToLowerInvariant());
+
     /// <summary>Glifi con nome (per la ricerca); "Tutti" mostra l'intero font.</summary>
     static readonly (string Hex, string Name, string Tags)[] Named =
     {
-        ("E8C8", "Copia", "copy"), ("E8C6", "Taglia", "cut"), ("E77F", "Incolla", "paste appunti"), ("E7A7", "Annulla", "undo"),
-        ("E7A6", "Ripeti", "redo"), ("E8B3", "Seleziona", "select all"), ("E74E", "Salva", "save"), ("E721", "Cerca", "search find"),
-        ("E749", "Stampa", "print"), ("E74D", "Elimina", "delete cestino trash"), ("E710", "Aggiungi", "add plus"),
-        ("E738", "Rimuovi", "minus"), ("E70F", "Modifica", "edit pencil"), ("E8E5", "Apri file", "open"), ("E8A5", "Documento", "document file"),
-        ("E8B7", "Cartella", "folder explorer"), ("E8F1", "Libreria", "library"), ("E896", "Download", "download"),
-        ("E898", "Upload", "upload"), ("E895", "Sincronizza", "sync"), ("E72C", "Aggiorna", "refresh reload"), ("E72D", "Condividi", "share"),
-        ("E71B", "Link", "link"), ("E753", "Cloud", "cloud"), ("E774", "Web", "globe browser internet"), ("E909", "Mondo", "world"),
-        ("E715", "Posta", "mail email"), ("E8BD", "Messaggio", "chat message"), ("E717", "Telefono", "phone call"),
-        ("E77B", "Contatto", "contact person"), ("E716", "Persone", "people team"), ("E787", "Calendario", "calendar"),
-        ("E823", "Orologio", "clock time"), ("E7ED", "Sveglia", "alarm"), ("E916", "Cronometro", "stopwatch timer"),
-        ("E713", "Impostazioni", "settings gear"), ("E80F", "Home", "home casa"), ("E72E", "Blocca", "lock"), ("E785", "Sblocca", "unlock"),
-        ("E7E8", "Spegni", "power shutdown"), ("E708", "Sospendi", "sleep moon"), ("E777", "Riavvia", "restart"),
-        ("E7F4", "Desktop", "monitor desktop tv"), ("E7F8", "PC", "computer device"), ("E7C4", "Finestre", "task view"),
-        ("E737", "Schermo intero", "fullscreen"), ("E740", "Ingrandisci", "maximize"), ("E921", "Riduci", "minimize"),
-        ("E8BB", "Chiudi", "close x"), ("E711", "Annulla x", "cancel"), ("E8FB", "OK", "accept check"), ("E90C", "A sinistra", "dock left snap"),
-        ("E90D", "A destra", "dock right snap"), ("E722", "Fotocamera", "camera screenshot"), ("E91B", "Foto", "photo image"),
-        ("E714", "Video", "video"), ("E8B8", "Webcam", "webcam"), ("E8D6", "Musica", "music audio"), ("E768", "Play", "play"),
-        ("E769", "Pausa", "pause"), ("E71A", "Stop", "stop"), ("E893", "Successivo", "next skip"), ("E892", "Precedente", "previous back"),
-        ("E8B1", "Casuale", "shuffle"), ("E8EE", "Ripeti tutto", "repeat"), ("E767", "Volume", "volume speaker"),
-        ("E995", "Volume +", "volume up"), ("E993", "Volume -", "volume down"), ("E74F", "Muto", "mute"),
-        ("E720", "Microfono", "mic microphone"), ("EC54", "Mic spento", "mic off"), ("E7F6", "Cuffie", "headphones"),
-        ("E7F5", "Altoparlanti", "speakers"), ("E706", "Luminosità", "brightness sun"), ("E701", "WiFi", "wifi"),
-        ("E702", "Bluetooth", "bluetooth"), ("E839", "Rete", "ethernet network"), ("E83F", "Batteria", "battery"),
-        ("E765", "Tastiera", "keyboard"), ("E962", "Mouse", "mouse"), ("E76E", "Emoji", "emoji smile"), ("E8C1", "Traduci", "translate"),
-        ("E8D2", "Carattere", "font"), ("E8DD", "Grassetto", "bold"), ("E8DB", "Corsivo", "italic"), ("E8DC", "Sottolineato", "underline"),
-        ("E8E4", "Allinea", "align left"), ("E8FD", "Elenco", "list bullets"), ("E7A8", "Ritaglia", "crop"), ("E790", "Colore", "color paint"),
-        ("EDC6", "Penna", "pen ink"), ("E943", "Codice", "code developer"), ("E756", "Terminale", "command prompt cmd console"),
-        ("EBE8", "Bug", "debug"), ("E90F", "Strumenti", "repair tools"), ("E9D9", "Diagnostica", "diagnostic task manager"),
-        ("E9F5", "Processore", "cpu processing"), ("EA18", "Scudo", "shield security"), ("E8EF", "Calcolatrice", "calculator"),
-        ("E7FC", "Giochi", "game controller"), ("E990", "Xbox", "xbox"), ("E719", "Negozio", "shop store"), ("E734", "Preferito", "star favorite"),
-        ("EB51", "Cuore", "heart love"), ("E718", "Fissa", "pin"), ("E7C1", "Bandiera", "flag"), ("E8EC", "Etichetta", "tag"),
-        ("E71C", "Filtro", "filter"), ("E8CB", "Ordina", "sort"), ("EA80", "Lampadina", "lightbulb idea"), ("E754", "Torcia", "flashlight"),
-        ("E7BA", "Avviso", "warning"), ("E946", "Info", "info"), ("E897", "Aiuto", "help question"), ("EA8F", "Notifiche", "bell notification"),
-        ("E707", "Posizione", "map pin location"), ("E804", "Auto", "car"), ("E709", "Aereo", "airplane"), ("E80A", "Stampante 3D", "3d"),
-        ("E72B", "Indietro", "back arrow left"), ("E72A", "Avanti", "forward arrow right"), ("E74A", "Su", "up arrow"),
-        ("E74B", "Giù", "down arrow"), ("E76B", "Sinistra", "chevron left"), ("E76C", "Destra", "chevron right"),
-        ("E8A3", "Zoom +", "zoom in"), ("E71F", "Zoom -", "zoom out"), ("E712", "Altro", "more dots"), ("E700", "Menu", "hamburger menu"),
-        ("E8A4", "Segnalibri", "bookmarks"), ("E7C3", "Pagina", "page"), ("E8F4", "Nuova cartella", "new folder"),
-        ("E8F2", "Chat", "chat"), ("E8F3", "Sposta", "move"), ("E81C", "Cronologia", "history"), ("E7EF", "Lampo", "flash"),
-        ("E781", "Contatore", "counter"), ("E8AB", "Cambia", "switch"), ("E8E1", "Mi piace", "like thumbs up"),
-        ("E8E0", "Non mi piace", "dislike"), ("E7E6", "Gioco", "puzzle"), ("E8B9", "Allegato", "attach clip"),
-        ("E81E", "Mappa", "map"), ("F003", "Ramo", "branch git fork"), ("E7C8", "Punto", "breakpoint record dot"),
-        ("EA86", "Estensione", "puzzle extension plugin"), ("EC7A", "Strumenti", "developer tools devtools"),
-        ("E90A", "Commento", "comment"), ("E8AC", "Rinomina", "rename"), ("E8A7", "Apri in", "open new go"),
-        ("E895", "Sincronizza", "rebuild sync refresh"), ("E945", "Fulmine", "lightning hot reload fast"),
-        ("E8B0", "Cursore", "cursor pointer"),
-        ("E78C", "Salva tutto", "save all"),
-        ("E7E6", "Evidenziatore", "highlight marker"), ("E75C", "Gomma", "eraser clear"), ("E790", "Tavolozza", "palette color format"),
-        ("E8E3", "Centra", "align center"), ("E8E2", "Allinea a destra", "align right"), ("EA40", "Elenco numerato", "numbering list"),
-        ("E1D0", "Calcolatrice", "sum calculator"), ("E825", "Banca", "bank money accounting"), ("EB05", "Torta", "pie chart percent"),
-        ("E80A", "Tabella", "table grid"),
-        ("E8CA", "Rispondi", "reply mail"), ("E8C2", "Rispondi a tutti", "reply all"), ("E89C", "Inoltra", "forward mail"),
-        ("E724", "Invia", "send paper plane"), ("E163", "Appuntamento", "calendar event"), ("E7FB", "Rettangolo", "merge box"), ("EA37", "Righe", "lines list goto"), ("E9F3", "Ricarica", "reload"), ("E80D", "Spina", "plug"), ("EB50", "Casco", "headset"),
+        N("E8C8", "Copia", "Copy", "copy"), N("E8C6", "Taglia", "Cut", "cut"), N("E77F", "Incolla", "Paste", "paste appunti"), N("E7A7", "Annulla", "Undo", "undo"),
+        N("E7A6", "Ripeti", "Redo", "redo"), N("E8B3", "Seleziona", "Select all", "select all"), N("E74E", "Salva", "Save", "save"), N("E721", "Cerca", "Search", "search find"),
+        N("E749", "Stampa", "Print", "print"), N("E74D", "Elimina", "Delete", "delete cestino trash cestino"), N("E710", "Aggiungi", "Add", "add plus piu"),
+        N("E738", "Rimuovi", "Remove", "minus meno"), N("E70F", "Modifica", "Edit", "edit pencil matita"), N("E8E5", "Apri file", "Open file", "open"), N("E8A5", "Documento", "Document", "document file"),
+        N("E8B7", "Cartella", "Folder", "folder explorer esplora"), N("E8F1", "Libreria", "Library", "library"), N("E896", "Download", "Download", "download"),
+        N("E898", "Upload", "Upload", "upload"), N("E895", "Sincronizza", "Sync", "sync"), N("E72C", "Aggiorna", "Refresh", "refresh reload"), N("E72D", "Condividi", "Share", "share"),
+        N("E71B", "Link", "Link", "link"), N("E753", "Cloud", "Cloud", "cloud"), N("E774", "Web", "Web", "globe browser internet internet"), N("E909", "Mondo", "World", "world"),
+        N("E715", "Posta", "Mail", "mail email email"), N("E8BD", "Messaggio", "Message", "chat message"), N("E717", "Telefono", "Phone", "phone call"),
+        N("E77B", "Contatto", "Contact", "contact person"), N("E716", "Persone", "People", "people team"), N("E787", "Calendario", "Calendar", "calendar"),
+        N("E823", "Orologio", "Clock", "clock time"), N("E7ED", "Sveglia", "Alarm", "alarm"), N("E916", "Cronometro", "Stopwatch", "stopwatch timer"),
+        N("E713", "Impostazioni", "Settings", "settings gear ingranaggio"), N("E80F", "Home", "Home", "home casa casa"), N("E72E", "Blocca", "Lock", "lock"), N("E785", "Sblocca", "Unlock", "unlock"),
+        N("E7E8", "Spegni", "Shut down", "power shutdown arresta"), N("E708", "Sospendi", "Sleep", "sleep moon luna"), N("E777", "Riavvia", "Restart", "restart"),
+        N("E7F4", "Desktop", "Desktop", "monitor desktop tv"), N("E7F8", "PC", "PC", "computer device"), N("E7C4", "Finestre", "Windows", "task view"),
+        N("E737", "Schermo intero", "Full screen", "fullscreen"), N("E740", "Ingrandisci", "Maximize", "maximize"), N("E921", "Riduci", "Minimize", "minimize"),
+        N("E8BB", "Chiudi", "Close", "close x"), N("E711", "Annulla x", "Cancel", "cancel x"), N("E8FB", "OK", "OK", "accept check"), N("E90C", "A sinistra", "Snap left", "dock left snap"),
+        N("E90D", "A destra", "Snap right", "dock right snap"), N("E722", "Fotocamera", "Camera", "camera screenshot screenshot cattura"), N("E91B", "Foto", "Photo", "photo image"),
+        N("E714", "Video", "Video", "video"), N("E8B8", "Webcam", "Webcam", "webcam"), N("E8D6", "Musica", "Music", "music audio audio"), N("E768", "Play", "Play", "play"),
+        N("E769", "Pausa", "Pause", "pause"), N("E71A", "Stop", "Stop", "stop"), N("E893", "Successivo", "Next", "next skip"), N("E892", "Precedente", "Previous", "previous back"),
+        N("E8B1", "Casuale", "Shuffle", "shuffle"), N("E8EE", "Ripeti tutto", "Repeat all", "repeat"), N("E767", "Volume", "Volume", "volume speaker"),
+        N("E995", "Volume +", "Volume +", "volume up"), N("E993", "Volume -", "Volume -", "volume down"), N("E74F", "Muto", "Mute", "mute"),
+        N("E720", "Microfono", "Microphone", "mic microphone"), N("EC54", "Mic spento", "Mic off", "mic off"), N("E7F6", "Cuffie", "Headphones", "headphones"),
+        N("E7F5", "Altoparlanti", "Speakers", "speakers"), N("E706", "Luminosità", "Brightness", "brightness sun"), N("E701", "WiFi", "WiFi", "wifi"),
+        N("E702", "Bluetooth", "Bluetooth", "bluetooth"), N("E839", "Rete", "Network", "ethernet network"), N("E83F", "Batteria", "Battery", "battery"),
+        N("E765", "Tastiera", "Keyboard", "keyboard"), N("E962", "Mouse", "Mouse", "mouse"), N("E76E", "Emoji", "Emoji", "emoji smile"), N("E8C1", "Traduci", "Translate", "translate"),
+        N("E8D2", "Carattere", "Font", "font"), N("E8DD", "Grassetto", "Bold", "bold"), N("E8DB", "Corsivo", "Italic", "italic"), N("E8DC", "Sottolineato", "Underline", "underline"),
+        N("E8E4", "Allinea", "Align", "align left"), N("E8FD", "Elenco", "List", "list bullets"), N("E7A8", "Ritaglia", "Crop", "crop"), N("E790", "Colore", "Color", "color paint"),
+        N("EDC6", "Penna", "Pen", "pen ink"), N("E943", "Codice", "Code", "code developer"), N("E756", "Terminale", "Terminal", "command prompt cmd console"),
+        N("EBE8", "Bug", "Bug", "debug"), N("E90F", "Strumenti", "Tools", "repair tools sviluppatore"), N("E9D9", "Diagnostica", "Diagnostics", "diagnostic task manager"),
+        N("E9F5", "Processore", "Processor", "cpu processing"), N("EA18", "Scudo", "Shield", "shield security"), N("E8EF", "Calcolatrice", "Calculator", "calculator"),
+        N("E7FC", "Giochi", "Games", "game controller"), N("E990", "Xbox", "Xbox", "xbox"), N("E719", "Negozio", "Store", "shop store"), N("E734", "Preferito", "Favorite", "star favorite"),
+        N("EB51", "Cuore", "Heart", "heart love"), N("E718", "Fissa", "Pin", "pin"), N("E7C1", "Bandiera", "Flag", "flag"), N("E8EC", "Etichetta", "Tag", "tag"),
+        N("E71C", "Filtro", "Filter", "filter"), N("E8CB", "Ordina", "Sort", "sort"), N("EA80", "Lampadina", "Light bulb", "lightbulb idea"), N("E754", "Torcia", "Flashlight", "flashlight"),
+        N("E7BA", "Avviso", "Warning", "warning"), N("E946", "Info", "Info", "info"), N("E897", "Aiuto", "Help", "help question"), N("EA8F", "Notifiche", "Notifications", "bell notification"),
+        N("E707", "Posizione", "Location", "map pin location"), N("E804", "Auto", "Car", "car"), N("E709", "Aereo", "Airplane", "airplane"), N("E80A", "Stampante 3D", "3D printer", "3d"),
+        N("E72B", "Indietro", "Back", "back arrow left"), N("E72A", "Avanti", "Forward", "forward arrow right"), N("E74A", "Su", "Up", "up arrow"),
+        N("E74B", "Giù", "Down", "down arrow"), N("E76B", "Sinistra", "Left", "chevron left"), N("E76C", "Destra", "Right", "chevron right"),
+        N("E8A3", "Zoom +", "Zoom +", "zoom in"), N("E71F", "Zoom -", "Zoom -", "zoom out"), N("E712", "Altro", "More", "more dots puntini"), N("E700", "Menu", "Menu", "hamburger menu"),
+        N("E8A4", "Segnalibri", "Bookmarks", "bookmarks"), N("E7C3", "Pagina", "Page", "page"), N("E8F4", "Nuova cartella", "New folder", "new folder"),
+        N("E8F2", "Chat", "Chat", "chat"), N("E8F3", "Sposta", "Move", "move"), N("E81C", "Cronologia", "History", "history"), N("E7EF", "Lampo", "Flash", "flash"),
+        N("E781", "Contatore", "Counter", "counter"), N("E8AB", "Cambia", "Switch", "switch"), N("E8E1", "Mi piace", "Like", "like thumbs up"),
+        N("E8E0", "Non mi piace", "Dislike", "dislike"), N("E7E6", "Gioco", "Puzzle", "puzzle puzzle"), N("E8B9", "Allegato", "Attachment", "attach clip graffetta"),
+        N("E81E", "Mappa", "Map", "map"), N("F003", "Ramo", "Branch", "branch git fork git"), N("E7C8", "Punto", "Dot", "breakpoint record dot registra"),
+        N("EA86", "Estensione", "Extension", "puzzle extension plugin"), N("EC7A", "Strumenti", "Tools", "developer tools devtools sviluppatore"),
+        N("E90A", "Commento", "Comment", "comment"), N("E8AC", "Rinomina", "Rename", "rename"), N("E8A7", "Apri in", "Open in", "open new go"),
+        N("E895", "Sincronizza", "Sync", "rebuild sync refresh"), N("E945", "Fulmine", "Lightning", "lightning hot reload fast veloce"),
+        N("E8B0", "Cursore", "Cursor", "cursor pointer"),
+        N("E78C", "Salva tutto", "Save all", "save all"),
+        N("E7E6", "Evidenziatore", "Highlighter", "highlight marker"), N("E75C", "Gomma", "Eraser", "eraser clear"), N("E790", "Tavolozza", "Palette", "palette color format"),
+        N("E8E3", "Centra", "Center", "align center"), N("E8E2", "Allinea a destra", "Align right", "align right"), N("EA40", "Elenco numerato", "Numbered list", "numbering list"),
+        N("E1D0", "Calcolatrice", "Calculator", "sum calculator"), N("E825", "Banca", "Bank", "bank money accounting soldi contabilita"), N("EB05", "Torta", "Pie chart", "pie chart percent grafico percentuale"),
+        N("E80A", "Tabella", "Table", "table grid griglia"),
+        N("E8CA", "Rispondi", "Reply", "reply mail"), N("E8C2", "Rispondi a tutti", "Reply all", "reply all"), N("E89C", "Inoltra", "Forward", "forward mail"),
+        N("E724", "Invia", "Send", "send paper plane"), N("E163", "Appuntamento", "Appointment", "calendar event"), N("E7FB", "Rettangolo", "Rectangle", "merge box"), N("EA37", "Righe", "Lines", "lines list goto vai a riga"), N("E9F3", "Ricarica", "Reload", "reload"), N("E80D", "Spina", "Plug", "plug"), N("EB50", "Casco", "Headset", "headset"),
     };
 
     readonly WrapPanel _grid = new();
     readonly TextBox _search = new();
-    readonly ToggleButton _all = new() { Content = "Tutti i glifi" };
+    readonly ToggleButton _all = new() { Content = Loc.T("Tutti i glifi", "All glyphs") };
 
     public IconPicker()
     {
-        Title = "Scegli un'icona";
+        Title = Loc.T("Scegli un'icona", "Choose an icon");
         Width = 760;
         Height = 620;
         Background = (Brush)Application.Current.Resources["Bg"];
@@ -94,7 +99,7 @@ public sealed class IconPicker : Window
         _all.Background = (Brush)Application.Current.Resources["Panel2"];
         DockPanel.SetDock(_all, Dock.Right);
         top.Children.Add(_all);
-        _search.ToolTip = "Cerca per nome (italiano o inglese) o codice esadecimale";
+        _search.ToolTip = Loc.T("Cerca per nome (italiano o inglese) o codice esadecimale", "Search by name (English or Italian) or hex code");
         top.Children.Add(_search);
         _search.TextChanged += (_, _) => Fill();
         _all.Click += (_, _) => Fill();
@@ -116,7 +121,8 @@ public sealed class IconPicker : Window
         if (_all.IsChecked == true)
         {
             items = AllGlyphs().Select(h => (h, Named.FirstOrDefault(n => n.Hex == h).Name ?? h));
-            if (q != "") items = items.Where(i => i.Hex.ToLowerInvariant().Contains(q) || i.Name.ToLowerInvariant().Contains(q));
+            if (q != "") items = items.Where(i => i.Hex.ToLowerInvariant().Contains(q) || i.Name.ToLowerInvariant().Contains(q)
+                || Named.Any(n => n.Hex == i.Hex && n.Tags.Contains(q)));
         }
         else
         {

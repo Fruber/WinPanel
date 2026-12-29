@@ -66,6 +66,7 @@ void proto_send_settings(void);
 
 typedef struct {
     char theme[16];
+    char lang[4];         /* lingua dell'interfaccia: "it" o "en" (la decide il PC) */
     uint8_t brightness;   /* 5-100 */
     uint16_t dim_after;   /* secondi, 0 = mai */
     uint8_t dim_level;    /* luminosita' in attesa, 0 = spento */

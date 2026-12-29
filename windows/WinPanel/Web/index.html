@@ -17,14 +17,14 @@
 <body>
 <div id="app">
   <header id="top">
-    <button class="nav" id="prev" aria-label="Pagina precedente"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <button id="title" aria-label="Elenco delle pagine"><span id="titleText">WinPanel</span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>
-    <button class="nav" id="next" aria-label="Pagina successiva"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="nav" id="prev" aria-label="Pagina precedente" data-i18n-aria="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="title" aria-label="Elenco delle pagine" data-i18n-aria="Page list"><span id="titleText">WinPanel</span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>
+    <button class="nav" id="next" aria-label="Pagina successiva" data-i18n-aria="Next page"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     <div id="topRight">
-      <button class="nav" id="followTop" aria-label="Cambio pagina automatico"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></button>
-      <button class="nav" id="fullTop" aria-label="Schermo intero" title="Schermo intero"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      <button class="nav" id="followTop" aria-label="Cambio pagina automatico" data-i18n-aria="Automatic page switching"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></button>
+      <button class="nav" id="fullTop" aria-label="Schermo intero" title="Schermo intero" data-i18n-aria="Full screen" data-i18n-title="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
       <span id="topClock"></span>
-      <span id="conn" title="Collegamento"></span>
+      <span id="conn" title="Collegamento" data-i18n-title="Connection"></span>
       <button class="nav" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
     <div id="pager"><i></i></div>
@@ -34,16 +34,16 @@
 
 <div id="drawer" class="sheet hidden">
   <div class="sheetBody">
-    <div class="sheetHead"><b>Impostazioni</b><button class="close" data-close>✕</button></div>
-    <div class="secTitle">TEMA</div>
+    <div class="sheetHead"><b data-i18n="Settings">Impostazioni</b><button class="close" data-close>✕</button></div>
+    <div class="secTitle" data-i18n="THEME">TEMA</div>
     <div id="themeGrid"></div>
-    <div class="secTitle">QUESTO DISPOSITIVO</div>
-    <label class="row"><span>Vibrazione alla pressione</span><input type="checkbox" id="optVibe"></label>
-    <label class="row"><span>Schermo intero automatico (al primo tocco)</span><input type="checkbox" id="optFull"></label>
+    <div class="secTitle" data-i18n="THIS DEVICE">QUESTO DISPOSITIVO</div>
+    <label class="row"><span data-i18n="Vibrate on press">Vibrazione alla pressione</span><input type="checkbox" id="optVibe"></label>
+    <label class="row"><span data-i18n="Automatic full screen (on first touch)">Schermo intero automatico (al primo tocco)</span><input type="checkbox" id="optFull"></label>
     <div class="btnRow">
-      <button id="installBtn" class="hidden">Installa app</button>
-      <button id="saverBtn">Salvaschermo</button>
-      <button id="forgetBtn">Dimentica il codice</button>
+      <button id="installBtn" class="hidden" data-i18n="Install app">Installa app</button>
+      <button id="saverBtn" data-i18n="Screensaver">Salvaschermo</button>
+      <button id="forgetBtn" data-i18n="Forget the code">Dimentica il codice</button>
     </div>
     <p class="hint" id="info"></p>
   </div>
@@ -54,15 +54,15 @@
 <div id="login" class="overlay hidden">
   <div class="card">
     <h2>WinPanel</h2>
-    <p>Apri l'indirizzo con il codice mostrato nell'app WinPanel sul PC<br>(Pannello e connessione › Pannello web), o scrivi qui il codice.</p>
-    <input id="keyInput" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Codice">
-    <button id="keyBtn" class="primary">Collega</button>
+    <p data-i18n-html="Open the address with the code shown in the WinPanel app on the PC&lt;br&gt;(Panel and connection › Web panel), or type the code here.">Apri l'indirizzo con il codice mostrato nell'app WinPanel sul PC<br>(Pannello e connessione › Pannello web), o scrivi qui il codice.</p>
+    <input id="keyInput" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Codice" data-i18n-ph="Code">
+    <button id="keyBtn" class="primary" data-i18n="Connect">Collega</button>
     <p class="err" id="keyErr"></p>
   </div>
 </div>
 
 <div id="saver" class="hidden"><div id="saverTime"></div><div id="saverDate"></div></div>
-<div id="offline" class="hidden">PC non collegato · riconnessione...</div>
+<div id="offline" class="hidden" data-i18n="PC not connected · reconnecting...">PC non collegato · riconnessione...</div>
 <div id="toast"></div>
 <script src="/app.js"></script>
 </body>

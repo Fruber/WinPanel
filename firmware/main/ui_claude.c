@@ -87,30 +87,30 @@ void page_claude_update(const wd_claude_t *c)
     if (!c_state) return;
     const char *st = c->valid ? c->state : "idle";
     uint32_t col = T->muted;
-    const char *txt = "Inattivo";
-    if (!strcmp(st, "working")) { col = T->primary; txt = "Al lavoro"; }
-    else if (!strcmp(st, "waiting")) { col = T->warn; txt = "Aspetta te"; }
-    else if (!strcmp(st, "done")) { col = T->ok; txt = "Ha finito"; }
+    const char *txt = TR("Inattivo", "Idle");
+    if (!strcmp(st, "working")) { col = T->primary; txt = TR("Al lavoro", "Working"); }
+    else if (!strcmp(st, "waiting")) { col = T->warn; txt = TR("Aspetta te", "Waiting for you"); }
+    else if (!strcmp(st, "done")) { col = T->ok; txt = TR("Ha finito", "Done"); }
     lv_obj_set_style_bg_color(c_dot, C(col), 0);
     lv_label_set_text(c_state, txt);
     lv_obj_set_style_text_color(c_state, C(col), 0);
-    lv_label_set_text(c_project, c->valid && c->project[0] ? c->project : "Nessuna sessione");
-    lv_label_set_text(c_detail, c->valid ? c->detail : "Installa l'integrazione dall'app WinPanel");
-    const char *act = c->valid && c->activity[0] ? c->activity : "Nessuna attività";
+    lv_label_set_text(c_project, c->valid && c->project[0] ? c->project : TR("Nessuna sessione", "No session"));
+    lv_label_set_text(c_detail, c->valid ? c->detail : TR("Installa l'integrazione dall'app WinPanel", "Install the integration from the WinPanel app"));
+    const char *act = c->valid && c->activity[0] ? c->activity : TR("Nessuna attività", "No activity");
     lv_label_set_text(c_act, act);
     lv_label_set_text(c_act_icon, !strcmp(st, "working") ? LV_SYMBOL_PLAY : !strcmp(st, "waiting") ? LV_SYMBOL_BELL
                                   : !strcmp(st, "done") ? LV_SYMBOL_OK : LV_SYMBOL_PAUSE);
     lv_obj_set_style_text_color(c_act_icon, C(col), 0);
-    if (c->sessions > 1) lv_label_set_text_fmt(c_more, "%d sessioni aperte", c->sessions);
+    if (c->sessions > 1) lv_label_set_text_fmt(c_more, TR("%d sessioni aperte", "%d open sessions"), c->sessions);
     else lv_label_set_text(c_more, "");
 
 
     char today[16], h5[16], ctx[40] = "";
     fmt_tokens(today, sizeof(today), c->tokens_today);
     fmt_tokens(h5, sizeof(h5), c->tokens_5h);
-    if (c->ctx >= 0) snprintf(ctx, sizeof(ctx), "  ·  contesto %d%%", c->ctx);
+    if (c->ctx >= 0) snprintf(ctx, sizeof(ctx), TR("  ·  contesto %d%%", "  ·  context %d%%"), c->ctx);
     if (c->valid)
-        lv_label_set_text_fmt(c_info, "Token oggi %s  ·  ultime 5 ore %s%s%s%s", today, h5, ctx, c->model[0] ? "  ·  " : "", c->model);
+        lv_label_set_text_fmt(c_info, TR("Token oggi %s  ·  ultime 5 ore %s%s%s%s", "Tokens today %s  ·  last 5 hours %s%s%s%s"), today, h5, ctx, c->model[0] ? "  ·  " : "", c->model);
     else
         lv_label_set_text(c_info, "");
 }

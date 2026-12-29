@@ -82,12 +82,12 @@ public sealed class WebPanel
             _cts = new CancellationTokenSource();
             Error = "";
             _ = AcceptLoop(l, _cts.Token);
-            Log.Write($"Pannello web su http://{LocalHosts().First()}:{port}/");
+            Log.Write(Loc.T($"Pannello web su http://{LocalHosts().First()}:{port}/", $"Web panel on http://{LocalHosts().First()}:{port}/"));
         }
         catch (Exception ex)
         {
             Error = ex.Message;
-            Log.Write($"Pannello web non avviato: {ex.Message}");
+            Log.Write(Loc.T($"Pannello web non avviato: {ex.Message}", $"Web panel not started: {ex.Message}"));
         }
     }
 
@@ -207,7 +207,7 @@ public sealed class WebPanel
         }
         return new JsonObject
         {
-            ["t"] = "cfg", ["theme"] = cfg.Theme, ["default_page"] = cfg.DefaultPageId, ["host"] = Environment.MachineName,
+            ["t"] = "cfg", ["theme"] = cfg.Theme, ["lang"] = Loc.Lang, ["default_page"] = cfg.DefaultPageId, ["host"] = Environment.MachineName,
             ["pages"] = pages, ["themes"] = themes,
         };
     }
@@ -340,7 +340,7 @@ public sealed class WebPanel
                 var m = new JsonObject
                 {
                     ["id"] = "/", ["name"] = "WinPanel", ["short_name"] = "WinPanel", ["start_url"] = "/", ["scope"] = "/",
-                    ["description"] = "Pannello di comandi per il PC",
+                    ["description"] = Loc.T("Pannello di comandi per il PC", "Control panel for the PC"),
                     // standalone: il tutto schermo lo gestisce la pagina (icona nella barra), cosi' se ne puo' anche uscire
                     ["display"] = "standalone",
                     ["orientation"] = "any", ["background_color"] = Hex(t.Bg), ["theme_color"] = Hex(t.Bg),
@@ -413,7 +413,7 @@ public sealed class WebPanel
     {
         var c = new Client { Id = Interlocked.Increment(ref _nextId), Ws = ws, Remote = remote };
         _clients[c.Id] = c;
-        Log.Write($"Pannello web: collegato {remote} ({_clients.Count} dispositivi)");
+        Log.Write(Loc.T($"Pannello web: collegato {remote} ({_clients.Count} dispositivi)", $"Web panel: {remote} connected ({_clients.Count} devices)"));
         ClientsChanged?.Invoke();
         var sender = SendLoop(c, ct);
         try
@@ -441,7 +441,7 @@ public sealed class WebPanel
             c.Out.Writer.TryComplete();
             try { ws.Abort(); } catch { }
             tc.Dispose();
-            Log.Write($"Pannello web: scollegato {remote}");
+            Log.Write(Loc.T($"Pannello web: scollegato {remote}", $"Web panel: {remote} disconnected"));
             ClientsChanged?.Invoke();
         }
         await sender;
@@ -478,6 +478,6 @@ public sealed class WebPanel
                     break;
             }
         }
-        catch (Exception ex) { Log.Write($"Pannello web: {ex.Message}"); }
+        catch (Exception ex) { Log.Write(Loc.T($"Pannello web: {ex.Message}", $"Web panel: {ex.Message}")); }
     }
 }
