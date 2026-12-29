@@ -21,6 +21,8 @@ public sealed class Agent
     public MediaWatcher Media { get; } = new();
     public NotificationBridge Notifications { get; } = new();
     public ClaudeMonitor Claude { get; } = new();
+    public WebPanel Web { get; }
+    JsonObject? _lastStats;
     int _claudePending;
     readonly ActionRunner _runner;
     readonly StatsCollector _stats = new();
@@ -40,15 +42,24 @@ public sealed class Agent
         _config = cfg;
         _runner = new ActionRunner(Media);
         Link = new PanelLink(() => _config);
+        Web = new WebPanel(() => _config);
+        Web.Pressed += OnPressed;
+        Web.Command += (c, v) => OnCommand(c, v, true);
+        Web.NotificationDismissed += OnDismiss;
+        Web.ClientConnected += OnWebClient;
         _runner.AudioChanged += () => _ = PushVolume(true);
         Link.Pressed += OnPressed;
-        Link.Command += OnCommand;
+        Link.Command += (c, v) => OnCommand(c, v, false);
         Link.Connected += OnConnected;
         Link.PanelSettings += OnPanelSettings;
-        Link.NotificationDismissed += id => Notifications.Dismiss(id);
+        Link.NotificationDismissed += OnDismiss;
         Media.Changed += m => _ = PushMedia(m);
         Notifications.Received += OnNotification;
-        Notifications.Removed += id => _ = Link.SendAsync(new JsonObject { ["t"] = "notify_clear", ["id"] = id });
+        Notifications.Removed += id =>
+        {
+            lock (_recent) _recent.RemoveAll(n => n.Id == id);
+            _ = Out(new JsonObject { ["t"] = "notify_clear", ["id"] = id });
+        };
         Notifications.HttpCommand += OnHttp;
         Notifications.ClaudeHook += Claude.OnHook;
         Notifications.ClaudeStatusLine = Claude.OnStatusLine;
@@ -61,6 +72,7 @@ public sealed class Agent
         Link.Start();
         await Media.StartAsync();
         await Notifications.StartAsync(_config.HttpPort, _config.ForwardNotifications);
+        RestartWeb();
         _ = Task.Run(() => Claude.ScanUsage(true));
         _fast = new Timer(_ => SafeTick(FastTick), null, 1000, 1000);
         _slow = new Timer(_ => SafeTick(SlowTick), null, 2000, 2000);
@@ -71,14 +83,20 @@ public sealed class Agent
         _fast?.Dispose();
         _slow?.Dispose();
         Link.Stop();
+        Web.Stop();
     }
 
     /// <summary>Nuova configurazione dall'editor: la salva e la sincronizza con il pannello.</summary>
     public async Task ApplyConfigAsync(AppConfig cfg)
     {
+        // il pannello web si imposta dalla finestra del pannello, direttamente sulla configurazione attiva
+        cfg.WebEnabled = _config.WebEnabled;
+        cfg.WebPort = _config.WebPort;
+        cfg.WebKey = _config.WebKey;
         _config = cfg;
         cfg.Save();
         lock (_sentState) _sentState.Clear();
+        Web.ConfigChanged();
         await Link.SyncAsync(false);
         await PushState(true);
     }
@@ -107,7 +125,65 @@ public sealed class Agent
         });
     }
 
-    void OnCommand(string cmd, int? v)
+    /// <summary>Avvia o ferma il pannello web secondo la configurazione (codice generato al primo avvio).</summary>
+    public void RestartWeb()
+    {
+        if (!_config.WebEnabled) { Web.Stop(); return; }
+        if (_config.WebKey == "")
+        {
+            _config.WebKey = WebPanel.NewKey();
+            _config.Save();
+        }
+        Web.Start(_config.WebPort, _config.WebKey);
+    }
+
+    /// <summary>Invia un messaggio al pannello e ai dispositivi del pannello web.</summary>
+    Task Out(JsonObject msg)
+    {
+        Web.Broadcast(msg);
+        return Link.SendAsync(msg);
+    }
+
+    bool AnyClient => Link.IsConnected || Web.HasClients;
+
+    void OnDismiss(string? id)
+    {
+        Notifications.Dismiss(id);
+        lock (_recent)
+        {
+            if (id == null) _recent.Clear();
+            else _recent.RemoveAll(n => n.Id == id);
+        }
+        // anche gli altri dispositivi tolgono la notifica
+        var m = new JsonObject { ["t"] = "notify_clear" };
+        if (id != null) m["id"] = id;
+        _ = Out(m);
+    }
+
+    /// <summary>Nuovo dispositivo del pannello web: tutto lo stato attuale, solo a lui.</summary>
+    async void OnWebClient(Func<JsonObject, Task> send)
+    {
+        try
+        {
+            var now = DateTimeOffset.Now;
+            await send(new JsonObject { ["t"] = "time", ["epoch"] = now.ToUnixTimeSeconds(), ["tz"] = (int)now.Offset.TotalSeconds });
+            await send(new JsonObject
+            {
+                ["t"] = "volume", ["v"] = AudioControl.GetVolume(), ["mute"] = AudioControl.GetMute(), ["mic_mute"] = AudioControl.GetMute(true),
+            });
+            await send(MediaMessage(Media.Current));
+            if (_lastStats != null) await send(_lastStats);
+            var items = ComputeState(true, false);
+            if (items.Count > 0) await send(new JsonObject { ["t"] = "state", ["items"] = items });
+            await send(Claude.Snapshot());
+            List<PanelNotification> recent;
+            lock (_recent) recent = _recent.ToList();
+            foreach (var n in recent) await send(NotificationMessage(n));
+        }
+        catch (Exception ex) { Log.Write($"Pannello web, invio iniziale: {ex.Message}"); }
+    }
+
+    void OnCommand(string cmd, int? v, bool fromWeb)
     {
         switch (cmd)
         {
@@ -116,7 +192,7 @@ public sealed class Agent
             case "media.prev": _ = Media.CommandAsync("Prev"); break;
             case "volume.set":
                 if (v.HasValue) AudioControl.SetVolume(v.Value);
-                _lastVol = v ?? _lastVol;   // non si rimanda indietro lo stesso valore
+                if (!fromWeb) _lastVol = v ?? _lastVol;   // non si rimanda al pannello lo stesso valore (la webapp lo ignora mentre trascina)
                 break;
             case "volume.mute": AudioControl.ToggleMute(); _ = PushVolume(true); break;
             case "mic.mute": AudioControl.ToggleMute(mic: true); _ = PushVolume(true); break;
@@ -130,6 +206,7 @@ public sealed class Agent
         if (o["dim_after"] != null) _config.DimAfter = o["dim_after"]!.GetValue<int>();
         if (o["dim_level"] != null) _config.DimLevel = o["dim_level"]!.GetValue<int>();
         _config.Save();
+        Web.ConfigChanged();
         ConfigChanged?.Invoke();
     }
 
@@ -145,7 +222,9 @@ public sealed class Agent
             await PushStats();
             await PushState(true);
             await Link.SendAsync(Claude.Snapshot());
-            foreach (var n in _recent.ToList()) await SendNotification(n);
+            List<PanelNotification> recent;
+            lock (_recent) recent = _recent.ToList();
+            foreach (var n in recent) await Link.SendAsync(NotificationMessage(n));
             _lastFg = "";
             await CheckFirmwareAsync();
         }
@@ -164,10 +243,12 @@ public sealed class Agent
         _ = SendNotification(n);
     }
 
-    Task SendNotification(PanelNotification n) => Link.SendAsync(new JsonObject
+    Task SendNotification(PanelNotification n) => Out(NotificationMessage(n));
+
+    static JsonObject NotificationMessage(PanelNotification n) => new()
     {
         ["t"] = "notify", ["id"] = n.Id, ["app"] = Trim(n.App, 30), ["title"] = Trim(n.Title, 78), ["body"] = Trim(n.Body, 198), ["ts"] = n.Ts,
-    });
+    };
 
     static string Trim(string s, int n) => s.Length <= n ? s : s[..(n - 1)] + "…";
 
@@ -179,7 +260,7 @@ public sealed class Agent
                 _ = Link.SyncAsync(true);
                 break;
             case "page" when q.TryGetValue("id", out var id):
-                _ = Link.SendAsync(new JsonObject { ["t"] = "page", ["id"] = id });
+                _ = Out(new JsonObject { ["t"] = "page", ["id"] = id });
                 break;
             case "state" when q.TryGetValue("id", out var bid):
                 var o = new JsonObject();
@@ -196,7 +277,7 @@ public sealed class Agent
 
     async Task FastTick()
     {
-        if (!Link.IsConnected) return;
+        if (!AnyClient) return;
         await PushVolume(false);
         if (_config.AutoPageSwitch) await CheckForeground();
     }
@@ -205,7 +286,7 @@ public sealed class Agent
 
     async Task SlowTick()
     {
-        if (!Link.IsConnected) return;
+        if (!AnyClient) return;
         _slowCount++;
         await PushStats();
         await PushState(false);
@@ -216,7 +297,7 @@ public sealed class Agent
     Task PushTime()
     {
         var now = DateTimeOffset.Now;
-        return Link.SendAsync(new JsonObject
+        return Out(new JsonObject
         {
             ["t"] = "time", ["epoch"] = now.ToUnixTimeSeconds(), ["tz"] = (int)now.Offset.TotalSeconds,
         });
@@ -229,31 +310,42 @@ public sealed class Agent
         if (!force && v == _lastVol && m == _lastMute && mic == _lastMic) return;
         bool muteChanged = m != _lastMute || mic != _lastMic;
         _lastVol = v; _lastMute = m; _lastMic = mic;
-        await Link.SendAsync(new JsonObject { ["t"] = "volume", ["v"] = v, ["mute"] = m, ["mic_mute"] = mic });
+        await Out(new JsonObject { ["t"] = "volume", ["v"] = v, ["mute"] = m, ["mic_mute"] = mic });
         if (muteChanged || force) await PushState(false);
     }
 
-    Task PushMedia(MediaInfo? m) => Link.SendAsync(m == null
+    Task PushMedia(MediaInfo? m) => Out(MediaMessage(m));
+
+    static JsonObject MediaMessage(MediaInfo? m) => m == null
         ? new JsonObject { ["t"] = "media" }
         : new JsonObject
         {
             ["t"] = "media", ["title"] = Trim(m.Title, 94), ["artist"] = Trim(m.Artist, 62), ["album"] = Trim(m.Album, 62),
             ["app"] = Trim(m.App, 30), ["playing"] = m.Playing, ["pos"] = m.Pos, ["dur"] = m.Dur,
-        });
+        };
 
     async Task PushStats()
     {
         var s = _stats.Sample();
-        await Link.SendAsync(new JsonObject
+        var msg = new JsonObject
         {
             ["t"] = "stats", ["cpu"] = s.Cpu, ["ram"] = s.Ram, ["gpu"] = s.Gpu, ["disk"] = s.Disk,
             ["up"] = Math.Round(s.Up), ["down"] = Math.Round(s.Down), ["ram_used"] = s.RamUsedMb, ["ram_total"] = s.RamTotalMb,
             ["uptime"] = s.Uptime, ["host"] = Environment.MachineName,
-        });
+        };
+        _lastStats = (JsonObject)msg.DeepClone();
+        await Out(msg);
     }
 
     /// <summary>Stato dei pulsanti: programma aperto, muto, volume; si inviano solo le differenze.</summary>
     async Task PushState(bool all)
+    {
+        var items = ComputeState(all, true);
+        if (items.Count > 0) await Out(new JsonObject { ["t"] = "state", ["items"] = items });
+    }
+
+    /// <summary>Stato dei pulsanti; record = aggiorna l'ultimo inviato (per inviare poi solo le differenze).</summary>
+    JsonObject ComputeState(bool all, bool record)
     {
         var buttons = _config.PanelPages.Where(p => p.Type is "grid" or "claude").SelectMany(p => p.Buttons).ToList();
         var items = new JsonObject();
@@ -279,16 +371,19 @@ public sealed class Agent
                     foreach (var kv in cs) st[kv.Key] = kv.Value?.DeepClone();
                 }
             if (st == null) continue;
-            var json = st.ToJsonString();
-            lock (_sentState)
+            if (record)
             {
-                if (!all && _sentState.TryGetValue(b.Id, out var prev) && prev == json) continue;
-                _sentState[b.Id] = json;
+                var json = st.ToJsonString();
+                lock (_sentState)
+                {
+                    if (!all && _sentState.TryGetValue(b.Id, out var prev) && prev == json) continue;
+                    _sentState[b.Id] = json;
+                }
             }
             items[b.Id] = st;
         }
         if (procs != null) foreach (var p in procs) p.Dispose();
-        if (items.Count > 0) await Link.SendAsync(new JsonObject { ["t"] = "state", ["items"] = items });
+        return items;
     }
 
     string _lastAutoPage = "";
@@ -311,13 +406,13 @@ public sealed class Agent
             _autoSwitched = true;
             if (page.Id == _lastAutoPage) return;   // il titolo cambia spesso (es. brano): stessa pagina, nessun invio
             _lastAutoPage = page.Id;
-            await Link.SendAsync(new JsonObject { ["t"] = "page", ["id"] = page.Id });
+            await Out(new JsonObject { ["t"] = "page", ["id"] = page.Id });
         }
         else if (_autoSwitched && _config.PanelPages.Any(p => p.Id == _config.DefaultPageId))
         {
             _autoSwitched = false;
             _lastAutoPage = "";
-            await Link.SendAsync(new JsonObject { ["t"] = "page", ["id"] = _config.DefaultPageId });
+            await Out(new JsonObject { ["t"] = "page", ["id"] = _config.DefaultPageId });
         }
     }
 
@@ -374,7 +469,7 @@ public sealed class Agent
         if (System.Threading.Interlocked.Exchange(ref _claudePending, 1) == 1) return;
         await Task.Delay(300);
         System.Threading.Interlocked.Exchange(ref _claudePending, 0);
-        await Link.SendAsync(Claude.Snapshot());
+        await Out(Claude.Snapshot());
     }
 
     void OnClaudeWaiting(string project, string message)
@@ -384,6 +479,6 @@ public sealed class Agent
                 "Aspetta una tua risposta", message, DateTimeOffset.Now.ToUnixTimeSeconds()));
         var page = _config.PanelPages.FirstOrDefault(p => p.Type == "claude");
         if (_config.ClaudeAutoPage && page != null)
-            _ = Link.SendAsync(new JsonObject { ["t"] = "page", ["id"] = page.Id });
+            _ = Out(new JsonObject { ["t"] = "page", ["id"] = page.Id });
     }
 }

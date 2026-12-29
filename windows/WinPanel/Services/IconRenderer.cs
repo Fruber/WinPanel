@@ -65,16 +65,16 @@ public static class IconRenderer
     public static string GlyphChar(string hex) =>
         int.TryParse(hex, NumberStyles.HexNumber, null, out var cp) ? char.ConvertFromUtf32(cp) : "?";
 
-    static BitmapSource GlyphBitmap(string hex, Brush brush)
+    static BitmapSource GlyphBitmap(string hex, Brush brush, int size = Size)
     {
         var dv = new DrawingVisual();
         using (var dc = dv.RenderOpen())
         {
             var ft = new FormattedText(GlyphChar(hex), CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-                new Typeface(IconFont, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal), 40, brush, 1.0);
-            dc.DrawText(ft, new Point((Size - ft.Width) / 2, (Size - ft.Height) / 2));
+                new Typeface(IconFont, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal), size * 40.0 / Size, brush, 1.0);
+            dc.DrawText(ft, new Point((size - ft.Width) / 2, (size - ft.Height) / 2));
         }
-        var rtb = new RenderTargetBitmap(Size, Size, 96, 96, PixelFormats.Pbgra32);
+        var rtb = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
         rtb.Render(dv);
         rtb.Freeze();
         return rtb;
@@ -92,7 +92,7 @@ public static class IconRenderer
 
     static readonly string[] ImageExt = { ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".ico", ".tif", ".tiff" };
 
-    static BitmapSource? FileBitmap(string path)
+    static BitmapSource? FileBitmap(string path, int size = Size)
     {
         path = Environment.ExpandEnvironmentVariables(path);
         BitmapSource? src;
@@ -102,7 +102,7 @@ public static class IconRenderer
             bi.BeginInit();
             bi.CacheOption = BitmapCacheOption.OnLoad;
             bi.UriSource = new Uri(path);
-            bi.DecodePixelWidth = Size;
+            bi.DecodePixelWidth = size;
             bi.EndInit();
             src = bi;
         }
@@ -111,11 +111,11 @@ public static class IconRenderer
             src = ShellIcon(path);
         }
         if (src == null) return null;
-        return Fit(src);
+        return Fit(src, size);
     }
 
-    /// <summary>Ridimensiona e centra in 48x48 mantenendo le proporzioni.</summary>
-    static BitmapSource Fit(BitmapSource src)
+    /// <summary>Ridimensiona e centra in un quadrato mantenendo le proporzioni.</summary>
+    static BitmapSource Fit(BitmapSource src, int Size)
     {
         double s = Math.Min((double)Size / src.PixelWidth, (double)Size / src.PixelHeight);
         double w = src.PixelWidth * s, h = src.PixelHeight * s;
@@ -155,6 +155,75 @@ public static class IconRenderer
             data[n * 2 + i] = a;
         }
         return new PanelIcon(icon.Key, Size, Size, "rgb565a8", data);
+    }
+
+    // ---------------- pannello web ----------------
+
+    /// <summary>Simboli LVGL del pannello ("sym") resi con i glifi di Segoe per il pannello web.</summary>
+    public static readonly System.Collections.Generic.Dictionary<string, string> SymbolGlyphs = new()
+    {
+        ["audio"] = "E8D6", ["video"] = "E714", ["list"] = "EA37", ["ok"] = "E73E", ["close"] = "E711", ["power"] = "E7E8",
+        ["settings"] = "E713", ["home"] = "E80F", ["download"] = "E896", ["drive"] = "EDA2", ["refresh"] = "E72C",
+        ["mute"] = "E74F", ["volume_mid"] = "E994", ["volume_max"] = "E995", ["image"] = "EB9F", ["tint"] = "E790",
+        ["prev"] = "E892", ["play"] = "E768", ["pause"] = "E769", ["stop"] = "E71A", ["next"] = "E893", ["eject"] = "E7E7",
+        ["left"] = "E72B", ["right"] = "E72A", ["plus"] = "E710", ["minus"] = "E738", ["eye_open"] = "E7B3",
+        ["eye_close"] = "ED1A", ["warning"] = "E7BA", ["shuffle"] = "E8B1", ["up"] = "E74A", ["down"] = "E74B",
+        ["loop"] = "E8EE", ["directory"] = "E8B7", ["upload"] = "E898", ["call"] = "E717", ["cut"] = "E8C6",
+        ["copy"] = "E8C8", ["save"] = "E74E", ["bars"] = "E700", ["envelope"] = "E715", ["charge"] = "E945",
+        ["paste"] = "E77F", ["bell"] = "EA8F", ["keyboard"] = "E765", ["gps"] = "E81D", ["file"] = "E8A5",
+        ["wifi"] = "E701", ["battery"] = "E83F", ["usb"] = "E88E", ["bluetooth"] = "E702", ["trash"] = "E74D",
+        ["edit"] = "E70F", ["backspace"] = "E750", ["sd_card"] = "E7F1", ["new_line"] = "E751",
+    };
+
+    /// <summary>Icona in PNG per il pannello web. mask = solo forma (colorata dal tema nel browser).</summary>
+    public static byte[]? RenderPng(IconRef icon, int size, out bool mask)
+    {
+        mask = true;
+        try
+        {
+            BitmapSource? bmp = null;
+            if (icon.Kind == IconKind.Glyph) bmp = GlyphBitmap(icon.Glyph, Brushes.White, size);
+            else if (icon.Kind == IconKind.Symbol && SymbolGlyphs.TryGetValue(icon.Symbol, out var g)) bmp = GlyphBitmap(g, Brushes.White, size);
+            else if (icon.Kind == IconKind.File)
+            {
+                bmp = FileBitmap(icon.Path, size);
+                mask = !icon.FullColor;
+            }
+            if (bmp == null) return null;
+            var enc = new PngBitmapEncoder();
+            enc.Frames.Add(BitmapFrame.Create(bmp));
+            using var ms = new MemoryStream();
+            enc.Save(ms);
+            return ms.ToArray();
+        }
+        catch (Exception ex)
+        {
+            Log.Write($"Icona web {icon.Key}: {ex.Message}");
+            return null;
+        }
+    }
+
+    /// <summary>Icona dell'app (per la schermata Home del tablet), quadrata con sfondo.</summary>
+    public static byte[] AppIconPng(int size, uint bg)
+    {
+        var dv = new DrawingVisual();
+        using (var dc = dv.RenderOpen())
+        {
+            var brush = new SolidColorBrush(Color.FromRgb((byte)(bg >> 16), (byte)(bg >> 8), (byte)bg));
+            dc.DrawRectangle(brush, null, new Rect(0, 0, size, size));
+            var dec = BitmapDecoder.Create(new Uri("pack://application:,,,/Assets/app.ico"), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            var frame = dec.Frames.OrderByDescending(f => f.PixelWidth).First();
+            double s = size * 0.7;
+            RenderOptions.SetBitmapScalingMode(dv, BitmapScalingMode.HighQuality);
+            dc.DrawImage(frame, new Rect((size - s) / 2, (size - s) / 2, s, s));
+        }
+        var rtb = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
+        rtb.Render(dv);
+        var enc = new PngBitmapEncoder();
+        enc.Frames.Add(BitmapFrame.Create(rtb));
+        using var ms = new MemoryStream();
+        enc.Save(ms);
+        return ms.ToArray();
     }
 
     // ---------------- icone della shell (48x48, "extra large") ----------------

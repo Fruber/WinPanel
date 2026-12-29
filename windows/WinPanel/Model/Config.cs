@@ -170,6 +170,11 @@ public sealed class AppConfig
     public bool AutoUpdateFirmware { get; set; } = true;
     public string DefaultPageId { get; set; } = "";
     public int HttpPort { get; set; } = 47902;
+    /// <summary>Pannello web nella rete locale (tablet, telefoni): http://ip-del-pc:WebPort/?k=WebKey</summary>
+    public bool WebEnabled { get; set; }
+    public int WebPort { get; set; } = 47903;
+    /// <summary>Codice di accesso del pannello web (nell'indirizzo e nel QR).</summary>
+    public string WebKey { get; set; } = "";
     /// <summary>Quando Claude Code aspetta una risposta: notifica sul pannello.</summary>
     public bool ClaudeNotify { get; set; } = true;
     /// <summary>Quando Claude Code aspetta una risposta: mostra la pagina Claude Code.</summary>

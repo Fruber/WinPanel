@@ -164,6 +164,22 @@ cd windows; dotnet build -c Release
 dotnet publish windows/WinPanel/WinPanel.csproj -c Release -r win-x64 --self-contained false -o dist
 ```
 
+## Pannello web (tablet e telefoni)
+
+Un tablet o un telefono nella stessa rete può fare da pannello, senza installare nulla: la webapp è compresa in
+`WinPanel.exe` e mostra le stesse pagine (pulsanti, stato dei programmi, Multimedia, Stato PC, Notifiche, Orologio,
+Claude) adattandole allo schermo; in verticale le pagine larghe si ridispongono su meno colonne.
+
+1. In **Pannello e connessione › Pannello web** attiva «Attiva il pannello web nella rete locale». L'app chiede di
+   aprire la porta (TCP 47903, solo reti private) nel firewall di Windows: conferma la richiesta di amministratore.
+2. Sul tablet scansiona il QR o apri l'indirizzo mostrato (`http://ip-del-pc:47903/?k=codice`).
+3. Dal menu del browser scegli «Aggiungi a schermata Home» per aprirla come un'app a tutto schermo.
+
+Il codice nell'indirizzo è richiesto per collegarsi e per le icone; il browser lo ricorda. «Nuovo codice» lo cambia e
+scollega i dispositivi. Tema, vibrazione, schermo intero e «segui il programma in primo piano» si scelgono per ogni
+dispositivo dal menu ☰ della webapp. Il collegamento è HTTP non cifrato: usare una rete fidata. Alcune funzioni del
+browser (schermo sempre acceso) sono disponibili solo con HTTPS: impostare lo spegnimento dello schermo del tablet.
+
 ## Claude Code
 
 In *Pannello e connessione → Claude Code* il pulsante **Installa integrazione** aggiunge a `~/.claude/settings.json`

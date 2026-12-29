@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 using WinPanel.Model;
 using WinPanel.Panel;
@@ -34,6 +35,12 @@ public sealed class DeviceWindow : Window
         _claudeStatus.Text = $"Hook: {(hooks ? "installati" : "non installati")}  ·  status line: " +
             (sl ? "di WinPanel" : other ? "già presente (non di WinPanel): limiti del piano non disponibili" : "assente");
     }
+
+    readonly CheckBox _webOn = new() { Content = "Attiva il pannello web nella rete locale" };
+    readonly TextBlock _webStatus = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0), LineHeight = 20 };
+    readonly ComboBox _webAddr = new() { MinWidth = 320 };
+    readonly Image _webQr = new() { Width = 180, Height = 180, Margin = new Thickness(0, 10, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
+    readonly StackPanel _webBody = new();
 
     readonly TextBlock _msg = new() { Foreground = (Brush)Application.Current.Resources["Muted"], TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
 
@@ -137,6 +144,40 @@ public sealed class DeviceWindow : Window
                 Btn("Rimuovi", () => { _msg.Text = ClaudeIntegration.Uninstall(); RefreshClaude(); return Task.CompletedTask; }))));
         RefreshClaude();
 
+        // --- pannello web
+        _webStatus.Foreground = (Brush)Application.Current.Resources["Muted"];
+        _webOn.IsChecked = Live.WebEnabled;
+        _webOn.Click += async (_, _) => await ToggleWeb(_webOn.IsChecked == true);
+        _webAddr.SelectionChanged += (_, _) => RefreshQr();
+        _webBody.Children.Add(Cap("Indirizzo da aprire sul tablet o sul telefono (stessa rete WiFi)"));
+        _webBody.Children.Add(_webAddr);
+        _webBody.Children.Add(_webQr);
+        _webBody.Children.Add(Row(
+            Btn("Apri nel browser", () => { if (CurrentWebUrl() is { } u) Process.Start(new ProcessStartInfo(u) { UseShellExecute = true }); return Task.CompletedTask; }),
+            Btn("Copia indirizzo", () => { if (CurrentWebUrl() is { } u) { Clipboard.SetText(u); _msg.Text = "Indirizzo copiato."; } return Task.CompletedTask; }),
+            Btn("Apri porta nel firewall", async () => { _msg.Text = await FirewallRule.AddAsync(Live.WebPort); RefreshWeb(); }),
+            Btn("Nuovo codice", () =>
+            {
+                Live.WebKey = WebPanel.NewKey();
+                Live.Save();
+                App.Agent.RestartWeb();
+                _msg.Text = "Nuovo codice creato: i dispositivi collegati devono riaprire l'indirizzo o scansionare di nuovo il QR.";
+                RefreshWeb();
+                return Task.CompletedTask;
+            })));
+        root.Children.Add(Card("Pannello web (tablet e telefoni)",
+            new TextBlock
+            {
+                Text = "Usa un tablet o un telefono come pannello: stesse pagine, pulsanti, stato, multimedia, notifiche e Claude. " +
+                       "Si apre nel browser (anche a tutto schermo dalla schermata Home), senza installare nulla. " +
+                       "L'indirizzo contiene un codice di accesso: chi non ce l'ha non può usare i pulsanti.",
+                TextWrapping = TextWrapping.Wrap, Foreground = (Brush)Application.Current.Resources["Muted"],
+            },
+            _webOn, _webStatus, _webBody));
+        App.Agent.Web.ClientsChanged += OnWebClients;
+        Closed += (_, _) => App.Agent.Web.ClientsChanged -= OnWebClients;
+        RefreshWeb();
+
         // --- opzioni dell'app
         var startWin = Opt("Avvia WinPanel con Windows", Live.StartWithWindows, v => { Live.StartWithWindows = v; App.SetStartWithWindows(v); });
         var notif = Opt("Inoltra le notifiche di Windows al pannello", Live.ForwardNotifications, v => Live.ForwardNotifications = v);
@@ -157,6 +198,70 @@ public sealed class DeviceWindow : Window
         Link.StateChanged += OnLinkChanged;
         Closed += (_, _) => Link.StateChanged -= OnLinkChanged;
         Refresh();
+    }
+
+    void OnWebClients() => Dispatcher.BeginInvoke(RefreshWebStatus);
+
+    async Task ToggleWeb(bool on)
+    {
+        Live.WebEnabled = on;
+        _edit.WebEnabled = on;
+        Live.Save();
+        App.Agent.RestartWeb();
+        _edit.WebKey = Live.WebKey;
+        RefreshWeb();
+        if (on && App.Agent.Web.Running && !await FirewallRule.ExistsAsync(Live.WebPort))
+        {
+            _msg.Text = "Per raggiungere il pannello web dagli altri dispositivi serve aprire la porta " + Live.WebPort +
+                        " nel firewall di Windows: conferma la richiesta di amministratore.";
+            _msg.Text = await FirewallRule.AddAsync(Live.WebPort);
+            RefreshWebStatus();
+        }
+    }
+
+    string? CurrentWebUrl() => (_webAddr.SelectedItem as ComboBoxItem)?.Tag as string;
+
+    void RefreshWeb()
+    {
+        var web = App.Agent.Web;
+        _webBody.Visibility = Live.WebEnabled && web.Running ? Visibility.Visible : Visibility.Collapsed;
+        var prev = _webAddr.SelectedIndex;
+        _webAddr.Items.Clear();
+        if (web.Running)
+            foreach (var ip in WebPanel.LocalAddresses())
+            {
+                var url = web.UrlFor(ip);
+                _webAddr.Items.Add(new ComboBoxItem { Content = url, Tag = url });
+            }
+        if (_webAddr.Items.Count > 0) _webAddr.SelectedIndex = prev >= 0 && prev < _webAddr.Items.Count ? prev : 0;
+        RefreshQr();
+        RefreshWebStatus();
+    }
+
+    async void RefreshWebStatus()
+    {
+        var web = App.Agent.Web;
+        if (!Live.WebEnabled) { _webStatus.Text = "Spento."; return; }
+        if (!web.Running) { _webStatus.Text = $"Non avviato: {web.Error}"; return; }
+        var n = web.ClientCount;
+        var fw = await FirewallRule.ExistsAsync(Live.WebPort);
+        _webStatus.Text = $"Attivo sulla porta {web.Port}.  Dispositivi collegati: " +
+                          (n == 0 ? "nessuno" : $"{n} ({string.Join(", ", web.ClientAddresses.Distinct())})") +
+                          (fw ? "\nFirewall di Windows: porta aperta per le reti private."
+                              : "\nFirewall di Windows: porta non aperta, gli altri dispositivi potrebbero non raggiungere il PC.");
+    }
+
+    void RefreshQr()
+    {
+        var url = CurrentWebUrl();
+        if (url == null) { _webQr.Source = null; return; }
+        var png = new QRCoder.PngByteQRCode(new QRCoder.QRCodeGenerator().CreateQrCode(url, QRCoder.QRCodeGenerator.ECCLevel.M)).GetGraphic(8);
+        var bi = new BitmapImage();
+        bi.BeginInit();
+        bi.CacheOption = BitmapCacheOption.OnLoad;
+        bi.StreamSource = new MemoryStream(png);
+        bi.EndInit();
+        _webQr.Source = bi;
     }
 
     void OnLinkChanged() => Dispatcher.BeginInvoke(() => { Refresh(); RefreshFirmware(); });
