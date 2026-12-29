@@ -79,7 +79,7 @@ public sealed class WebPanel
             _cts = new CancellationTokenSource();
             Error = "";
             _ = AcceptLoop(l, _cts.Token);
-            Log.Write($"Pannello web su http://{LocalAddresses().FirstOrDefault() ?? "localhost"}:{port}/");
+            Log.Write($"Pannello web su http://{LocalHosts().First()}:{port}/");
         }
         catch (Exception ex)
         {
@@ -114,6 +114,25 @@ public sealed class WebPanel
                     list.Add((ua.Address.ToString(), gw));
         }
         return list.OrderByDescending(x => x.Gw).Select(x => x.Ip).Distinct().ToList();
+    }
+
+    /// <summary>Indirizzi con cui raggiungere il PC: prima per nome (nome.dominio della rete, es. pc.fritz.box,
+    /// poi il solo nome), che non cambiano se il router assegna un altro IP; poi gli IP.</summary>
+    public static List<string> LocalHosts()
+    {
+        var name = Environment.MachineName.ToLowerInvariant();
+        var hosts = new List<string>();
+        foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
+        {
+            if (ni.OperationalStatus != OperationalStatus.Up || ni.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
+            var props = ni.GetIPProperties();
+            bool gw = props.GatewayAddresses.Any(g => g.Address.AddressFamily == AddressFamily.InterNetwork && !g.Address.Equals(IPAddress.Any));
+            var suffix = props.DnsSuffix?.Trim().TrimEnd('.').ToLowerInvariant();
+            if (gw && !string.IsNullOrEmpty(suffix)) hosts.Add($"{name}.{suffix}");
+        }
+        hosts.Add(name);
+        hosts.AddRange(LocalAddresses());
+        return hosts.Distinct().ToList();
     }
 
     public string UrlFor(string ip) => $"http://{ip}:{Port}/?k={_key}";

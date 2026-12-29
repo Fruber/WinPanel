@@ -149,7 +149,7 @@ public sealed class DeviceWindow : Window
         _webOn.IsChecked = Live.WebEnabled;
         _webOn.Click += async (_, _) => await ToggleWeb(_webOn.IsChecked == true);
         _webAddr.SelectionChanged += (_, _) => RefreshQr();
-        _webBody.Children.Add(Cap("Indirizzo da aprire sul tablet o sul telefono (stessa rete WiFi)"));
+        _webBody.Children.Add(Cap("Indirizzo da aprire sul tablet o sul telefono (stessa rete WiFi): per nome del PC o per IP"));
         _webBody.Children.Add(_webAddr);
         _webBody.Children.Add(_webQr);
         _webBody.Children.Add(Row(
@@ -228,7 +228,7 @@ public sealed class DeviceWindow : Window
         var prev = _webAddr.SelectedIndex;
         _webAddr.Items.Clear();
         if (web.Running)
-            foreach (var ip in WebPanel.LocalAddresses())
+            foreach (var ip in WebPanel.LocalHosts())
             {
                 var url = web.UrlFor(ip);
                 _webAddr.Items.Add(new ComboBoxItem { Content = url, Tag = url });
