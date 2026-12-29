@@ -172,10 +172,10 @@ Claude) adattandole allo schermo; in verticale le pagine larghe si ridispongono 
 
 1. In **Pannello e connessione › Pannello web** attiva «Attiva il pannello web nella rete locale». L'app chiede di
    aprire la porta (TCP 47903, solo reti private) nel firewall di Windows: conferma la richiesta di amministratore.
-2. Sul tablet scansiona il QR o apri l'indirizzo mostrato: per nome del PC (`http://nomepc.fritz.box:47903/?k=codice`, non cambia se cambia l'IP) o per IP.
+2. Sul tablet scansiona il QR o apri l'indirizzo mostrato: per nome del PC (`http://nomepc:47903/?k=codice`, non cambia se cambia l'IP; se il tablet non lo trova c'è anche nomepc.dominio-della-rete) o per IP.
 3. Per averla come app a tutto schermo:
    - **Chrome su Android**: «Installa app» compare solo per i siti sicuri (HTTPS). Apri `chrome://flags`, cerca
-     «Insecure origins treated as secure», aggiungi l'indirizzo mostrato dall'app (es. `http://nomepc.fritz.box:47903`), imposta *Enabled* e riavvia Chrome:
+     «Insecure origins treated as secure», aggiungi l'indirizzo mostrato dall'app (es. `http://nomepc:47903`), imposta *Enabled* e riavvia Chrome:
      poi dal menu ⋮ scegli «Installa app» (o «Aggiungi a schermata Home» › Installa).
    - **iPad / iPhone (Safari)**: Condividi › «Aggiungi alla schermata Home» funziona anche senza HTTPS.
 

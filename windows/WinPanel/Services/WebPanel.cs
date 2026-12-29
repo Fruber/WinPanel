@@ -116,12 +116,12 @@ public sealed class WebPanel
         return list.OrderByDescending(x => x.Gw).Select(x => x.Ip).Distinct().ToList();
     }
 
-    /// <summary>Indirizzi con cui raggiungere il PC: prima per nome (nome.dominio della rete, es. pc.fritz.box,
-    /// poi il solo nome), che non cambiano se il router assegna un altro IP; poi gli IP.</summary>
+    /// <summary>Indirizzi con cui raggiungere il PC: prima il nome del PC, poi nome.dominio della rete (es. pc.fritz.box,
+    /// per i dispositivi che non risolvono il solo nome), che non cambiano se il router assegna un altro IP; poi gli IP.</summary>
     public static List<string> LocalHosts()
     {
         var name = Environment.MachineName.ToLowerInvariant();
-        var hosts = new List<string>();
+        var hosts = new List<string> { name };
         foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
         {
             if (ni.OperationalStatus != OperationalStatus.Up || ni.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
@@ -130,7 +130,6 @@ public sealed class WebPanel
             var suffix = props.DnsSuffix?.Trim().TrimEnd('.').ToLowerInvariant();
             if (gw && !string.IsNullOrEmpty(suffix)) hosts.Add($"{name}.{suffix}");
         }
-        hosts.Add(name);
         hosts.AddRange(LocalAddresses());
         return hosts.Distinct().ToList();
     }
