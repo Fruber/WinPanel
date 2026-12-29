@@ -11,7 +11,7 @@
     <LangVersion>latest</LangVersion>
     <RootNamespace>WinPanel</RootNamespace>
     <AssemblyName>WinPanel</AssemblyName>
-    <Version>1.0.0</Version>
+    <Version>1.2.0</Version>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
