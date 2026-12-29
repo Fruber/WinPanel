@@ -16,7 +16,7 @@ TTF = os.path.join(ROOT, "tools", "fonts", "Montserrat-Medium.ttf")
 OUT = os.path.join(ROOT, "firmware", "main", "fonts")
 
 # (dimensione, font LVGL integrato usato come fallback per i simboli)
-SIZES = [(14, 14, None), (16, 16, None), (20, 20, None), (28, 28, None), (48, 48, None),
+SIZES = [(12, 14, None), (14, 14, None), (16, 16, None), (20, 20, None), (28, 28, None), (48, 48, None),
          (96, 48, "0123456789:")]   # solo cifre per l'orologio grande
 
 CODEPOINTS = list(range(0x20, 0x7F)) + list(range(0xA0, 0x100)) + [

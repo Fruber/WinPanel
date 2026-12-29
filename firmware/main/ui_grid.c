@@ -177,6 +177,10 @@ static void make_button(lv_obj_t *page, cJSON *jb, const char *page_id, int cols
     lv_obj_set_flex_align(o, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_pad_row(o, ch < 80 ? 2 : 6, 0);
     lv_obj_set_style_pad_all(o, 4, 0);
+    /* nelle celle strette (6 colonne) piu' spazio orizzontale per le etichette */
+    int bw = w * cw + (w - 1) * GAP;
+    int padh = bw < 80 ? 1 : 4;
+    lv_obj_set_style_pad_hor(o, padh, 0);
     lv_obj_add_event_cb(o, btn_cb, LV_EVENT_SHORT_CLICKED, b);
     lv_obj_add_event_cb(o, btn_cb, LV_EVENT_LONG_PRESSED, b);
 
@@ -200,8 +204,18 @@ static void make_button(lv_obj_t *page, cJSON *jb, const char *page_id, int cols
     }
     if (label[0] || !has_icon) {
         /* con l'icona: una sola riga (troncata con "...") per non spostare l'icona */
-        int bw = w * cw + (w - 1) * GAP;
         const lv_font_t *f = has_icon ? (ch < 80 || bw < 130 ? &wd_font_14 : &wd_font_16) : &wd_font_20;
+        if (has_icon) {
+            /* se l'etichetta non entra nella cella prova un carattere piu' piccolo prima di troncarla */
+            int room = bw - 2 * padh - 2 * T->border;
+            const lv_font_t *smaller[] = { &wd_font_14, &wd_font_12 };
+            for (int i = 0; i < 2; i++) {
+                lv_point_t sz;
+                lv_text_get_size(&sz, label, f, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+                if (sz.x <= room || f == &wd_font_12) break;
+                if (smaller[i]->line_height < f->line_height) f = smaller[i];
+            }
+        }
         b->label = ui_label(o, label, f, 0);
         lv_obj_set_style_text_color(b->label, fg, 0);
         lv_obj_set_style_text_align(b->label, LV_TEXT_ALIGN_CENTER, 0);
