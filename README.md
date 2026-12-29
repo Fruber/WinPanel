@@ -177,6 +177,9 @@ Claude) adattandole allo schermo; in verticale le pagine larghe si ridispongono 
    - **Chrome su Android**: «Installa app» compare solo per i siti sicuri (HTTPS). Apri `chrome://flags`, cerca
      «Insecure origins treated as secure», aggiungi l'indirizzo mostrato dall'app (es. `http://nomepc:47903`), imposta *Enabled* e riavvia Chrome:
      poi dal menu ⋮ scegli «Installa app» (o «Aggiungi a schermata Home» › Installa).
+     Chrome può trasformare in app vera (WebAPK) solo i siti raggiungibili da Internet: per un indirizzo della rete
+     di casa crea un collegamento che si apre come scheda. Per questo la webapp va a tutto schermo da sola al primo
+     tocco (opzione nel menu ☰) e non ripropone l'installazione: il pulsante «Installa app» è nel menu.
    - **iPad / iPhone (Safari)**: Condividi › «Aggiungi alla schermata Home» funziona anche senza HTTPS.
 
 Il codice nell'indirizzo è richiesto per collegarsi e per le icone; il browser lo ricorda. «Nuovo codice» lo cambia e

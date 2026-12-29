@@ -27,7 +27,7 @@ const ICONS = {
 
 // ------------------------------------------------------------------ preferenze e codice
 
-const prefs = Object.assign({ theme: '', follow: true, vibe: true, full: false, page: '' },
+const prefs = Object.assign({ theme: '', follow: true, vibe: true, autoFull: true, page: '' },
   JSON.parse(localStorage.getItem('wp.prefs') || '{}'));
 const savePrefs = () => localStorage.setItem('wp.prefs', JSON.stringify(prefs));
 
@@ -728,7 +728,7 @@ function updateInfo() {
 }
 
 $('#themeSel').onchange = (e) => { prefs.theme = e.target.value; savePrefs(); applyTheme(); };
-for (const [id, k] of [['optFollow', 'follow'], ['optVibe', 'vibe'], ['optFull', 'full']]) {
+for (const [id, k] of [['optFollow', 'follow'], ['optVibe', 'vibe'], ['optFull', 'autoFull']]) {
   const c = $('#' + id);
   c.checked = !!prefs[k];
   c.onchange = () => { prefs[k] = c.checked; savePrefs(); };
@@ -743,12 +743,39 @@ $('#forgetBtn').onclick = () => {
   showLogin();
 };
 
+let autoFullOff = false;
 function goFull(force) {
   const d = document.documentElement;
-  if (document.fullscreenElement || !d.requestFullscreen) { if (force && document.fullscreenElement) document.exitFullscreen(); return; }
+  if (document.fullscreenElement || !d.requestFullscreen) {
+    // uscita voluta dal pulsante: niente tutto schermo automatico fino alla prossima apertura
+    if (force && document.fullscreenElement) { autoFullOff = true; document.exitFullscreen(); }
+    return;
+  }
   d.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
 }
-addEventListener('pointerdown', () => { if (prefs.full && !document.fullscreenElement) goFull(false); }, { capture: true });
+// tutto schermo al primo tocco (e di nuovo dopo esserne usciti), se il browser non l'ha gia' aperta cosi'
+const launchedFull = () => matchMedia('(display-mode: fullscreen)').matches;
+addEventListener('pointerdown', () => {
+  if (prefs.autoFull && !autoFullOff && !document.fullscreenElement && !launchedFull()) goFull(false);
+}, { capture: true });
+
+// niente richiesta automatica di installazione di Chrome (ricompare a ogni apertura se l'app non e' una WebAPK):
+// la si offre dal menu
+let installEvt = null;
+addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installEvt = e;
+  $('#installBtn').classList.remove('hidden');
+});
+addEventListener('appinstalled', () => { installEvt = null; $('#installBtn').classList.add('hidden'); });
+$('#installBtn').onclick = async () => {
+  if (!installEvt) return;
+  closeDrawer();
+  installEvt.prompt();
+  try { await installEvt.userChoice; } catch (e) {}
+  installEvt = null;
+  $('#installBtn').classList.add('hidden');
+};
 
 function showSaver() { $('#saver').classList.remove('hidden'); updateClock(); }
 $('#saver').addEventListener('pointerdown', (e) => { e.stopPropagation(); setTimeout(() => $('#saver').classList.add('hidden'), 50); });
